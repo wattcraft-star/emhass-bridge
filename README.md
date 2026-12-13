@@ -95,6 +95,60 @@ price guard, prognozy PV/LEAR, balansowanie i EV.
 Usługi: `run_optimization`, `publish_data`, `install_assets` (instalator
 pakietów YAML).
 
+## Konfiguracja EMHASS
+
+Most nie planuje sam: EMHASS musi mieć poprawne wejścia i token API.
+
+### Połączenie
+
+- W moście ustaw **adres EMHASS** (`emhass_url`) i **token API**
+  (`emhass_api_token`).
+- W EMHASS ustaw `hass_url` (adres Home Assistanta widziany z add-onu) oraz
+  `long_lived_token` (token HA do publikacji encji planu).
+- Most wysyła do EMHASS parametry runtime (m.in. `load_cost_forecast`,
+  `prod_price_forecast`, `pv_power_forecast`, `prediction_horizon`, `soc_init`,
+  `soc_final`, progi SOC, `def_load_config`) i czyta `/api/v1/plan` oraz
+  `GET /get-config`.
+
+### Encje EMHASS do podpięcia
+
+| parametr EMHASS | encja w HA |
+|---|---|
+| `sensor_power_photovoltaics` | `sensor.hoymiles_inverter_pv_total_power_direct` |
+| `sensor_power_load_no_var_loads` | `sensor.emhass_hm_bridge_power_load_no_var_loads` |
+| `sensor_battery_state_of_charge` | `sensor.hoymiles_inverter_battery_soc_bms` |
+| `sensor_power_battery` | `sensor.hoymiles_inverter_battery_power_bms` |
+| `sensor_power_photovoltaics_forecast` | `sensor.solcast_pv_forecast_aktualna_moc` |
+| `hass_url` | adres HA, np. `http://192.168.1.184:8123` |
+| `long_lived_token` | token HA (publikacja encji planu) |
+
+`load_cost_forecast` i `prod_price_forecast` most wysyła z warstwy PEP, więc
+taryfa w EMHASS jest tylko fallbackiem. `sensor_power_load_no_var_loads`
+powinien być obciążeniem domu **bez** ładowarki EV i innych odbiorów
+modelowanych osobno (wybiera się je na ekranie Konfiguracja).
+
+### Parametry EMHASS
+
+- `optimization_time_step`: 15 albo 30 min (most liczy `prediction_horizon`
+  z horyzontu mostu),
+- `number_of_deferrable_loads` + `nominal_power_of_deferrable_loads`,
+  `minimum_power_of_deferrable_loads`, `operating_hours_of_each_deferrable_load`,
+  `treat_deferrable_load_as_semi_cont` dla ładowarki EV,
+- bateria: `battery_nominal_energy_capacity`, `battery_charge_power_max`,
+  `battery_discharge_power_max`, `maximum_power_from_grid`,
+- `load_forecast_method: naive`, `set_use_battery: true`, `set_use_pv: true`.
+
+### Co most czyta z EMHASS
+
+| encja EMHASS | rola w moście |
+|---|---|
+| `sensor.p_batt_forecast` | plan mocy baterii (Kontrakt) |
+| `sensor.soc_batt_forecast` | plan SOC (Kontrakt) |
+| `sensor.p_grid_forecast` | plan sieci (Kontrakt) |
+| `sensor.p_load_forecast` | prognoza obciążenia (Kontrakt) |
+| `sensor.optim_status` | status optymalizacji (Kontrakt) |
+| `sensor.p_deferrable0` | plan EV (opcjonalnie, sekcja EV) |
+
 ## Bezpieczeństwo
 
 - Karty w dashboardzie **nie mają powierzchni do zapisu** — tryb EMS pokazuje

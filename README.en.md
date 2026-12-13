@@ -98,6 +98,62 @@ guard, PV/LEAR forecasts, balancing and EV.
 Services: `run_optimization`, `publish_data`, `install_assets` (YAML package
 installer).
 
+## EMHASS configuration
+
+The bridge does not plan on its own: EMHASS needs correct inputs and an API
+token.
+
+### Connection
+
+- On the bridge set the **EMHASS URL** (`emhass_url`) and **API token**
+  (`emhass_api_token`).
+- In EMHASS set `hass_url` (Home Assistant address as seen from the add-on) and
+  `long_lived_token` (HA token used to publish plan entities).
+- The bridge sends runtime parameters to EMHASS (`load_cost_forecast`,
+  `prod_price_forecast`, `pv_power_forecast`, `prediction_horizon`, `soc_init`,
+  `soc_final`, SOC thresholds, `def_load_config`) and reads `/api/v1/plan` and
+  `GET /get-config`.
+
+### EMHASS entities to connect
+
+| EMHASS setting | HA entity |
+|---|---|
+| `sensor_power_photovoltaics` | `sensor.hoymiles_inverter_pv_total_power_direct` |
+| `sensor_power_load_no_var_loads` | `sensor.emhass_hm_bridge_power_load_no_var_loads` |
+| `sensor_battery_state_of_charge` | `sensor.hoymiles_inverter_battery_soc_bms` |
+| `sensor_power_battery` | `sensor.hoymiles_inverter_battery_power_bms` |
+| `sensor_power_photovoltaics_forecast` | `sensor.solcast_pv_forecast_aktualna_moc` |
+| `hass_url` | HA address, e.g. `http://192.168.1.184:8123` |
+| `long_lived_token` | HA token (publishing plan entities) |
+
+`load_cost_forecast` and `prod_price_forecast` are sent by the bridge from the
+PEP layer, so EMHASS's own tariff is only a fallback.
+`sensor_power_load_no_var_loads` should be the household load **without** the
+EV charger and other separately modeled loads (configured on the
+Configuration screen).
+
+### EMHASS parameters
+
+- `optimization_time_step`: 15 or 30 min (the bridge derives
+  `prediction_horizon` from its horizon),
+- `number_of_deferrable_loads` + `nominal_power_of_deferrable_loads`,
+  `minimum_power_of_deferrable_loads`, `operating_hours_of_each_deferrable_load`,
+  `treat_deferrable_load_as_semi_cont` for the EV charger,
+- battery: `battery_nominal_energy_capacity`, `battery_charge_power_max`,
+  `battery_discharge_power_max`, `maximum_power_from_grid`,
+- `load_forecast_method: naive`, `set_use_battery: true`, `set_use_pv: true`.
+
+### What the bridge reads from EMHASS
+
+| EMHASS entity | Role in the bridge |
+|---|---|
+| `sensor.p_batt_forecast` | battery power plan (Contract) |
+| `sensor.soc_batt_forecast` | SOC plan (Contract) |
+| `sensor.p_grid_forecast` | grid plan (Contract) |
+| `sensor.p_load_forecast` | load forecast (Contract) |
+| `sensor.optim_status` | optimization status (Contract) |
+| `sensor.p_deferrable0` | EV plan (optional, EV section) |
+
 ## Safety
 
 - Dashboard cards **have no write surface** — the EMS mode shows the verified
