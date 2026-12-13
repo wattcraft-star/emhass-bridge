@@ -29,7 +29,7 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 
 **Do pełnego planu i cen:**
 - EMHASS add-on z tokenem API (`emhass_api_token`),
-- adapter Polish Energy Prices (PEP).
+- adapter Polish Energy Prices (PEP). <https://github.com/jchrzaniuk/PolishEnergyPrices>
 
 **Zalecane / opcjonalne:** Solcast lub Forecast.Solar (prognoza PV),
 Tuya local lub OCPP (ładowarka EV), statystyki energii HA.
