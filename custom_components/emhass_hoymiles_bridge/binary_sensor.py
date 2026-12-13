@@ -1,0 +1,194 @@
+"""Encje binary_sensor mostu (E2): znacznik zapisu i konflikt automatyki."""
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from .const import (
+    DOMAIN,
+    ENTITY_CONTROL_CONFLICT,
+    ENTITY_PRICE_GUARD,
+    ENTITY_PLAN_LIMIT,
+    ENTITY_WRITE_ACTIVE,
+    ENTITY_WRITE_BLOCKED,
+)
+from .entity import BridgeEntity
+from .hub import BridgeHub
+
+
+class BridgeWriteActiveBinarySensor(BridgeEntity, BinarySensorEntity):
+    """'EMHASS HM Bridge Write Active' — read-only podgląd znacznika transakcji."""
+
+    _attr_name = "EMHASS HM Bridge Write Active"
+    _attr_unique_id = "emhass_hm_bridge_write_active"
+    entity_id = ENTITY_WRITE_ACTIVE
+    _attr_icon = "mdi:pencil-lock-outline"
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.write_active
+
+
+class BridgeControlConflictBinarySensor(BridgeEntity, BinarySensorEntity):
+    """'Hoymiles EMS Control Conflict' — id bez zmian (plik 2)."""
+
+    _attr_name = "Hoymiles EMS Control Conflict"
+    _attr_unique_id = "hoymiles_ems_control_conflict"
+    entity_id = ENTITY_CONTROL_CONFLICT
+    _attr_icon = "mdi:alert-octagon-outline"
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.conflict_on
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "balancing_active": self.hub.balancing_active,
+            "emhass_write_active": self.hub.write_active,
+        }
+
+
+class BridgePlanLimitBinarySensor(BridgeEntity, BinarySensorEntity):
+    """'EMHASS HM Bridge Plan Limit' — plan przekracza dobowy budżet zapisów.
+
+    Stan `on` = prognoza zapisów na dobę jest większa niż bezpiecznik G.
+    Atrybuty pokazują plan, budżet, nadwyżkę i to, czy powiadomienie poszło.
+    """
+
+    _attr_name = "EMHASS HM Bridge Plan Limit"
+    _attr_unique_id = "emhass_hm_bridge_plan_limit"
+    entity_id = ENTITY_PLAN_LIMIT
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:alert-octagon"
+
+    @property
+    def available(self) -> bool:
+        """Brak sensora planu = stan nieznany, nie fałszywe „OK"."""
+        return self.hub.planned_writes is not None
+
+    @property
+    def is_on(self) -> bool:
+        planned = self.hub.planned_writes
+        return planned is not None and planned > self.hub.daily_budget
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        planned = self.hub.planned_writes
+        budget = self.hub.daily_budget
+        rated_kw = self.hub.inverter_rated_power_kw or 10.0
+        return {
+            "zapisy_planowane": planned,
+            "budzet_dobowy": budget,
+            "nadwyzka": (
+                None if planned is None else max(0, planned - budget)
+            ),
+            "zapisy_dzis": self.hub.writes_today,
+            "bramka_e_s": self.hub.fuse_cadence_s,
+            "histereza_mocy_w": round(
+                rated_kw * 1000.0 * self.hub.power_deadband_pp / 100.0, 1
+            ),
+            "powiadomiono": self.hub.plan_limit_notified,
+        }
+
+
+class BridgeWriteBlockedBinarySensor(BridgeEntity, BinarySensorEntity):
+    """'EMHASS HM Bridge Zapis Zablokowany' — powody braku zapisu do EMS.
+
+    Stan `on` = most **nie zapisuje** i wiadomo dlaczego (bramka A–G albo
+    nieudany seter). Atrybuty: wynik ostatniej transakcji, lista powodów,
+    tryb docelowy, dane budżetu i kadencji.
+    """
+
+    _attr_name = "EMHASS HM Bridge Zapis Zablokowany"
+    _attr_unique_id = "emhass_hm_bridge_write_blocked"
+    entity_id = ENTITY_WRITE_BLOCKED
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:lock-alert"
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.hub.write_status.get("blocked"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        status = self.hub.write_status
+        return self.stable_attrs(
+            {
+                "wynik": status.get("result"),
+                "powody": status.get("reasons", []),
+                "tryb_docelowy": status.get("desired_mode"),
+                "potrzeba_zapisu": status.get("needs_write"),
+                "sprawdzono": status.get("checked_at"),
+                "zapisy": status.get("writes", []),
+                "zapisy_dzis": self.hub.writes_today,
+                "budzet_dobowy": self.hub.daily_budget,
+                "bramka_e_s": self.hub.fuse_cadence_s,
+                "ostatni_potwierdzony_zapis": self.hub.last_write_confirmed.isoformat()
+                if self.hub.last_write_confirmed
+                else None,
+                "kotwica_kadencji": self.hub.last_write.isoformat()
+                if self.hub.last_write
+                else None,
+                "nastepna_proba_po": self.hub.next_attempt_after.isoformat()
+                if self.hub.next_attempt_after
+                else None,
+            },
+            {"sprawdzono"},
+        )
+
+
+class BridgePriceGuardBinarySensor(BridgeEntity, BinarySensorEntity):
+    """'Price Guard' — aktywna blokada epizodu po cenie."""
+
+    _attr_name = "EMHASS HM Bridge Price Guard"
+    _attr_unique_id = "emhass_hm_bridge_price_guard"
+    entity_id = ENTITY_PRICE_GUARD
+    _attr_icon = "mdi:cash"
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.price_guard_state()["block"] is not None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        state = self.hub.price_guard_state()
+        return self.stable_attrs(
+            {
+                "block": state["block"],
+                "reason": state["reason"],
+                "buy_price": state["buy"],
+                "sell_price": state["sell"],
+                "slot_start": state["slot"],
+                "source": self.hub.price_sensor,
+                "enabled": self.hub.price_guard_enabled,
+                "min_sell": self.hub.price_guard_min_sell,
+                "max_buy": self.hub.price_guard_max_buy,
+            },
+            set(),
+        )
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Rejestracja binary_sensorów mostu."""
+    hub: BridgeHub = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities(
+        [
+            BridgeWriteActiveBinarySensor(hub),
+            BridgeControlConflictBinarySensor(hub),
+            BridgePlanLimitBinarySensor(hub),
+            BridgeWriteBlockedBinarySensor(hub),
+            BridgePriceGuardBinarySensor(hub),
+        ]
+    )

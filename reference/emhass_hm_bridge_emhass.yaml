@@ -1,0 +1,708 @@
+# ==========================================================================
+# emhass_hoymiles_bridge — emhass_hm_bridge_emhass.yaml
+# Plik 3/4: adapter EMHASS — kontrakt prognoz, bramki i transakcja zapisu EMS.
+#
+# Rola w systemie
+# --------------------------------------------------------------------------
+# EMHASS pozostaje jedynym mózgiem. Ten plik niczego nie optymalizuje —
+# tłumaczy bieżący plan EMHASS na pojedyncze, w pełni weryfikowane transakcje
+# zapisu (skrypty z pliku 1 → raw encje firmware), pod następującymi bramkami:
+#
+#   1. kontrakt wejściowy — cztery encje EMHASS świeże <= 1200 s (20 min),
+#      optim_status w {Optimal, Optimal_Inaccurate}; braki lub niespójności
+#      danych → STANDBY;
+#   2. guard off-grid — nigdy nie komendujemy off_grid; gdy sprzęt jest
+#      w off_grid lub tryb jest nieznany, most stoi (zapisy wstrzymane);
+#   3. twarda podłoga SOC — input_number.emhass_hm_bridge_soc_floor_percent
+#      (plik 2); ogranicza także próg stopu rozładowania (nie zejdzie pod
+#      podłogę);
+#   4. epizody tylko wykonalne — próg stopu odległy od bieżącego SOC >= 5,0 pp;
+#      epizody płytsze kończą się wyjściem w self_use (autonomia falownika);
+#   5. deadbandy zapisu — zmiana trybu: dowolna; moc: >= 5,0 pp (przy
+#      P_ref = 10 kW to max(100 W, 5 %)); próg SOC: >= 1,0 pp;
+#   6. params-first / mode-last — najpierw progi mocy/SOC (4303-4306), potem
+#      tryb EMS (4300); zapis trybu wymaga potwierdzonego odczytu parametrów;
+#   7. preflight 430x — kotwica logicznie identyczna z setterami pliku 1:
+#      pełny snapshot fizyczny 4300-4306 + świeże (<= 180 s) generacje;
+#   8. bramka G (bezpiecznik zużycia) — kadencja >= 300 s, < 24 transakcje na
+#      dobę, reset o 00:05, powiadomienie id hoymiles_rcm_emergency_fuse;
+#   9. uzbrojenie — input_boolean.emhass_hm_bridge_armed; domyślnie OFF,
+#      wymuszane na OFF po każdym starcie HA (fail-safe). Opcjonalne
+#      auto-uzbrojenie po starcie HA (emhass_hm_bridge_auto_arm, domyślnie
+#      OFF): brak konfliktu + tryb != off_grid; patrz automatyzacja
+#      emhass_hm_bridge_auto_arm. Tydzień A mostu to poziom A: uzbrojenie
+#      OFF, balansowanie OFF, polityki OFF — most obserwuje (encja planu +
+#      atrybuty), ale nie pisze;
+#  10. znacznik transakcji input_boolean.emhass_hm_bridge_write_active — ON
+#      wyłącznie na czas transakcji (plik 2 wiąże go w hoymiles_ems_control_
+#      conflict); zerowany po starcie HA i sprzątany, gdy skrypt transakcji
+#      zakończy się bez własnego sprzątania.
+#
+# Konwencje wykonania: wartości logiczne w zmiennych skryptu znormalizowane
+# do "true"/"false" (odporne na typ); liczby czytane filtrem float.
+#
+# Kontrakt wejściowy EMHASS (encje standardowe; publish_prefix pusty):
+#   sensor.p_batt_forecast    [W] — dodatnie = rozładowanie, ujemne = ładowanie
+#                                   (dokumentacja EMHASS 0.18.x);
+#   sensor.soc_batt_forecast  [%] — prognoza SOC (atr. battery_scheduled_soc);
+#   sensor.p_grid_forecast    [W] — kontrakt/świeżość (bez aktorstwa);
+#   sensor.optim_status           — Optimal / Optimal_Inaccurate = OK.
+#   Atrybuty horyzontu (publish_horizon_attributes, domyślnie ON):
+#     p_batt → battery_scheduled_power; soc → battery_scheduled_soc;
+#     element: {"date": ISO, "p_batt_forecast"|"soc_batt_forecast": "wartość"}.
+#     Brak lub zły kształt atrybutów → progi bezpieczne: ładowanie do 100 %,
+#     rozładowanie do podłogi SOC. Wyjście w self_use nie wymaga atrybutów;
+#     epizod bez poprawnego progu nie wystartuje (próg -1 < podłogi).
+#
+# Poza mostem: wyzwalacze EMHASS (MPC co 15 min, dzień-naprzód ~14:15)
+# i prognoza PV (Solcast) należą do add-onu EMHASS. F1: port/URL add-onu,
+# jeśli dojdą automatyzacje wywołujące.
+#
+# STANDBY = brak wymuszania: celem jest self_use (o ile nie blokuje tego
+# off_grid lub nieznany tryb). STANDBY nie zatrzymuje epizodu siłą — bieżące
+# wymuszanie kończy się własnym progiem falownika, a most przechodzi
+# w self_use przy najbliższej dozwolonej transakcji (kadencja/bezpiecznik G).
+#
+# Status F1 (potwierdzenie na żywych danych; nie zmienia struktury):
+#   dokładne nazwy encji raw (po USB-flash H i dodaniu falowników), znak
+#   i skala p_batt na żywo, P_ref = 10 000 W (HIT-10L-G3), kształt atrybutów
+#   horyzontu po round-trip, wybór soc_now (battery_soc_bms vs
+#   overview_battery_soc — obie istnieją w firmware).
+#
+# Licencja pliku: MIT (patrz LICENSE / THIRD_PARTY_NOTICES.md).
+# Logika mostu — własna; kotwica preflight powtarza wzorzec z 1.5.7 (plik 1).
+# ==========================================================================
+
+input_boolean:
+  emhass_hm_bridge_armed:
+    name: "EMHASS HM Bridge Armed"
+    icon: mdi:shield-lock
+
+  emhass_hm_bridge_auto_arm:
+    name: "EMHASS HM Bridge Auto Arm"
+    icon: mdi:shield-sync-outline
+
+input_datetime:
+  emhass_hm_bridge_last_write:
+    name: "EMHASS HM Bridge Last Write"
+    has_date: true
+    has_time: true
+    icon: mdi:clock-check-outline
+
+counter:
+  emhass_hm_bridge_writes_today:
+    name: "EMHASS HM Bridge Writes Today"
+    initial: 0
+    step: 1
+    icon: mdi:counter
+
+template:
+  - sensor:
+      # Czysta funkcja wejść: cztery encje kontraktu + tryb sprzętowy +
+      # podłoga SOC. Bez bramek wykonawczych (uzbrojenie, G, preflight) —
+      # te należą do skryptu transakcji. Atrybuty niosą wszystko, czego
+      # potrzebuje skrypt: moc w pp, progi stopu, SOC, świeżość, powód.
+      - name: "EMHASS HM Bridge Plan"
+        unique_id: emhass_hm_bridge_plan
+        icon: mdi:brain
+        state: >-
+          {%- set invalid = ['unknown', 'unavailable', 'none', ''] -%}
+          {%- set p_raw = states('sensor.p_batt_forecast') -%}
+          {%- set s_raw = states('sensor.soc_batt_forecast') -%}
+          {%- set g_raw = states('sensor.p_grid_forecast') -%}
+          {%- set o_raw = states('sensor.optim_status') -%}
+          {%- set ages = namespace(x = []) -%}
+          {%- for e in ['sensor.p_batt_forecast', 'sensor.soc_batt_forecast',
+                        'sensor.p_grid_forecast', 'sensor.optim_status'] -%}
+            {%- set st = states[e] -%}
+            {%- if st is none -%}
+              {%- set ages.x = ages.x + [999999] -%}
+            {%- else -%}
+              {%- set t = st.last_reported if st.last_reported is defined
+                    else st.last_updated -%}
+              {%- set ages.x = ages.x + [((now().timestamp()
+                    - as_timestamp(t, 0)) if t is not none else 999999)] -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- set age_max = ages.x | max -%}
+          {%- set fresh = age_max >= -5 and age_max <= 1200 -%}
+          {%- set floor = states(
+                'input_number.emhass_hm_bridge_soc_floor_percent') | float(20) -%}
+          {%- set soc_raw = states(
+                'sensor.hoymiles_inverter_battery_soc_bms') -%}
+          {%- set hw = states('sensor.hoymiles_ems_hardware_mode') | trim -%}
+          {%- set pb = p_raw | float(0) -%}
+          {%- set soc_now = soc_raw | float(0) -%}
+          {%- set bad = (p_raw in invalid or s_raw in invalid
+                or g_raw in invalid or o_raw in invalid) -%}
+          {%- set result = 'standby' if (bad or not fresh
+                or o_raw not in ['Optimal', 'Optimal_Inaccurate']
+                or hw in invalid or hw == 'off_grid' or soc_raw in invalid)
+                else none -%}
+          {%- if result is none -%}
+            {%- set result = 'self_use' if ((pb | abs) < 100
+                  or soc_now <= floor)
+                  else ('grid_charge' if pb < 0 else 'grid_discharge') -%}
+          {%- endif -%}
+          {{- result -}}
+        attributes:
+          # Powód decyzji planu (diagnostyka; STANDBY też ma powód).
+          detail: >-
+            {%- set invalid = ['unknown', 'unavailable', 'none', ''] -%}
+            {%- set p_raw = states('sensor.p_batt_forecast') -%}
+            {%- set s_raw = states('sensor.soc_batt_forecast') -%}
+            {%- set g_raw = states('sensor.p_grid_forecast') -%}
+            {%- set o_raw = states('sensor.optim_status') -%}
+            {%- set ages = namespace(x = []) -%}
+            {%- for e in ['sensor.p_batt_forecast', 'sensor.soc_batt_forecast',
+                          'sensor.p_grid_forecast', 'sensor.optim_status'] -%}
+              {%- set st = states[e] -%}
+              {%- if st is none -%}
+                {%- set ages.x = ages.x + [999999] -%}
+              {%- else -%}
+                {%- set t = st.last_reported if st.last_reported is defined
+                      else st.last_updated -%}
+                {%- set ages.x = ages.x + [((now().timestamp()
+                      - as_timestamp(t, 0)) if t is not none else 999999)] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set age_max = ages.x | max -%}
+            {%- set fresh = age_max >= -5 and age_max <= 1200 -%}
+            {%- set floor = states(
+                  'input_number.emhass_hm_bridge_soc_floor_percent') | float(20) -%}
+            {%- set soc_raw = states(
+                  'sensor.hoymiles_inverter_battery_soc_bms') -%}
+            {%- set hw = states('sensor.hoymiles_ems_hardware_mode') | trim -%}
+            {%- set pb = p_raw | float(0) -%}
+            {%- set soc_now = soc_raw | float(0) -%}
+            {%- set r = 'missing_inputs' if (p_raw in invalid
+                  or s_raw in invalid or g_raw in invalid or o_raw in invalid)
+                  else none -%}
+            {%- if r is none and not fresh -%}
+              {%- set r = 'stale_inputs:' ~ (age_max | round(0) | int) ~ 's' -%}
+            {%- endif -%}
+            {%- if r is none
+                  and o_raw not in ['Optimal', 'Optimal_Inaccurate'] -%}
+              {%- set r = 'optim_status:' ~ o_raw -%}
+            {%- endif -%}
+            {%- if r is none and hw in invalid -%}
+              {%- set r = 'mode_unknown' -%}
+            {%- endif -%}
+            {%- if r is none and hw == 'off_grid' -%}
+              {%- set r = 'off_grid' -%}
+            {%- endif -%}
+            {%- if r is none and soc_raw in invalid -%}
+              {%- set r = 'soc_missing' -%}
+            {%- endif -%}
+            {%- if r is none and (pb | abs) < 100 -%}
+              {%- set r = 'idle' -%}
+            {%- endif -%}
+            {%- if r is none and soc_now <= floor -%}
+              {%- set r = 'soc_floor' -%}
+            {%- endif -%}
+            {%- if r is none -%}
+              {%- set r = 'charge' if pb < 0 else 'discharge' -%}
+            {%- endif -%}
+            {{- r -}}
+          # Świeżość kontraktu (<= 1200 s) i wiek najstarszej encji.
+          emhass_fresh: >-
+            {%- set ages = namespace(x = []) -%}
+            {%- for e in ['sensor.p_batt_forecast', 'sensor.soc_batt_forecast',
+                          'sensor.p_grid_forecast', 'sensor.optim_status'] -%}
+              {%- set st = states[e] -%}
+              {%- if st is none -%}
+                {%- set ages.x = ages.x + [999999] -%}
+              {%- else -%}
+                {%- set t = st.last_reported if st.last_reported is defined
+                      else st.last_updated -%}
+                {%- set ages.x = ages.x + [((now().timestamp()
+                      - as_timestamp(t, 0)) if t is not none else 999999)] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{- 'true' if ((ages.x | max) >= -5 and (ages.x | max) <= 1200)
+                else 'false' -}}
+          emhass_age_s: >-
+            {%- set ages = namespace(x = []) -%}
+            {%- for e in ['sensor.p_batt_forecast', 'sensor.soc_batt_forecast',
+                          'sensor.p_grid_forecast', 'sensor.optim_status'] -%}
+              {%- set st = states[e] -%}
+              {%- if st is none -%}
+                {%- set ages.x = ages.x + [999999] -%}
+              {%- else -%}
+                {%- set t = st.last_reported if st.last_reported is defined
+                      else st.last_updated -%}
+                {%- set ages.x = ages.x + [((now().timestamp()
+                      - as_timestamp(t, 0)) if t is not none else 999999)] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{- ages.x | max | round(0) | int -}}
+          # Moc planu w punktach procentowych (P_ref = 10 kW; zakres 0-100).
+          power_percent: >-
+            {{- [[((states('sensor.p_batt_forecast') | float(0)) | abs)
+                / 100.0, 100.0] | min, 0.0] | max | round(1) -}}
+          # Progi stopu bieżącego epizodu (endpoint trajektorii horyzontu).
+          # Ładowanie: koniec przebiegu pb < 0; fallback 100; clampa 10-100
+          # (zakres walidacji firmware 4304). Rozładowanie: koniec przebiegu
+          # pb > 0; fallback podłoga SOC; clampa podłoga-99. Wartość "none"
+          # poza epizodem odpowiedniego kierunku.
+          charge_stop_soc: >-
+            {%- set invalid = ['unknown', 'unavailable', 'none', ''] -%}
+            {%- set p_raw = states('sensor.p_batt_forecast') -%}
+            {%- set pb = (p_raw | float(none)) if p_raw not in invalid
+                  else none -%}
+            {%- set seq = state_attr('sensor.p_batt_forecast',
+                  'battery_scheduled_power') or [] -%}
+            {%- set sseq = state_attr('sensor.soc_batt_forecast',
+                  'battery_scheduled_soc') or [] -%}
+            {%- set traj_ok = (seq | length) > 0
+                  and (seq | length) == (sseq | length)
+                  and (seq[0].get('p_batt_forecast') is not none)
+                  and (sseq[0].get('soc_batt_forecast') is not none) -%}
+            {%- set scan = namespace(k = none) -%}
+            {%- for it in seq -%}
+              {%- if traj_ok and scan.k is none and loop.index0 > 0
+                    and ((it.get('p_batt_forecast') | float(0)) >= 0) -%}
+                {%- set scan.k = loop.index0 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set end_k = ((scan.k - 1) if scan.k is not none
+                  else ((seq | length) - 1)) | int -%}
+            {%- set soc_end = (sseq[end_k].get('soc_batt_forecast') | float(none))
+                  if (traj_ok and end_k >= 0 and (sseq | length) > end_k)
+                  else none -%}
+            {%- set stop = ([[ (soc_end if soc_end is not none else 100), 10 ]
+                  | max, 100 ] | min) if (pb is not none and pb < 0)
+                  else none -%}
+            {{- (stop | round(0)) if stop is not none else 'none' -}}
+          discharge_stop_soc: >-
+            {%- set invalid = ['unknown', 'unavailable', 'none', ''] -%}
+            {%- set p_raw = states('sensor.p_batt_forecast') -%}
+            {%- set pb = (p_raw | float(none)) if p_raw not in invalid
+                  else none -%}
+            {%- set floor = states(
+                  'input_number.emhass_hm_bridge_soc_floor_percent') | float(20) -%}
+            {%- set seq = state_attr('sensor.p_batt_forecast',
+                  'battery_scheduled_power') or [] -%}
+            {%- set sseq = state_attr('sensor.soc_batt_forecast',
+                  'battery_scheduled_soc') or [] -%}
+            {%- set traj_ok = (seq | length) > 0
+                  and (seq | length) == (sseq | length)
+                  and (seq[0].get('p_batt_forecast') is not none)
+                  and (sseq[0].get('soc_batt_forecast') is not none) -%}
+            {%- set scan = namespace(k = none) -%}
+            {%- for it in seq -%}
+              {%- if traj_ok and scan.k is none and loop.index0 > 0
+                    and ((it.get('p_batt_forecast') | float(0)) <= 0) -%}
+                {%- set scan.k = loop.index0 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set end_k = ((scan.k - 1) if scan.k is not none
+                  else ((seq | length) - 1)) | int -%}
+            {%- set soc_end = (sseq[end_k].get('soc_batt_forecast') | float(none))
+                  if (traj_ok and end_k >= 0 and (sseq | length) > end_k)
+                  else none -%}
+            {%- set stop = ([[ (soc_end if soc_end is not none else floor),
+                  floor ] | max, 99 ] | min) if (pb is not none and pb > 0)
+                  else none -%}
+            {{- (stop | round(0)) if stop is not none else 'none' -}}
+          soc_now: >-
+            {{- states('sensor.hoymiles_inverter_battery_soc_bms')
+                | float(-1) -}}
+          p_batt_w: >-
+            {{- states('sensor.p_batt_forecast') | float(0) -}}
+          p_grid_w: >-
+            {{- states('sensor.p_grid_forecast') | float(0) -}}
+
+script:
+  # Jedno miejsce, w którym most pisze do raw encji firmware — wyłącznie
+  # przez zweryfikowane skrypty pliku 1. Bramki wewnątrz:
+  #   A: uzbrojenie, brak balansowania, brak cudzej transakcji,
+  #      tryb sprzętowy znany i != off_grid;
+  #   B: świeżość kontraktu (wymagana tylko dla epizodów; wyjście w self_use
+  #      jest bezpieczne także przy danych nieświeżych/braku danych);
+  #   C: deadbandy (tryb / moc 5 pp / próg SOC 1 pp);
+  #   D: preflight 430x (kotwica logicznie identyczna z plikiem 1);
+  #   E: kadencja G >= 300 s; budżet dobowy < 24 transakcje.
+  # Kolejność: znacznik write_active → licznik/data → parametry (4303-4306)
+  # → potwierdzenie parametrów → tryb (4300) → zwolnienie write_active.
+  emhass_hm_bridge_apply_plan:
+    alias: "EMHASS HM Bridge — wykonaj transakcję zapisu"
+    description: >-
+      Tłumaczy bieżący plan EMHASS na jedną transakcję zapisu EMS przez
+      settery pliku 1. Parametry przed trybem; tryb po potwierdzeniu
+      parametrów; bramka G i preflight przed każdą transakcją; znacznik
+      write_active tylko na czas transakcji.
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - variables:
+          plan_state: "{{ states('sensor.emhass_hm_bridge_plan') | trim }}"
+          plan_fresh: >-
+            {{ 'true' if (state_attr('sensor.emhass_hm_bridge_plan',
+                'emhass_fresh') | string | trim | lower) == 'true'
+                else 'false' }}
+          plan_power_pp: >-
+            {{ state_attr('sensor.emhass_hm_bridge_plan', 'power_percent')
+                | float(0) }}
+          plan_charge_stop: >-
+            {{ state_attr('sensor.emhass_hm_bridge_plan', 'charge_stop_soc')
+                | float(-1) }}
+          plan_discharge_stop: >-
+            {{ state_attr('sensor.emhass_hm_bridge_plan', 'discharge_stop_soc')
+                | float(-1) }}
+          plan_soc_now: >-
+            {{ state_attr('sensor.emhass_hm_bridge_plan', 'soc_now')
+                | float(-1) }}
+          hw_mode_now: "{{ states('sensor.hoymiles_ems_hardware_mode') | trim }}"
+          # Wartości logiczne znormalizowane do "true"/"false" (odporne na
+          # natywne typowanie zmiennych i na tryb tekstowy).
+          is_armed: >-
+            {{ 'true' if is_state('input_boolean.emhass_hm_bridge_armed', 'on')
+                else 'false' }}
+          is_balancing: >-
+            {{ 'true' if is_state(
+                'input_boolean.hoymiles_battery_balancing_active', 'on')
+                else 'false' }}
+          write_flag_on: >-
+            {{ 'true' if is_state(
+                'input_boolean.emhass_hm_bridge_write_active', 'on')
+                else 'false' }}
+      - variables:
+          # Tryb docelowy: epizod tylko gdy wykonalny (próg odległy od SOC
+          # >= 5 pp); inaczej self_use; off_grid/nieznany tryb → 'none'.
+          desired_mode: >-
+            {%- set pc = plan_charge_stop | float(-1) -%}
+            {%- set pd = plan_discharge_stop | float(-1) -%}
+            {%- set ps = plan_soc_now | float(-1) -%}
+            {%- set d = (pc - ps) if plan_state == 'grid_charge'
+                  else ((ps - pd) if plan_state == 'grid_discharge' else -1) -%}
+            {%- set ep = plan_state in ['grid_charge', 'grid_discharge']
+                  and ps >= 0 and d >= 5.0 -%}
+            {%- set blocked = (hw_mode_now in ['unknown', 'unavailable',
+                  'none', '']) or hw_mode_now == 'off_grid' -%}
+            {{- 'none' if blocked
+                else (plan_state if ep else 'self_use') -}}
+      - variables:
+          charge_pp_rb: >-
+            {{ states('sensor.hoymiles_inverter_ems_maximum_charge_power_readback')
+                | float(-1) }}
+          discharge_pp_rb: >-
+            {{ states('sensor.hoymiles_inverter_ems_maximum_discharge_power_readback')
+                | float(-1) }}
+          charge_stop_rb: >-
+            {{ states('sensor.hoymiles_inverter_ems_force_charge_soc_readback')
+                | float(-1) }}
+          discharge_stop_rb: >-
+            {{ states('sensor.hoymiles_inverter_ems_force_discharge_soc_readback')
+                | float(-1) }}
+      - variables:
+          power_rb: >-
+            {{- charge_pp_rb if desired_mode == 'grid_charge'
+                else (discharge_pp_rb if desired_mode == 'grid_discharge'
+                else -1) -}}
+          stop_rb: >-
+            {{- charge_stop_rb if desired_mode == 'grid_charge'
+                else (discharge_stop_rb if desired_mode == 'grid_discharge'
+                else -1) -}}
+          stop_target: >-
+            {{- plan_charge_stop if desired_mode == 'grid_charge'
+                else (plan_discharge_stop if desired_mode == 'grid_discharge'
+                else -1) -}}
+      - variables:
+          mode_change: >-
+            {{ 'true' if (desired_mode != 'none'
+                and desired_mode != hw_mode_now) else 'false' }}
+          power_change: >-
+            {%- set pp = plan_power_pp | float(0) -%}
+            {%- set rb = power_rb | float(-1) -%}
+            {{- 'true' if (desired_mode in ['grid_charge', 'grid_discharge']
+                and rb >= 0 and ((pp - rb) | abs) >= 5.0) else 'false' -}}
+          stop_change: >-
+            {%- set stt = stop_target | float(-1) -%}
+            {%- set srb = stop_rb | float(-1) -%}
+            {{- 'true' if (desired_mode in ['grid_charge', 'grid_discharge']
+                and srb >= 0 and ((stt - srb) | abs) >= 1.0) else 'false' -}}
+      - variables:
+          needs_write: >-
+            {{- 'true' if (mode_change == 'true' or power_change == 'true'
+                or stop_change == 'true') else 'false' -}}
+      - condition: template
+        alias: >-
+          Bramka A — uzbrojenie, brak balansowania, brak cudzej transakcji,
+          tryb sprzętowy znany i != off_grid
+        value_template: >-
+          {{- (is_armed == 'true') and (is_balancing != 'true')
+              and (write_flag_on != 'true')
+              and not ((hw_mode_now in ['unknown', 'unavailable', 'none', ''])
+              or hw_mode_now == 'off_grid') -}}
+      - condition: template
+        alias: "Bramka B — świeżość wymagana tylko dla epizodów"
+        value_template: >-
+          {{ (plan_fresh == 'true') or desired_mode == 'self_use' }}
+      - condition: template
+        alias: "Bramka C — deadbandy (tryb / moc 5 pp / próg SOC 1 pp)"
+        value_template: "{{ needs_write == 'true' }}"
+      - condition: template
+        alias: "Bramka D — preflight 430x (snapshot fizyczny gotowy i świeży)"
+        value_template: >-
+          {%- set ems_generation =
+                states.sensor.hoymiles_inverter_ems_control_readback_generation -%}
+          {%- set topology_generation =
+                states.sensor.hoymiles_inverter_parallel_topology_readback_generation -%}
+          {%- set ems_reported = ems_generation.last_reported
+                if ems_generation.last_reported is defined
+                else ems_generation.last_updated -%}
+          {%- set topology_reported = topology_generation.last_reported
+                if topology_generation.last_reported is defined
+                else topology_generation.last_updated -%}
+          {%- set ems_age = as_timestamp(now()) - as_timestamp(ems_reported, 0) -%}
+          {%- set topology_age = as_timestamp(now()) - as_timestamp(topology_reported, 0) -%}
+          {{- states('sensor.hoymiles_inverter_ems_verified_hardware_readback_supported')
+               | float(0) > 0.5
+             and is_number(ems_generation.state)
+             and is_number(topology_generation.state)
+             and ems_age >= -5 and ems_age <= 180
+             and topology_age >= -5 and topology_age <= 180
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_mode_readback_code'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_self_use_soc_readback'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_backup_soc_readback'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_force_charge_soc_readback'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_maximum_charge_power_readback'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_force_discharge_soc_readback'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_maximum_discharge_power_readback')) -}}
+      - condition: template
+        alias: "Bramka E — kadencja G (>= 300 s od ostatniego zapisu)"
+        value_template: >-
+          {%- set last = as_timestamp(
+                states('input_datetime.emhass_hm_bridge_last_write'), 0)
+                | float(0) -%}
+          {{- last == 0 or (as_timestamp(now()) - last) >= 300 -}}
+      - if:
+          - condition: template
+            alias: "Bezpiecznik G — budżet dobowy (< 24 transakcje)"
+            value_template: >-
+              {{ (states('counter.emhass_hm_bridge_writes_today') | int(0)) < 24 }}
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.emhass_hm_bridge_write_active
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.emhass_hm_bridge_last_write
+            data:
+              timestamp: "{{ now().timestamp() }}"
+          - action: counter.increment
+            target:
+              entity_id: counter.emhass_hm_bridge_writes_today
+          # Parametry przed trybem (params-first). Progi w zapisie tylko
+          # gdy realna różnica (moc >= 0.1 pp, próg >= 0.5 pp).
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ desired_mode == 'grid_charge'
+                     and (charge_pp_rb | float(-1)) >= 0
+                     and (((plan_power_pp | float(0))
+                     - (charge_pp_rb | float(-1))) | abs) >= 0.1 }}
+            then:
+              - action: script.emhass_hm_bridge_set_ems_maximum_charge_power
+                continue_on_error: true
+                data:
+                  value: "{{ plan_power_pp | float(0) }}"
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ desired_mode == 'grid_charge'
+                     and (charge_stop_rb | float(-1)) >= 0
+                     and (((plan_charge_stop | float(-1))
+                     - (charge_stop_rb | float(-1))) | abs) >= 0.5 }}
+            then:
+              - action: script.emhass_hm_bridge_set_ems_force_charge_soc
+                continue_on_error: true
+                data:
+                  value: "{{ (plan_charge_stop | float(-1)) | round(0) }}"
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ desired_mode == 'grid_discharge'
+                     and (discharge_pp_rb | float(-1)) >= 0
+                     and (((plan_power_pp | float(0))
+                     - (discharge_pp_rb | float(-1))) | abs) >= 0.1 }}
+            then:
+              - action: script.emhass_hm_bridge_set_ems_maximum_discharge_power
+                continue_on_error: true
+                data:
+                  value: "{{ plan_power_pp | float(0) }}"
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ desired_mode == 'grid_discharge'
+                     and (discharge_stop_rb | float(-1)) >= 0
+                     and (((plan_discharge_stop | float(-1))
+                     - (discharge_stop_rb | float(-1))) | abs) >= 0.5 }}
+            then:
+              - action: script.emhass_hm_bridge_set_ems_force_discharge_soc
+                continue_on_error: true
+                data:
+                  value: "{{ (plan_discharge_stop | float(-1)) | round(0) }}"
+          # Potwierdzenie parametrów przed trybem (mode-last). Wyjście
+          # w self_use nie wymaga zgodności parametrów.
+          - variables:
+              params_ok: >-
+                {%- set pp_want = plan_power_pp | float(0) -%}
+                {%- set pp_rb = (states('sensor.hoymiles_inverter_ems_maximum_charge_power_readback')
+                      if desired_mode == 'grid_charge'
+                      else states('sensor.hoymiles_inverter_ems_maximum_discharge_power_readback'))
+                      | float(-999) -%}
+                {%- set st_rb = (states('sensor.hoymiles_inverter_ems_force_charge_soc_readback')
+                      if desired_mode == 'grid_charge'
+                      else states('sensor.hoymiles_inverter_ems_force_discharge_soc_readback'))
+                      | float(-999) -%}
+                {%- set st_want = (plan_charge_stop | float(-1))
+                      if desired_mode == 'grid_charge'
+                      else (plan_discharge_stop | float(-1)) -%}
+                {{- 'true' if (desired_mode == 'self_use'
+                    or (((pp_rb - pp_want) | abs) <= 0.5
+                    and ((st_rb - st_want) | abs) <= 1.0)) else 'false' -}}
+          - if:
+              - condition: template
+                alias: "Tryb EMS dopiero po potwierdzonych parametrach"
+                value_template: >-
+                  {{ (mode_change == 'true')
+                     and ((params_ok | trim | lower) == 'true') }}
+            then:
+              - action: script.emhass_hm_bridge_set_ems_mode
+                continue_on_error: true
+                data:
+                  option: "{{ desired_mode }}"
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.emhass_hm_bridge_write_active
+        else:
+          - action: persistent_notification.create
+            data:
+              title: "EMHASS HM Bridge — bezpiecznik G"
+              notification_id: hoymiles_rcm_emergency_fuse
+              message: >-
+                Dobowy budżet 24 transakcji zapisu (bramka anty-zużyciowa G)
+                został wyczerpany. Most wstrzymał zapisy; wznowienie po
+                resecie o 00:05. Oczekująca zmiana: tryb {{ desired_mode }},
+                moc {{ (plan_power_pp | float(0)) | round(1) }} %.
+
+automation:
+  - id: emhass_hm_bridge_evaluate
+    alias: "EMHASS HM Bridge — oceń plan i wykonaj transakcję"
+    description: >-
+      Wyzwalacz oceny: znacznik minutowy, zmiany czterech encji kontraktu,
+      uzbrojenie, aktywność balansowania. Cała logika i wszystkie bramki
+      żyją w skrypcie emhass_hm_bridge_apply_plan (jedno miejsce).
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+      - trigger: state
+        entity_id:
+          - sensor.p_batt_forecast
+          - sensor.soc_batt_forecast
+          - sensor.p_grid_forecast
+          - sensor.optim_status
+      - trigger: state
+        entity_id:
+          - input_boolean.emhass_hm_bridge_armed
+          - input_boolean.hoymiles_battery_balancing_active
+    conditions:
+      - condition: state
+        entity_id: input_boolean.emhass_hm_bridge_armed
+        state: "on"
+    actions:
+      - action: script.emhass_hm_bridge_apply_plan
+
+  - id: emhass_hm_bridge_g_fuse_reset
+    alias: "EMHASS HM Bridge — reset bezpiecznika G (00:05)"
+    description: >-
+      Reset dobowego budżetu transakcji i zdjęcie powiadomienia o wyczerpaniu
+      bezpiecznika G.
+    triggers:
+      - trigger: time
+        at: "00:05:00"
+    actions:
+      - action: counter.reset
+        target:
+          entity_id: counter.emhass_hm_bridge_writes_today
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: hoymiles_rcm_emergency_fuse
+
+  - id: emhass_hm_bridge_start_disarm
+    alias: "EMHASS HM Bridge — po starcie HA: rozbrój i zwolnij znacznik"
+    description: >-
+      Fail-safe po restarcie: uzbrojenie zawsze OFF (wymaga świadomego
+      włączenia), znacznik transakcji wyzerowany (stan restaurowany przez
+      HA mógłby zostać ON po nagłym restarcie).
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.emhass_hm_bridge_write_active
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.emhass_hm_bridge_armed
+
+  - id: emhass_hm_bridge_auto_arm
+    alias: "EMHASS HM Bridge — auto-uzbrojenie po starcie HA (opcjonalne)"
+    description: >-
+      Po restarcie HA start_disarm zawsze rozbraja most. Ta automatyzacja
+      przywraca uzbrojenie — tylko gdy włącznik emhass_hm_bridge_auto_arm
+      jest ON, nie ma aktywnego konfliktu zapisu, a tryb sprzętowy nie jest
+      off_grid. Opóźnienie 30 s: start_disarm zdąży zadziałać, a szyny
+      mostu wrócą ze stanem. Gdy warunki nie przejdą, most zostaje
+      rozbrojony (ręczne uzbrojenie — bez ponawiania).
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:00:30"
+      - condition: state
+        entity_id: input_boolean.emhass_hm_bridge_auto_arm
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{ not is_state('binary_sensor.hoymiles_ems_control_conflict', 'on')
+             and not is_state('sensor.hoymiles_ems_hardware_mode', 'off_grid') }}
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.emhass_hm_bridge_armed
+
+  - id: emhass_hm_bridge_write_flag_cleanup
+    alias: "EMHASS HM Bridge — sprzątanie znacznika zapisu"
+    description: >-
+      Gdy skrypt transakcji zakończy się bez własnego zwolnienia znacznika
+      (np. przerwany), zwolnij write_active, aby nie blokował bramki A
+      i nie skłócał sensora konfliktu (plik 2).
+    triggers:
+      - trigger: state
+        entity_id: script.emhass_hm_bridge_apply_plan
+        from: "on"
+        to: "off"
+        for: "00:00:10"
+    conditions:
+      - condition: state
+        entity_id: script.emhass_hm_bridge_apply_plan
+        state: "off"
+      - condition: state
+        entity_id: input_boolean.emhass_hm_bridge_write_active
+        state: "on"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.emhass_hm_bridge_write_active

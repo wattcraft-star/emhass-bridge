@@ -1,0 +1,344 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kontrakt EMHASS",
+        "description": "Encje publikowane przez EMHASS oraz źródło bieżącego SOC baterii. Domyślne wartości zgodne z mostem referencyjnym (docs/E0_DESIGN.md).",
+        "data": {
+          "p_batt_forecast": "Prognoza mocy baterii (p_batt)",
+          "soc_batt_forecast": "Prognoza SOC baterii (soc_batt)",
+          "p_grid_forecast": "Prognoza mocy sieci (p_grid)",
+          "p_load_forecast": "Prognoza zużycia domu (p_load_forecast)",
+          "optim_status": "Status optymalizacji EMHASS",
+          "soc_now": "Bieżący SOC baterii (BMS)"
+        },
+        "data_description": {
+          "p_batt_forecast": "Encja EMHASS z planowaną mocą baterii (W) dla bieżącego kroku optymalizacji.",
+          "soc_batt_forecast": "Encja EMHASS z planowanym SOC baterii (%).",
+          "p_grid_forecast": "Encja EMHASS z planowaną mocą wymiany z siecią (W).",
+          "p_load_forecast": "Encja EMHASS z prognozą zużycia domu (W, kroki 30-minutowe).",
+          "optim_status": "Encja EMHASS optim_status; jej znacznik czasu wyznacza świeżość planu.",
+          "soc_now": "Encja z bieżącym SOC baterii z BMS (%)."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Dozwolona jest tylko jedna instancja mostu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje mostu EMHASS Hoymiles",
+        "menu_options": {
+          "contract": "Kontrakt (encje EMHASS)",
+          "hardware": "Sprzęt (prefix encji firmware)",
+          "pricing": "Ceny i EMHASS (prognoza cen, optymalizacja)",
+          "ev": "EV (ładowarka wg planu EMHASS)"
+        }
+      },
+      "contract": {
+        "title": "Kontrakt EMHASS",
+        "description": "Encje publikowane przez EMHASS oraz źródło bieżącego SOC baterii.",
+        "data": {
+          "p_batt_forecast": "Prognoza mocy baterii (p_batt)",
+          "soc_batt_forecast": "Prognoza SOC baterii (soc_batt)",
+          "p_grid_forecast": "Prognoza mocy sieci (p_grid)",
+          "p_load_forecast": "Prognoza zużycia domu (p_load_forecast)",
+          "optim_status": "Status optymalizacji EMHASS",
+          "soc_now": "Bieżący SOC baterii (BMS)"
+        },
+        "data_description": {
+          "p_batt_forecast": "Encja EMHASS z planowaną mocą baterii (W) dla bieżącego kroku optymalizacji.",
+          "soc_batt_forecast": "Encja EMHASS z planowanym SOC baterii (%).",
+          "p_grid_forecast": "Encja EMHASS z planowaną mocą wymiany z siecią (W).",
+          "p_load_forecast": "Encja EMHASS z prognozą zużycia domu (W, kroki 30-minutowe).",
+          "optim_status": "Encja EMHASS optim_status; jej znacznik czasu wyznacza świeżość planu.",
+          "soc_now": "Encja z bieżącym SOC baterii z BMS (%)."
+        }
+      },
+      "hardware": {
+        "title": "Sprzęt",
+        "description": "Prefix encji raw firmware. Id encji raw ma postać `sensor.PREFIX_ROLA`, np. `sensor.hoymiles_inverter_overview_battery_soc`. Domyślnie: `hoymiles_inverter`.\n\n**Moc znamionowa falownika (kW)**: 100 % dla rejestrów EMS 4304/4306. Z tabliczki nazywnej lub `input_select.hoymiles_rce_inverter_rated_power`. To moc falownika, nie baterii.\n\n**Histereza mocy (% znamionowej)**: minimalna zmiana mocy [W] wyzwalająca zapis do falownika. Domyślnie 5,0 %.",
+        "data": {
+          "firmware_device": "Urządzenie ESPHome",
+          "firmware_prefix": "Prefix encji firmware",
+          "inverter_rated_power_kw": "Moc znamionowa falownika (kW)",
+          "power_deadband_pp": "Histereza mocy (% znamionowej)",
+          "fuse_cadence_s": "Bramka E (minimalny odstęp między zapisami [s])",
+          "safe_mode_on_disarm": "Tryb bezpieczny przy rozbrojeniu (ustaw self-use przy przekroczeniu budżetu)"
+        }
+      },
+      "pricing": {
+        "title": "Ceny i EMHASS",
+        "description": "Źródło cen i wyzwalanie optymalizacji EMHASS.",
+        "data": {
+          "emhass_url": "URL API EMHASS",
+          "emhass_api_token": "Token API EMHASS",
+          "pep_buy_sensor": "Sensor zakupu PEP (cena brutto)",
+          "pep_sell_sensor": "Sensor sprzedaży PEP (ceny 15-min)",
+          "pep_rcem_sensor": "Stała stawka RCEm PEP (tylko rcem)",
+          "sell_price_mode": "Tryb ceny sprzedaży",
+          "sell_price_fixed": "Stała cena sprzedaży (PLN/kWh)",
+          "sell_price_buy_factor": "Współczynnik trybu „jak zakup”",
+          "buy_price_mode": "Tryb ceny zakupu",
+          "buy_price_margin": "Marża zakupu (PLN/kWh)",
+          "buy_price_multiplier": "Mnożnik ceny zakupu",
+          "optimize_action": "Akcja optymalizacji",
+          "load_exclude_entities": "Encje odejmowane od obciążenia domu",
+          "optimize_horizon_h": "Horyzont optymalizacji (godziny)",
+          "optimization_step_min": "Krok optymalizacji (minuty)",
+          "price_tail_source": "Źródło ogona cen",
+          "price_fallback": "Optymalizuj bez pełnej prognozy cen",
+          "pv_forecast_sensor": "Encje prognozy PV (wybierz obie: dziś + jutro)",
+          "price_forecast_enabled": "Przewiduj ceny rynkowe na jutro",
+          "price_forecast_use_own_pv": "Użyj własnej prognozy PV w modelu cen",
+          "price_forecast_latitude": "Szerokość geograficzna",
+          "price_forecast_longitude": "Długość geograficzna",
+          "price_forecast_pv_kwp": "Moc szczytowa PV (kWp)",
+          "price_forecast_pv_source": "Źródło prognozy PV",
+          "price_forecast_pv_use_openmeteo_fallback": "Uzupełniaj ogon PV z Open-Meteo",
+          "price_forecast_pv_tilt": "Nachylenie paneli (stopnie)",
+          "price_forecast_pv_azimuth": "Azymut paneli (stopnie)",
+          "price_forecast_pv_efficiency": "Sprawność systemu PV",
+          "dynamic_floor_enabled": "Wyślij dynamiczną podłogę SOC do EMHASS",
+          "dynamic_floor_temp_sensors": "Źródła temperatury zewnętrznej (kolejność)",
+          "dynamic_floor_alert_sensors": "Ostrzeżenia burzowe i pogodowe",
+          "dynamic_floor_frost_sensors": "Ostrzeżenia o mrozie",
+          "dynamic_floor_lightning_sensor": "Wyładowania w pobliżu",
+          "dynamic_floor_pv_today": "Encja prognozy PV na dziś",
+          "dynamic_floor_pv_tomorrow": "Encja prognozy PV na jutro",
+          "price_guard_enabled": "Price guard — blokada epizodów po cenie",
+          "price_guard_min_sell": "Min cena sprzedaży (PLN/kWh)",
+          "price_guard_max_buy": "Max cena zakupu (PLN/kWh)"
+        },
+        "data_description": {
+          "emhass_url": "Adres API EMHASS. Puste = automatyczne wykrycie add-onu EMHASS.",
+          "emhass_api_token": "Token autoryzacji API EMHASS (v0.18.11+). Puste = brak nagłówka Authorization.",
+          "pep_buy_sensor": "Sensor zakupu Polish Energy Prices z atrybutem `forecast` (`price_gross`, sloty 60-min). Źródło taryfy G12 przy `buy_price_mode = tariff`.",
+          "pep_sell_sensor": "Sensor sprzedaży Polish Energy Prices z atrybutem `Ceny kolejnych okresów` (15-min `rce_netto`/`cena_netto`). Dla `rce`/`rce_x1_23` zasila serię sprzedaży w EMHASS; przy `none` nadal zasila price guard ceną `cena_netto`.",
+          "pep_rcem_sensor": "Opcjonalny sensor z aktualną stałą stawką RCEm — wymagany tylko przy `sell_price_mode = rcem`.",
+          "sell_price_mode": "none = nie wysyłamy prod_price_forecast (price guard nadal używa `cena_netto` z PEP); rce = rce_netto; rce_x1_23 = cena_netto (RCE × 1,23); rcem = stała z sensora RCEm; fixed = stała poniżej; buy = taka jak cena zakupu w danym slocie (net metering) × współczynnik poniżej.",
+          "sell_price_fixed": "Stała cena sprzedaży (PLN/kWh) przy `sell_price_mode = fixed`.",
+          "sell_price_buy_factor": "Dotyczy tylko `sell_price_mode = buy`: cena sprzedaży = cena zakupu × współczynnik. 1,0 = dokładne odwzorowanie. Przy net meteringu współczynnik opustu (0,8 do 10 kWp, 0,7 powyżej) oddaje, że 1 kWh oddana daje mniej kWh do odebrania.",
+          "buy_price_mode": "auto = dotychczasowa heurystyka; tariff = price_gross z PEP (G12); rce = surowy RCE z PEP + marża i mnożnik. Adapter PEP jest jedynym źródłem cen.",
+          "buy_price_margin": "Marża dostawcy dodawana do RCE przed mnożnikiem (tylko przy buy_price_mode = rce).",
+          "buy_price_multiplier": "1,23 = mnożnik ustawowy; 1,0 = surowa cena rynkowa. Tylko przy buy_price_mode = rce.",
+          "optimize_action": "Domyślnie naive-mpc-optim: plan przeliczany co slot od bieżącego stanu. dayahead-optim liczy całą dobę z góry.",
+          "load_exclude_entities": "Moc tych encji (W, kW) jest odejmowana od sensor.hoymiles_actual_load_power. Wskaż np. ładowarkę EV, żeby EMHASS nie liczył jej dwa razy. Wynik: sensor.emhass_hm_bridge_power_load_no_var_loads.",
+          "optimize_horizon_h": "Ile godzin w przód musi pokryć prognoza cen. Domyślnie 27 h = plan 24 h + 3 h bufora.",
+          "optimization_step_min": "Krok optymalizacji EMHASS: 15 min (4×/h) lub 30 min (2×/h). Krótszy krok = dokładniejszy plan, ale więcej obliczeń. Zmiana przeładuje integrację.",
+          "price_tail_source": "Źródło brakującego ogona: rdn_jest_pro, same_weekday, typical_day, hold_last albo lear. Gdy wybrane źródło nie ma wartości, most próbuje lear (tylko strona rynkowa: sprzedaż lub buy_price_mode=rce, gdy model jest wytrenowany), potem same_weekday → typical_day → hold_last. Przy sell_price_mode=none RDN nie jest pobierany. Przy buy_price_mode=tariff lear nie jest używany dla zakupu, bo przewidywane ceny rynkowe mieszałyby się z taryfą G12.",
+          "price_fallback": "Gdy warstwa cen zawiedzie (brak danych lub za krótka prognoza), uruchom optymalizację BEZ parametrów cen — EMHASS użyje wtedy własnej taryfy. To nie to samo co wypełnianie ogona poniżej.",
+          "pv_forecast_sensor": "Wybierz sensor.solcast_pv_forecast_prognoza_na_dzisiaj, potem kliknij + i dodaj sensor.solcast_pv_forecast_prognoza_na_jutro. Jedna encja pokrywa tylko część horyzontu. Jeśli Twoje źródło ma cały horyzont w jednej encji, wybierz jedną.",
+          "price_forecast_enabled": "Włącza model LEAR-lite (trenowany raz w tygodniu z historii PSE i pogody), który przewiduje ceny RCE na jutro. Używany jest TYLKO przy price_tail_source=lear — inaczej model się trenuje, ale nie jest odpytywany. Przy buy_price_mode=tariff niezalecany: przewidywane ceny rynkowe mieszałyby się z taryfą G12.",
+          "price_forecast_use_own_pv": "Dotyczy tylko modelu prognozy cen, nie prognozy PV wysyłanej do EMHASS. Gdy włączone i podano moc kWp oraz encje prognozy PV, model bierze nasłonecznienie z własnej prognozy PV; inaczej z Open-Meteo. Działa tylko przy price_forecast_enabled i price_tail_source=lear.",
+          "price_forecast_latitude": "0 = użyj lokalizacji Home Assistant.",
+          "price_forecast_longitude": "0 = użyj lokalizacji Home Assistant.",
+          "price_forecast_pv_kwp": "Moc szczytowa instalacji. 0 = nieznana, model użyje API pogodowego.",
+          "price_forecast_pv_source": "Źródło prognozy mocy PV: solcast (encje w HA) lub forecast.solar (zewnętrzne API).",
+          "price_forecast_pv_use_openmeteo_fallback": "Gdy prognoza PV nie pokrywa całego horyzontu, dopełnij brakujące sloty modelem pvlib z Open-Meteo. Sloty pokryte przez źródło główne mają pierwszeństwo; przy pełnym pokryciu zapytanie nie jest wysyłane.",
+          "price_forecast_pv_tilt": "Nachylenie paneli. Typowo 30-35 stopni.",
+          "price_forecast_pv_azimuth": "Azymut od północy. Południe = 180 stopni.",
+          "price_forecast_pv_efficiency": "Sprawność całego systemu PV. Typowo 0.13-0.18, czyli 13-18 procent.",
+          "dynamic_floor_enabled": "Gdy włączone, most liczy podłogę z temperatury, alertów i prognozy PV, używa jej w bramce SOC i wysyła do EMHASS przy każdej optymalizacji. Gdy wyłączone, nic nie wysyła i obowiązuje statyczna podłoga z encji number.",
+          "dynamic_floor_temp_sensors": "Łańcuch fallbacku w kolejności — wygrywa pierwszy ważny odczyt. Przyjmowane są liczby z zakresu -40…60 °C, nie starsze niż 30 min (6 h dla encji weather). Wybrane źródło widać w sensorze diagnostycznym.",
+          "dynamic_floor_alert_sensors": "Czujniki binarne z ostrzeżeniami. Ostrzeżenie aktywne („Aktywne” w nazwie lub ID) ustawia podłogę na 35%, wczesne z pasującym czujnikiem aktywnym — na 30%. Encja bez odpowiednika aktywnego jest traktowana jako aktywna (wyższy próg).",
+          "dynamic_floor_frost_sensors": "Każda encja w stanie 'on' dodaje 5 punktów procentowych do wyliczonej podłogi. Pasują tu ostrzeżenia o mrozie z Burze.dzis.net.",
+          "dynamic_floor_lightning_sensor": "Czujnik binarny lub liczbowy. Stan 'on' albo niezerowa liczba wyładowań jest traktowana jako aktywna burza i ustawia podłogę na 35%.",
+          "dynamic_floor_pv_today": "Encja z atrybutem EMHASS 'forecasts' (waty na 30-minutowy krok). Jej wartości są sumowane dla dzisiejszej daty. Gdy niedostępna, używany jest dzienny sensor Solcast w kWh.",
+          "dynamic_floor_pv_tomorrow": "Ten sam format prognozy, sumowany dla jutra. Może wskazywać na tę samą encję co dziś; gdy niedostępna, używany jest jutrzejszy sensor Solcast w kWh.",
+          "price_guard_enabled": "Gdy włączone, most blokuje ładowanie z sieci powyżej progu Max Buy i eksport poniżej progu Min Sell. Domyślnie wyłączone.",
+          "price_guard_min_sell": "Poniżej tej ceny sprzedaży (PLN/kWh) most nie rozpocznie ani nie utrzyma eksportu do sieci. Cena pochodzi z forecastu PEP (cena_netto) dla bieżącego kwadransu.",
+          "price_guard_max_buy": "Powyżej tej ceny zakupu (PLN/kWh) most nie rozpocznie ani nie utrzyma ładowania z sieci. Wysoka wartość (np. 2,0) to tylko zabezpieczenie przed błędem danych — szczyt G12 1,1123 nie jest blokowany."
+        }
+      },
+      "ev": {
+        "title": "EV (ładowarka)",
+        "description": "EV jest obciążeniem oddeferrable w EMHASS-ie: EMHASS publikuje plan ładowania (sensor.p_deferrable0 — moc w bieżącym kroku, sensor.p_deferrable0_state — polecenie włączenia). Wskaż encję planu EMHASS, encję switcha włączającą ładowarkę i encję do zapisu mocy — most będzie podążał za planem (wyłącza ładowarkę i ustawia moc na 0, gdy plan nie przewiduje ładowania).\n\nUstaw **Półciągłe** zgodnie z EMHASS `treat_deferrable_load_as_semi_cont`: True = tylko on/off (prosty grzejnik), False = moc zmienna (ładowarka EV z regulacją mocy).",
+        "data": {
+          "ev_plan_entity": "Encja EMHASS z planowaną mocą ładowania",
+          "ev_charger_entity": "Encja włączająca ładowarkę (switch lub select)",
+          "ev_power_entity": "Encja do zapisu mocy ładowania (number/select/input_number)",
+          "ev_current_entity": "Encja nastawy prądu ładowania [A] (number/input_number)",
+          "ev_power_sensor": "Encja pomiaru mocy ładowarki (sensor)",
+          "ev_phases": "Liczba faz ładowarki (1 lub 3)",
+          "ev_voltage": "Napięcie fazowe ładowarki [V]",
+          "ev_min_current_a": "Minimalny prąd ładowania [A]",
+          "ev_max_current_a": "Maksymalny prąd ładowania [A]",
+          "ev_charger_semi_continuous": "Półciągłe (tylko on/off). Dopasuj do EMHASS treat_deferrable_load_as_semi_cont.",
+          "ev_auto": "Steruj ładowarką według planu EMHASS"
+        },
+        "data_description": {
+          "ev_plan_entity": "Encja EMHASS z planowaną mocą ładowania (np. sensor.p_deferrable0).",
+          "ev_charger_entity": "Encja włączająca ładowarkę: switch, input_boolean albo select z opcjami on/off (np. select.feyree_charging).",
+          "ev_power_entity": "Encja do zapisu mocy ładowania (number/select/input_number).",
+          "ev_current_entity": "Gdy ustawione, most przelicza planowaną moc (W) na prąd (A) i zapisuje go do tej encji. Poniżej mocy minimalnej ładowanie jest wyłączane.",
+          "ev_power_sensor": "Sensor rzeczywistej mocy ładowarki (W lub kW) do karty EV. Osobno od encji zapisu mocy; gdy puste, używana jest ev_power_entity.",
+          "ev_phases": "1 = jednofazowa, 3 = trójfazowa. Moc = fazy × napięcie × prąd.",
+          "ev_voltage": "Napięcie jednej fazy, zwykle 230 V.",
+          "ev_min_current_a": "Minimalny prąd ładowarki (np. 6 A). Plan poniżej tej wartości wyłącza ładowanie.",
+          "ev_max_current_a": "Maksymalny prąd ładowarki (np. 16 A).",
+          "ev_charger_semi_continuous": "True = tylko on/off. False = moc zmienna.",
+          "ev_auto": "Steruj ładowarką według planu EMHASS."
+        }
+      }
+    },
+    "error": {
+      "pv_source_invalid": "Przełącznik wysyłki prognozy PV został wyłączony: {problem}. Wskaż sensor, który publikuje atrybut `detailedForecast`, albo zostaw przełącznik wyłączony — wtedy prognozę PV liczy sam EMHASS.",
+      "pv_kwp_missing": "forecast.solar wymaga mocy szczytowej instalacji PV (kWp). Ustaw wartość większą od 0 w polu `Moc szczytowa PV (kWp)`."
+      ,
+      "pep_buy_missing": "Tryb polish_energy_prices wymaga sensora cen zakupu (encji z atrybutem `forecast`).",
+      "pep_sell_missing": "Tryb polish_energy_prices wymaga sensora cen sprzedaży, chyba że `sell_price_mode = none`."
+    }
+  },
+  "issues": {
+    "packages_not_enabled": {
+      "title": "Paczki YAML mostu nie są włączone",
+      "description": "Dodaj do configuration.yaml sekcję `homeassistant:\\n  packages: !include_dir_named packages` i zrestartuj Home Assistant, żeby most wczytał swoje skrypty i balansowanie."
+    },
+    "packages_modified": {
+      "title": "Zmodyfikowano zarządzane paczki mostu",
+      "description": "Te pliki różnią się od wersji instalowanej przez integrację: {files}. Scal zmiany ręcznie albo usuń pliki, żeby integracja mogła je odtworzyć."
+    }
+  },
+  "services": {
+    "set_ems_mode": {
+      "name": "Ustaw tryb EMS",
+      "description": "Zapisuje tryb EMS (select) i czeka do 60 s na nowszą generację odczytu 430x z potwierdzoną pełną krotką fizyczną. off_grid jest zarezerwowany dla jawnych wywołań ręcznych; automatyzacja mostu nigdy go nie wysyła.",
+      "fields": {
+        "option": {
+          "name": "Tryb",
+          "description": "Tryb kanoniczny; mapowany na surową opcję firmware i kod trybu.",
+          "example": "self_use"
+        }
+      }
+    },
+    "set_ems_maximum_charge_power": {
+      "name": "Ustaw maksymalną moc ładowania EMS",
+      "description": "Zapisuje maksymalną moc ładowania EMS i czeka do 60 s na nowszą pełną krotkę 430x z potwierdzoną wartością (±0,05).",
+      "fields": {
+        "value": {
+          "name": "Wartość",
+          "description": "Maksymalna moc ładowania (0–100)."
+        }
+      }
+    },
+    "set_ems_force_charge_soc": {
+      "name": "Ustaw SOC wymuszonego ładowania EMS",
+      "description": "Zapisuje SOC wymuszonego ładowania EMS i czeka do 60 s na nowszą pełną krotkę 430x z potwierdzoną wartością (±0,5).",
+      "fields": {
+        "value": {
+          "name": "Wartość",
+          "description": "SOC wymuszonego ładowania (0–100)."
+        }
+      }
+    },
+    "set_ems_maximum_discharge_power": {
+      "name": "Ustaw maksymalną moc rozładowania EMS",
+      "description": "Zapisuje maksymalną moc rozładowania EMS i czeka do 60 s na nowszą pełną krotkę 430x z potwierdzoną wartością (±0,05).",
+      "fields": {
+        "value": {
+          "name": "Wartość",
+          "description": "Maksymalna moc rozładowania (0–100)."
+        }
+      }
+    },
+    "set_ems_force_discharge_soc": {
+      "name": "Ustaw SOC wymuszonego rozładowania EMS",
+      "description": "Zapisuje SOC wymuszonego rozładowania EMS i czeka do 60 s na nowszą pełną krotkę 430x z potwierdzoną wartością (±0,5).",
+      "fields": {
+        "value": {
+          "name": "Wartość",
+          "description": "SOC wymuszonego rozładowania (0–100)."
+        }
+      }
+    },
+    "set_battery_max_charge_power": {
+      "name": "Ustaw maksymalną moc ładowania baterii (RCEm)",
+      "description": "Zapis awaryjny RCEm: ustawia maksymalną moc ładowania baterii i czeka do 60 s na nowszą generację ładowania baterii z potwierdzonym odczytem (±0,05).",
+      "fields": {
+        "value": {
+          "name": "Wartość",
+          "description": "Maksymalna moc ładowania baterii (0–100)."
+        }
+      }
+    },
+    "set_gcf_export_limit": {
+      "name": "Ustaw limit eksportu (GCF)",
+      "description": "Zapis awaryjny GCF: ustawia limit mocy eksportu i czeka do 60 s na nowszą generację GCF z potwierdzonym odczytem (±0,05).",
+      "fields": {
+        "value": {
+          "name": "Wartość",
+          "description": "Limit mocy eksportu (−10 do 200)."
+        }
+      }
+    },
+    "verify_parallel_aggregate_discharge_response": {
+      "name": "Weryfikuj odpowiedź agregatową rozładowania równoległego",
+      "description": "Zbiera do pięciu świeżych kompletnych próbek agregatowych po 20 s okresu przejściowego i potwierdza trzy kolejne stabilne próbki. Zwraca pełny werdykt (confirmed / not_confirmed / not_evaluable).",
+      "fields": {
+        "transaction_id": {
+          "name": "Identyfikator transakcji",
+          "description": "Identyfikator transakcji wywołującego (co najmniej 8 znaków).",
+          "example": "rce-20261018-aaaa1111"
+        },
+        "transaction_started_epoch": {
+          "name": "Epoch startu transakcji",
+          "description": "Unix epoch (s) rozpoczęcia transakcji."
+        },
+        "baseline_generation": {
+          "name": "Generacja bazowa",
+          "description": "Generacja agregatowa sprzed polecenia."
+        },
+        "latched_esp_uptime_seconds": {
+          "name": "Zatrzasnięty uptime ESP (s)",
+          "description": "Uptime ESP zatrzasnięty w chwili polecenia."
+        },
+        "owner": {
+          "name": "Właściciel",
+          "description": "Wywołujący uprawniony do uruchomienia weryfikatora.",
+          "example": "rce"
+        },
+        "latched_machine_type": {
+          "name": "Zatrzasnięty typ maszyn",
+          "description": "Typ maszyn (1 = równoległy) zatrzasnięty w chwili polecenia."
+        },
+        "latched_inverter_count": {
+          "name": "Zatrzasnięta liczba falowników",
+          "description": "Liczba falowników zatrzasnięta w chwili polecenia."
+        },
+        "topology_known": {
+          "name": "Topologia znana",
+          "description": "Czy topologia była znana w chwili polecenia."
+        },
+        "requires_parallel_proof": {
+          "name": "Wymagany dowód równoległy",
+          "description": "Czy wymagany jest dowód agregatowy pracy równoległej."
+        },
+        "expected_power_kw": {
+          "name": "Oczekiwana moc (kW)",
+          "description": "Opcjonalna oczekiwana moc rozładowania agregatu."
+        },
+        "authoritative_expected_power": {
+          "name": "Autorytatywna oczekiwana moc",
+          "description": "Gdy true, oczekiwana moc jest dopasowywana jako cel autorytatywny."
+        }
+      }
+    },
+    "apply_plan": {
+      "name": "Zastosuj plan EMHASS",
+      "description": "Ocenia bieżący plan EMHASS i wykonuje jedną strzeżoną transakcję zapisu przez setery z potwierdzeniem (najpierw parametry, na końcu tryb). Obowiązują wszystkie bramki — uzbrojenie, balansowanie, znacznik zapisu, guard off_grid, świeżość kontraktu dla epizodów, deadbandy, preflight 430x, kadencja i bezpiecznik dobowy (< 20 bloków EEPROM). Wywołanie ręczne niczego nie omija."
+    },
+    "run_optimization": {
+      "name": "Uruchom optymalizację z prognozą cen",
+      "description": "Wykonuje jedną optymalizację EMHASS z prognozą cen i publikuje encje EMHASS w Home Assistant.",
+      "fields": {}
+    },
+    "publish_data": {
+      "name": "Opublikuj encje planu",
+      "description": "Publikuje encje planu EMHASS w Home Assistant bez nowej optymalizacji.",
+      "fields": {}
+    }
+  }
+}

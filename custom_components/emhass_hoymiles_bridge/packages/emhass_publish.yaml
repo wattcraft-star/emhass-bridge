@@ -1,0 +1,75 @@
+# ==========================================================================
+# EMHASS <-> Hoymiles HIT - most (emhass_hoymiles_bridge)
+# Plik 6/6: automatyzacje warstwy cen i publikacji planu EMHASS.
+#
+# Problem
+# --------------------------------------------------------------------------
+# Encje planu EMHASS (sensor.p_batt_forecast, sensor.soc_batt_forecast,
+# sensor.p_grid_forecast, sensor.optim_status) sa publikowane przez WebSocket
+# bez wpisu w rejestrze encji HA. Przy restarcie Home Assistant znikaja,
+# a most widzi wtedy:
+#   sensor.emhass_hm_bridge_status = degraded:contract_missing,...
+#   sensor.emhass_hm_bridge_plan    = standby / missing_inputs
+#
+# Uwaga o continual_publish
+# --------------------------------------------------------------------------
+# Add-on EMHASS ma wlasna petle `continual_publish`, ale w wersji 0.18.6 nie
+# dziala poprawnie: watka startuje ("Continual publish thread service
+# started"), ale nie wykonuje ani jednego cyklu publikacji. Nie polegamy
+# na niej — plan odtwarzamy z poziomu HA.
+#
+# Co publikuje plan
+# --------------------------------------------------------------------------
+# EMHASS publikuje encje planu automatycznie po kazdej optymalizacji
+# ("Publishing data to HASS instance" tuz po "Optimization completed").
+# Zatem:
+#   * optymalizacja co 15 min odswieza plan i publikuje go do HA,
+#   * po restarcie HA plan znikal, wiec trzeba go odtworzyc.
+#
+# Rozwiazanie
+# --------------------------------------------------------------------------
+# Dwie automatyzacje:
+#
+#   1. cyklicznie (co 15 min) -> `run_optimization`: przelicza plan z
+#      prognoza cen. EMHASS publikuje wynik do HA zaraz po przebiegu
+#      optymalizacji. Integracja dodatkowo weryfikuje, czy encje planu
+#      istnieja w HA, i odtwarza je (patrz `async_ensure_published`).
+#
+#   2. po starcie HA -> `run_optimization`: odtwarza encje planu. Te
+#      encje EMHASS sa publikowane przez WebSocket **bez wpisu w rejestrze
+#      encji**, wiec znikaja przy kazdym restarcie Core, a do odtworzenia
+#      potrzebna jest nowa optymalizacja (lub `publish-data`). Bez tej
+#      automatyzacji most przez 15 min po restarcie widzi `contract_missing`
+#      i nie ma kontraktu do pracy. Opoznienie daje add-onowi EMHASS czas
+#      na ponowne polaczenie WebSocket z Core.
+#
+# Cykl 15 min (zamiast 30 min petli `continual_publish` w add-onie)
+# oznacza, ze wiek danych kontraktu nigdy nie przekracza progu bramki B
+# w mostcie (FRESH_MAX_AGE_S = 2700 s = 45 min), wiec status mostu nie
+# skacze miedzy `contract_stale` a `degraded`.
+#
+# Ceny pochodza z sensora skonfigurowanego w opcjach integracji
+# (domyslnie sensor.energy_wallet_aktualna_cena_zakupu). Most przekazuje
+# je do EMHASS jako parametr runtime, wiec taryfa, operator i zakup
+# dynamiczny sa respektowane bez zadnych zaszytych liczb. Sama optymalizacja
+# jest wykonywana przez integracje (usluga run_optimization), wiec ta paczka
+# nie zawiera zadnych URL-i ani szablonow z cennikiem — jest przenośna
+# 1:1 do HACS.
+#
+# Wymagania:
+#   * integracja emhass_hoymiles_bridge skonfigurowana (Kontrakt + Sprzęt),
+#   * opcja „Ceny i EMHASS": sensor cen i (opcjonalnie) URL EMHASS,
+#   * EMHASS w trybie WebSocket (`use_websocket: true`) — inaczej nie
+#     publikuje encji do HA.
+# ==========================================================================
+
+
+
+
+
+# Automatyzacje przeniesione do kodu mostu (hub.py):
+#   - MPC 2 minuty przed granicą wybranego okna (15 lub 30 min),
+#   - odtworzenie planu 180 s po starcie HA,
+#   - watchdog 20/35 min.
+# `enabled: false` nie jest akceptowane w schemacie automatyzacji HA 2026.11.
+automation: []

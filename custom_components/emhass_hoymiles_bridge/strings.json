@@ -1,0 +1,344 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EMHASS contract",
+        "description": "Entities published by EMHASS and the current battery SOC source. Defaults follow the reference bridge (docs/E0_DESIGN.md).",
+        "data": {
+          "p_batt_forecast": "Battery power forecast (p_batt)",
+          "soc_batt_forecast": "Battery SOC forecast (soc_batt)",
+          "p_grid_forecast": "Grid power forecast (p_grid)",
+          "p_load_forecast": "Home load power forecast (p_load_forecast)",
+          "optim_status": "EMHASS optim_status",
+          "soc_now": "Current battery SOC (BMS)"
+        },
+        "data_description": {
+          "p_batt_forecast": "EMHASS entity with planned battery power (W) for the current optimization step.",
+          "soc_batt_forecast": "EMHASS entity with planned battery SOC (%).",
+          "p_grid_forecast": "EMHASS entity with planned grid exchange power (W).",
+          "p_load_forecast": "EMHASS entity with the home load forecast (W in 30-minute steps).",
+          "optim_status": "EMHASS optim_status entity; its timestamp marks plan freshness.",
+          "soc_now": "Entity with the current battery SOC from the BMS (%)."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only a single bridge instance is allowed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "EMHASS Hoymiles Bridge options",
+        "menu_options": {
+          "contract": "Contract (EMHASS entities)",
+          "hardware": "Hardware (firmware entity prefix)",
+          "pricing": "Pricing and EMHASS (price forecast, optimization)",
+          "ev": "EV (charger following the EMHASS plan)"
+        }
+      },
+      "contract": {
+        "title": "EMHASS contract",
+        "description": "Entities published by EMHASS and the current battery SOC source.",
+        "data": {
+          "p_batt_forecast": "Battery power forecast (p_batt)",
+          "soc_batt_forecast": "Battery SOC forecast (soc_batt)",
+          "p_grid_forecast": "Grid power forecast (p_grid)",
+          "p_load_forecast": "Home load power forecast (p_load_forecast)",
+          "optim_status": "EMHASS optim_status",
+          "soc_now": "Current battery SOC (BMS)"
+        },
+        "data_description": {
+          "p_batt_forecast": "EMHASS entity with planned battery power (W) for the current optimization step.",
+          "soc_batt_forecast": "EMHASS entity with planned battery SOC (%).",
+          "p_grid_forecast": "EMHASS entity with planned grid exchange power (W).",
+          "p_load_forecast": "EMHASS entity with the home load forecast (W in 30-minute steps).",
+          "optim_status": "EMHASS optim_status entity; its timestamp marks plan freshness.",
+          "soc_now": "Entity with the current battery SOC from the BMS (%)."
+        }
+      },
+      "hardware": {
+        "title": "Hardware",
+        "description": "Raw firmware entity prefix. Raw entity id has the form `sensor.PREFIX_ROLE`, e.g. `sensor.hoymiles_inverter_overview_battery_soc`. Default: `hoymiles_inverter`.\n\n**Inverter rated power (kW)**: 100 % reference for EMS registers 4304/4306. From nameplate or `input_select.hoymiles_rce_inverter_rated_power`. This is inverter power, not battery power.\n\n**Power deadband (% of rated power)**: minimum change of inverter power [W] that triggers a write to the inverter. Default 5.0 %.",
+        "data": {
+          "firmware_device": "ESPHome device",
+          "firmware_prefix": "Firmware entity prefix",
+          "inverter_rated_power_kw": "Inverter rated power (kW)",
+          "power_deadband_pp": "Power deadband (% of rated power)",
+          "fuse_cadence_s": "Cadence gate (minimum seconds between writes to inverter)",
+          "safe_mode_on_disarm": "Safe mode on disarm (set inverter to self-use when budget exceeded)"
+        }
+      },
+      "pricing": {
+        "title": "Pricing and EMHASS",
+        "description": "Price source and EMHASS optimization trigger.",
+        "data": {
+          "emhass_url": "EMHASS API URL",
+          "emhass_api_token": "EMHASS API token",
+          "pep_buy_sensor": "PEP buy price (gross)",
+          "pep_sell_sensor": "PEP sell prices (15-min)",
+          "pep_rcem_sensor": "PEP flat RCEm rate (rcem only)",
+          "sell_price_mode": "Sell price mode",
+          "sell_price_fixed": "Fixed sell price (PLN/kWh)",
+          "sell_price_buy_factor": "Factor for the buy-mirror sell mode",
+          "buy_price_mode": "Buy price mode",
+          "buy_price_margin": "Buy price margin (PLN/kWh)",
+          "buy_price_multiplier": "Buy price multiplier",
+          "optimize_action": "Optimization action",
+          "load_exclude_entities": "Entities subtracted from household load",
+          "optimize_horizon_h": "Optimization horizon (hours)",
+          "optimization_step_min": "Optimization step (minutes)",
+          "price_tail_source": "Price tail source",
+          "price_fallback": "Optimize without full price forecast",
+          "price_guard_enabled": "Price guard — block episodes by price",
+          "price_guard_min_sell": "Min sell price (PLN/kWh)",
+          "price_guard_max_buy": "Max buy price (PLN/kWh)",
+          "pv_forecast_sensor": "PV forecast entities (select both: today + tomorrow)",
+          "price_forecast_enabled": "Predict tomorrow's market prices",
+          "price_forecast_use_own_pv": "Use own PV forecast in price model",
+          "price_forecast_latitude": "Latitude",
+          "price_forecast_longitude": "Longitude",
+          "price_forecast_pv_kwp": "PV peak power (kWp)",
+          "price_forecast_pv_source": "PV forecast source",
+          "price_forecast_pv_use_openmeteo_fallback": "Fill the PV tail from Open-Meteo",
+          "price_forecast_pv_tilt": "Panel tilt (degrees)",
+          "price_forecast_pv_azimuth": "Panel azimuth (degrees)",
+          "price_forecast_pv_efficiency": "PV system efficiency",
+          "dynamic_floor_enabled": "Send dynamic SOC floor to EMHASS",
+          "dynamic_floor_temp_sensors": "Outdoor temperature sources (in order)",
+          "dynamic_floor_alert_sensors": "Storm and severe weather warnings",
+          "dynamic_floor_frost_sensors": "Frost warnings",
+          "dynamic_floor_lightning_sensor": "Lightning nearby",
+          "dynamic_floor_pv_today": "PV forecast entity for today",
+          "dynamic_floor_pv_tomorrow": "PV forecast entity for tomorrow"
+        },
+        "data_description": {
+          "emhass_url": "EMHASS API address. Empty = auto-detect the EMHASS add-on.",
+          "emhass_api_token": "API token for EMHASS v0.18.11+. Empty = no Authorization header.",
+          "pep_buy_sensor": "Polish Energy Prices buy sensor: forecast attribute with price_gross in 60-minute slots. Source of the G12 tariff (buy_price_mode = tariff).",
+          "pep_sell_sensor": "Polish Energy Prices sell sensor: 'Ceny kolejnych okresów' with 15-minute rce_netto/cena_netto. Feeds the EMHASS sell series for rce/rce_x1_23; with none it still feeds the price guard via cena_netto.",
+          "pep_rcem_sensor": "Optional sensor with the current flat RCEm rate. Required only when sell_price_mode = rcem.",
+          "sell_price_mode": "none = do not send prod_price_forecast (the price guard still uses PEP cena_netto); rce = rce_netto; rce_x1_23 = cena_netto (RCE x 1.23); rcem = constant from the RCEm sensor; fixed = constant below; buy = same as the buy price in each slot (net metering), times the factor below.",
+          "sell_price_fixed": "Fixed sell price (PLN/kWh) used when sell_price_mode = fixed.",
+          "sell_price_buy_factor": "Used only by sell_price_mode = buy: the sell price is the buy price times this factor. 1.0 = exact mirror. With net metering the opust factor (0.8 below 10 kWp, 0.7 above) reflects that 1 kWh exported yields fewer kWh to withdraw.",
+          "buy_price_mode": "auto = previous heuristic; tariff = price_gross from PEP (G12); rce = raw RCE from PEP plus margin and multiplier. The PEP adapter is the only price source.",
+          "buy_price_margin": "Supplier margin added to RCE before the multiplier (only for buy_price_mode = rce).",
+          "buy_price_multiplier": "1.23 = statutory factor; 1.0 = raw market price. Used only for buy_price_mode = rce.",
+          "optimize_action": "Defaults to naive-mpc-optim: the plan is recomputed each slot from the current state. dayahead-optim plans the whole day ahead.",
+          "load_exclude_entities": "These entities' power (W, kW) is subtracted from sensor.hoymiles_actual_load_power. Pick e.g. the EV charger so EMHASS does not count it twice. Result: sensor.emhass_hm_bridge_power_load_no_var_loads.",
+          "optimize_horizon_h": "Hours ahead that the price forecast must cover. Default 27 h = 24 h plan + 3 h buffer.",
+          "optimization_step_min": "EMHASS optimization step: 15 min (4x/h) or 30 min (2x/h). Shorter step = more detailed plan and more computation. Changing it reloads the integration.",
+          "price_tail_source": "Source for the missing price tail: rdn_jest_pro, same_weekday, typical_day, hold_last or lear. If the chosen source has no value, the bridge tries lear (market-priced sides only: sell or buy_price_mode = rce, when the model is trained), then same_weekday -> typical_day -> hold_last. RDN is not fetched when sell_price_mode = none. With buy_price_mode = tariff, lear is not used for the buy side, because predicted market prices would be mixed into the G12 tariff.",
+          "price_fallback": "If the price layer fails (no data or too short a forecast), still run the optimization WITHOUT runtime price parameters — EMHASS then uses its own tariff. This is different from filling the tail below.",
+          "pv_forecast_sensor": "Select sensor.solcast_pv_forecast_prognoza_na_dzisiaj, then click + and add sensor.solcast_pv_forecast_prognoza_na_jutro. One entity covers only part of the horizon. If your source provides the whole horizon in one entity, select just that one.",
+          "price_forecast_enabled": "Enables the LEAR-lite model (trained once a week from PSE history and weather) that predicts tomorrow's RCE prices. It is used ONLY when price_tail_source = lear; otherwise the model is trained but never consulted. With buy_price_mode = tariff it is not recommended, because predicted market prices would be mixed into the G12 tariff.",
+          "price_forecast_use_own_pv": "Applies only to the price-prediction model, not to the PV forecast sent to EMHASS. When on, and PV kWp plus PV forecast entities are set, the model uses your own PV forecast as the solar input; otherwise it uses Open-Meteo. Requires price_forecast_enabled and price_tail_source = 'lear' to have any effect.",
+          "price_forecast_latitude": "0 = use the Home Assistant location.",
+          "price_forecast_longitude": "0 = use the Home Assistant location.",
+          "price_forecast_pv_kwp": "Peak PV power. 0 = unknown, the model uses the weather API.",
+          "price_forecast_pv_source": "Source of the PV power forecast: solcast (HA entities) or forecast.solar (external API).",
+          "price_forecast_pv_use_openmeteo_fallback": "When the PV forecast does not cover the whole horizon, fill the missing slots with the pvlib model driven by Open-Meteo. Slots covered by the primary source take precedence; when the horizon is fully covered, no request is made.",
+          "price_forecast_pv_tilt": "Panel tilt. Typically 30-35 degrees.",
+          "price_forecast_pv_azimuth": "Azimuth from north. South = 180 degrees.",
+          "price_forecast_pv_efficiency": "Whole-system PV efficiency. Typically 0.13-0.18 (13-18 percent).",
+          "dynamic_floor_enabled": "When on, the bridge computes the floor from temperature, weather alerts and the PV forecast, uses it in the SOC gate and sends it to EMHASS at every optimization. When off, nothing is sent and the static floor from the number entity stays in force.",
+          "dynamic_floor_temp_sensors": "Ordered fallback chain: the first valid reading wins. Accepts numbers between -40 and 60 °C, at most 30 minutes old (6 hours for weather entities). The first match is shown in the diagnostic sensor.",
+          "dynamic_floor_alert_sensors": "Binary warning sensors. An active warning ('Aktywne' in the name or ID) sets the floor to 35%; an early warning with a matching active sensor sets 30%. A sensor without an active counterpart is treated as active (higher threshold).",
+          "dynamic_floor_frost_sensors": "Any sensor in the 'on' state adds 5 percentage points to the computed floor. Burze.dzis.net frost warnings fit here.",
+          "dynamic_floor_lightning_sensor": "Binary or numeric sensor. 'On' or a non-zero lightning count is treated as an active storm and sets the floor to 35%.",
+          "dynamic_floor_pv_today": "Entity with the EMHASS 'forecasts' attribute (watts per 30-minute step). Its values are summed for today. If unavailable, the Solcast daily kWh sensor is used.",
+          "dynamic_floor_pv_tomorrow": "Same forecast format, summed for tomorrow. It may point to the same entity as today; if unavailable, the Solcast tomorrow kWh sensor is used.",
+          "price_guard_enabled": "When on, the bridge blocks grid charging above Max Buy and grid export below Min Sell. Default off.",
+          "price_guard_min_sell": "Below this sell price (PLN/kWh) the bridge will not start or keep exporting to the grid. The sell price comes from the PEP forecast (cena_netto).",
+          "price_guard_max_buy": "Above this buy price (PLN/kWh) the bridge will not start grid charging. A high value (e.g. 2.0) is only a data-error guard; the G12 peak of 1.1123 is not blocked."
+        }
+      },
+      "ev": {
+        "title": "EV (charger)",
+        "description": "The EV is a deferrable load in EMHASS: EMHASS publishes the charging plan (sensor.p_deferrable0 — power of the current step, sensor.p_deferrable0_state — the on/off command). Point the bridge at the EMHASS plan entity, name the switch entity that turns the charger on/off and the entity to write charging power to; the bridge then follows the plan (switching the charger off and setting power to 0 when the plan says no charging).\n\nSet **Semi-continuous** to match EMHASS `treat_deferrable_load_as_semi_cont`: True = on/off only (basic heater), False = variable power (EV charger with adjustable rate).",
+        "data": {
+          "ev_plan_entity": "EMHASS entity with the planned charging power",
+          "ev_charger_entity": "Charger on/off entity (switch or select)",
+          "ev_power_entity": "Entity to write charging power to (number/select/input_number)",
+          "ev_current_entity": "Charging current setter entity [A] (number/input_number)",
+          "ev_power_sensor": "Charger power measurement entity (sensor)",
+          "ev_phases": "Charger phases (1 or 3)",
+          "ev_voltage": "Charger phase voltage [V]",
+          "ev_min_current_a": "Minimum charging current [A]",
+          "ev_max_current_a": "Maximum charging current [A]",
+          "ev_charger_semi_continuous": "Semi-continuous (on/off only). Match EMHASS treat_deferrable_load_as_semi_cont.",
+          "ev_auto": "Follow the EMHASS plan automatically"
+        },
+        "data_description": {
+          "ev_plan_entity": "The EMHASS entity with the planned power (e.g., sensor.p_deferrable0).",
+          "ev_charger_entity": "The charger on/off entity: switch, input_boolean or select with on/off options (e.g., select.feyree_charging).",
+          "ev_power_entity": "The entity to write the power limit to (e.g., number.ev_charger_current).",
+          "ev_current_entity": "When set, the bridge converts the planned power (W) to current (A) and writes it here. Below the minimum power, charging is turned off.",
+          "ev_power_sensor": "Actual charger power sensor (W or kW) for the EV card. Separate from the power setter; when empty, ev_power_entity is used.",
+          "ev_phases": "1 = single-phase, 3 = three-phase. Power = phases × voltage × current.",
+          "ev_voltage": "Single-phase voltage, usually 230 V.",
+          "ev_min_current_a": "Charger minimum current (e.g., 6 A). A plan below this turns charging off.",
+          "ev_max_current_a": "Charger maximum current (e.g., 16 A).",
+          "ev_charger_semi_continuous": "True = on/off only. False = variable power.",
+          "ev_auto": "Automatically control the charger based on the EMHASS plan."
+        }
+      }
+    },
+    "error": {
+      "pv_source_invalid": "The PV forecast switch was turned off: {problem}. Select a sensor that publishes a `detailedForecast` attribute, or leave the switch off and let EMHASS compute the PV forecast itself.",
+      "pv_kwp_missing": "forecast.solar needs the PV peak power (kWp). Set a value greater than 0 in `PV peak power (kWp)`."
+      ,
+      "pep_buy_missing": "polish_energy_prices needs the buy price sensor (the entity with a `forecast` attribute).",
+      "pep_sell_missing": "polish_energy_prices needs the sell price sensor unless sell_price_mode is `none`."
+    }
+  },
+  "issues": {
+    "packages_not_enabled": {
+      "title": "Bridge YAML packages are not enabled",
+      "description": "Add `homeassistant:\\n  packages: !include_dir_named packages` to configuration.yaml and restart Home Assistant so the bridge loads its scripts and balancing."
+    },
+    "packages_modified": {
+      "title": "Managed bridge packages were modified",
+      "description": "These files differ from the version installed by the integration: {files}. Merge your changes manually or remove the files so the integration can recreate them."
+    }
+  },
+  "services": {
+    "set_ems_mode": {
+      "name": "Set EMS mode",
+      "description": "Writes the EMS mode (select) and waits up to 60 s for a newer 430x readback generation with the complete physical tuple confirmed. off_grid is reserved for explicit manual calls; the bridge automation never sends it.",
+      "fields": {
+        "option": {
+          "name": "Mode",
+          "description": "Canonical EMS mode; mapped to the firmware raw option and mode code.",
+          "example": "self_use"
+        }
+      }
+    },
+    "set_ems_maximum_charge_power": {
+      "name": "Set EMS maximum charge power",
+      "description": "Writes the EMS maximum charge power and waits up to 60 s for the newer full 430x tuple with this value confirmed (±0.05).",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Maximum charge power (0–100)."
+        }
+      }
+    },
+    "set_ems_force_charge_soc": {
+      "name": "Set EMS force charge SOC",
+      "description": "Writes the EMS force charge SOC and waits up to 60 s for the newer full 430x tuple with this value confirmed (±0.5).",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Force charge SOC (0–100)."
+        }
+      }
+    },
+    "set_ems_maximum_discharge_power": {
+      "name": "Set EMS maximum discharge power",
+      "description": "Writes the EMS maximum discharge power and waits up to 60 s for the newer full 430x tuple with this value confirmed (±0.05).",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Maximum discharge power (0–100)."
+        }
+      }
+    },
+    "set_ems_force_discharge_soc": {
+      "name": "Set EMS force discharge SOC",
+      "description": "Writes the EMS force discharge SOC and waits up to 60 s for the newer full 430x tuple with this value confirmed (±0.5).",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Force discharge SOC (0–100)."
+        }
+      }
+    },
+    "set_battery_max_charge_power": {
+      "name": "Set battery maximum charge power (RCEm)",
+      "description": "RCEm emergency write: sets the battery maximum charge power and waits up to 60 s for a newer battery-charge generation with the readback confirmed (±0.05).",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Battery maximum charge power (0–100)."
+        }
+      }
+    },
+    "set_gcf_export_limit": {
+      "name": "Set maximum export power limit (GCF)",
+      "description": "GCF emergency write: sets the maximum export power limit and waits up to 60 s for a newer GCF generation with the readback confirmed (±0.05).",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Maximum export power limit (−10 to 200)."
+        }
+      }
+    },
+    "verify_parallel_aggregate_discharge_response": {
+      "name": "Verify parallel aggregate discharge response",
+      "description": "Collects up to five fresh complete aggregate samples after a 20 s transition grace and confirms three consecutive stable samples. Returns the full verdict (confirmed / not_confirmed / not_evaluable).",
+      "fields": {
+        "transaction_id": {
+          "name": "Transaction id",
+          "description": "Caller transaction id (at least 8 characters).",
+          "example": "rce-20261018-aaaa1111"
+        },
+        "transaction_started_epoch": {
+          "name": "Transaction started epoch",
+          "description": "Unix epoch (s) when the transaction started."
+        },
+        "baseline_generation": {
+          "name": "Baseline generation",
+          "description": "Aggregate generation captured before the command."
+        },
+        "latched_esp_uptime_seconds": {
+          "name": "Latched ESP uptime (s)",
+          "description": "ESP uptime latched at command time."
+        },
+        "owner": {
+          "name": "Owner",
+          "description": "Caller allowed to run the verifier.",
+          "example": "rce"
+        },
+        "latched_machine_type": {
+          "name": "Latched machine type",
+          "description": "Machine type (1 = parallel) latched at command time."
+        },
+        "latched_inverter_count": {
+          "name": "Latched inverter count",
+          "description": "Inverter count latched at command time."
+        },
+        "topology_known": {
+          "name": "Topology known",
+          "description": "Whether the topology was known at command time."
+        },
+        "requires_parallel_proof": {
+          "name": "Requires parallel proof",
+          "description": "Whether a parallel aggregate proof is required."
+        },
+        "expected_power_kw": {
+          "name": "Expected power (kW)",
+          "description": "Optional expected aggregate discharge power."
+        },
+        "authoritative_expected_power": {
+          "name": "Authoritative expected power",
+          "description": "When true, the expected power is matched as an authoritative target."
+        }
+      }
+    },
+    "apply_plan": {
+      "name": "Apply EMHASS plan",
+      "description": "Evaluates the current EMHASS plan and runs one guarded write transaction through the verified setters (parameters first, mode last). Every gate applies — arming, balancing, write flag, off-grid guard, contract freshness for episodes, deadbands, 430x preflight, cadence and the daily fuse (< 20 blocks). Manual calls never bypass the gates."
+    },
+    "run_optimization": {
+      "name": "Run optimization with price forecast",
+      "description": "Runs one EMHASS optimization with the price forecast and republishes the EMHASS entities to Home Assistant.",
+      "fields": {}
+    },
+    "publish_data": {
+      "name": "Publish plan entities",
+      "description": "Republishes the EMHASS plan entities to Home Assistant without a new optimization.",
+      "fields": {}
+    }
+  }
+}

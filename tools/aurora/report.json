@@ -1,0 +1,129 @@
+{
+  "stats": {
+    "renamed": 461,
+    "mapped": 14,
+    "dropped": 26,
+    "kept": 0
+  },
+  "wyciete_widoki": [
+    "Automatyka EMS",
+    "EMS",
+    "Ochrona napięciowa",
+    "Sprzedaż dynamiczna",
+    "Ustawienia EMS",
+    "Zyski",
+    "Ładowanie taryfowe"
+  ],
+  "wyciete_karty": {
+    "EMS": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Automatyka EMS": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Ustawienia EMS": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Sprzedaż dynamiczna": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Ładowanie taryfowe": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Ochrona napięciowa": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Zyski": [
+      "<widok wyciety: silniki 1.5.8>"
+    ],
+    "Sterowanie": [
+      "karta odwolujaca sie do usunietej encji: custom:hoymiles-aurora-frame-card",
+      "karta: Harmonogramy ręczne",
+      "karta: Bezpieczne zakończenie działania",
+      "karta odwolujaca sie do usunietej encji: Stan bezpiecznego zatrzymania",
+      "karta: Sterowanie systemem"
+    ]
+  },
+  "widoki": [
+    {
+      "tytul": "Przegląd",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Plan EMHASS",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Ceny RCE",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Balansowanie",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Produkcja PV",
+      "typ": "sidebar",
+      "kart": 7
+    },
+    {
+      "tytul": "PV",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Magazyn",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Energia",
+      "typ": "panel",
+      "kart": 1
+    },
+    {
+      "tytul": "Sieć",
+      "typ": null,
+      "kart": 4
+    },
+    {
+      "tytul": "Przepływy energii",
+      "typ": null,
+      "kart": 4
+    },
+    {
+      "tytul": "Falownik",
+      "typ": null,
+      "kart": 1
+    },
+    {
+      "tytul": "Inne źródła",
+      "typ": null,
+      "kart": 7
+    },
+    {
+      "tytul": "Liczniki energii",
+      "typ": null,
+      "kart": 3
+    },
+    {
+      "tytul": "Sterowanie",
+      "typ": "sidebar",
+      "kart": 3
+    },
+    {
+      "tytul": "Stany i alarmy",
+      "typ": null,
+      "kart": 2
+    },
+    {
+      "tytul": "Serwis",
+      "typ": "panel",
+      "kart": 1
+    }
+  ]
+}

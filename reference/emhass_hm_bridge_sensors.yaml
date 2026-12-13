@@ -1,0 +1,207 @@
+# ==========================================================================
+# EMHASS ↔ Hoymiles HIT — most (emhass_hoymiles_bridge)
+# Plik 2/4: encje wsparcia — sensory template, znacznik zapisu, pola edytowalne
+#
+# Źródło (MIT, © 2026 Kaluzaburza — hoymiles-hit-g3-ems):
+#   1.5.7 home_assistant/hoymiles_ems_scheduler.yaml
+#     • "Hoymiles EMS Hardware Mode"                     [@946-964]
+#     • "Hoymiles Actual Load Power"                     [@969-989]
+#     • "Hoymiles Parallel Aggregate Physical Response"  [@1034-1113]
+#   Definicje identyczne w 1.5.8 z jednym wyjątkiem (stałe opisowe
+#   candidate_generations 5→6, verification_horizon_seconds 135→155);
+#   zachowano wartości 1.5.7 — zgodne z weryfikatorem z pliku 1.
+#
+# Zmiany względem źródła:
+#   • odwołania raw: hoymiles_hit_* → hoymiles_inverter_* (12 wystąpień)
+#   • "Hoymiles EMS Control Owner" / "Hoymiles EMS Control Conflict":
+#     wersje mostowe. Stary arbiter (RCE/Taryfa/RCEm/cykle ręczne) zastąpiony
+#     kontraktem: input_boolean.hoymiles_battery_balancing_active (plik 4)
+#     + input_boolean.emhass_hm_bridge_write_active (adapter, plik 3).
+#     owner_code: 'balancing' | 'emhass' | 'manual'; conflict = jednoczesny
+#     zapis obu — pod konsumentów v1.1 (owner_code == 'balancing',
+#     conflict == 'off' przed zapisami; trigger 'conflict → on' = hard-stop).
+#   • NOWE: pola edytowalne mostu (twarda podłoga SOC) oraz znacznik zapisu
+#     adaptera emhass_hm_bridge_write_active.
+#     (Pojemność baterii była tu do 2026-10-21 — żaden moduł jej nie czytał,
+#     podłoga SOC operuje na procentach; usunięta.)
+#
+# Umowa zdarzeń: weryfikator z pliku 1 emituje zdarzenie
+#   hoymiles_parallel_aggregate_physical_response; sensor poniżej konsumuje je
+#   1:1 (stan + atrybuty, w tym transaction_id i generation używane w ACK).
+#
+# Uwaga (plik 3): adapter ustawia emhass_hm_bridge_write_active na czas
+#   transakcji zapisu i MUSI go wyzerować przy starcie HA (stan restaurowany).
+# ==========================================================================
+
+input_boolean:
+  emhass_hm_bridge_write_active:
+    name: "EMHASS HM Bridge Write Active"
+    icon: mdi:pencil-lock-outline
+
+input_number:
+  emhass_hm_bridge_soc_floor_percent:
+    name: "EMHASS HM Bridge SOC Floor"
+    icon: mdi:battery-lock
+    unit_of_measurement: "%"
+    min: 5
+    max: 50
+    step: 1
+    mode: box
+    initial: 20
+
+template:
+  - sensor:
+      - name: "Hoymiles EMS Hardware Mode"
+        unique_id: hoymiles_ems_hardware_mode
+        icon: mdi:state-machine
+        availability: >-
+          {{ is_number(states('sensor.hoymiles_inverter_ems_mode_readback_code'))
+             and is_number(states(
+               'sensor.hoymiles_inverter_ems_control_readback_generation'))
+             and (states(
+               'sensor.hoymiles_inverter_ems_verified_hardware_readback_supported')
+               | float(0)) > 0.5 }}
+        state: >-
+          {% set code = states('sensor.hoymiles_inverter_ems_mode_readback_code')
+               | int(-1) %}
+          {{ {0: 'self_use', 3: 'off_grid', 4: 'grid_charge',
+              5: 'grid_discharge'}.get(code, 'unknown') }}
+        attributes:
+          raw_code: "{{ states('sensor.hoymiles_inverter_ems_mode_readback_code') }}"
+          readback_generation: >-
+            {{ states('sensor.hoymiles_inverter_ems_control_readback_generation') }}
+
+      - name: "Hoymiles Actual Load Power"
+        unique_id: hoymiles_actual_load_power
+        icon: mdi:home-lightning-bolt-outline
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {{ is_number(states('sensor.hoymiles_inverter_load_power_l1n'))
+             and is_number(states('sensor.hoymiles_inverter_load_power_l2n'))
+             and is_number(states('sensor.hoymiles_inverter_load_power_l3n')) }}
+        state: >-
+          {% set l1 = [states('sensor.hoymiles_inverter_load_power_l1n')
+                       | float(0), 0] | max %}
+          {% set l2 = [states('sensor.hoymiles_inverter_load_power_l2n')
+                       | float(0), 0] | max %}
+          {% set l3 = [states('sensor.hoymiles_inverter_load_power_l3n')
+                       | float(0), 0] | max %}
+          {{ (l1 + l2 + l3) | round(0) }}
+        attributes:
+          source_registers: "2170 + 2171 + 2172"
+          excludes_inverter_self_consumption: true
+
+      - name: "Hoymiles EMS Control Owner"
+        unique_id: hoymiles_ems_control_owner
+        icon: mdi:account-cog-outline
+        state: >-
+          {% if is_state('input_boolean.hoymiles_battery_balancing_active', 'on') %}
+            Balansowanie
+          {% elif is_state('input_boolean.emhass_hm_bridge_write_active', 'on') %}
+            EMHASS
+          {% else %}
+            Brak aktywnej automatyki
+          {% endif %}
+        attributes:
+          owner_code: >-
+            {% if is_state('input_boolean.hoymiles_battery_balancing_active', 'on') %}balancing
+            {% elif is_state('input_boolean.emhass_hm_bridge_write_active', 'on') %}emhass
+            {% else %}manual{% endif %}
+          ems_mode: "{{ states('sensor.hoymiles_ems_hardware_mode') }}"
+          conflict: "{{ is_state('binary_sensor.hoymiles_ems_control_conflict', 'on') }}"
+
+  # The event-driven sensor reports a system-level physical response after a
+  # Grid Discharge command.  Configuration is acknowledged by the Master FC03
+  # block; this separate signal uses only the aggregate system power balance
+  # and deliberately makes no claim about an individual inverter readback.
+  - triggers:
+      - trigger: event
+        event_type: hoymiles_parallel_aggregate_physical_response
+    sensor:
+      - name: "Hoymiles Parallel Aggregate Physical Response"
+        unique_id: hoymiles_parallel_aggregate_physical_response
+        icon: mdi:transmission-tower-export
+        state: >-
+          {{ trigger.event.data.result | default('not_evaluable', true) }}
+        attributes:
+          phase: >-
+            {{ trigger.event.data.phase | default('complete', true) }}
+          reason: >-
+            {{ trigger.event.data.reason | default('missing_event_data', true) }}
+          transaction_id: >-
+            {{ trigger.event.data.transaction_id | default('', true) }}
+          owner: >-
+            {{ trigger.event.data.owner | default('unknown', true) }}
+          transaction_started_epoch: >-
+            {{ trigger.event.data.transaction_started_epoch | default(none) }}
+          latched_esp_uptime_seconds: >-
+            {{ trigger.event.data.latched_esp_uptime_seconds | default(none) }}
+          pending_at: >-
+            {{ trigger.event.data.pending_at | default(none) }}
+          evidence_scope: aggregate_system_power
+          configuration_acknowledgement_scope: master_fc03
+          individual_inverter_acknowledgement: unavailable
+          formula: "P_battery = P_grid + P_load - P_pv"
+          transition_grace_seconds: 20
+          candidate_generations: 5
+          required_stable_generations: 3
+          detected_inverters: >-
+            {{ trigger.event.data.detected_inverters | default(none) }}
+          latched_machine_type: >-
+            {{ trigger.event.data.latched_machine_type | default(none) }}
+          topology_known: >-
+            {{ trigger.event.data.topology_known | default(false) }}
+          requires_parallel_proof: >-
+            {{ trigger.event.data.requires_parallel_proof | default(false) }}
+          authoritative_expected_power: >-
+            {{ trigger.event.data.authoritative_expected_power
+               | default(false) }}
+          expected_power_kw: >-
+            {{ trigger.event.data.expected_power_kw | default(none) }}
+          observed_median_power_kw: >-
+            {{ trigger.event.data.observed_median_power_kw | default(none) }}
+          observed_spread_kw: >-
+            {{ trigger.event.data.observed_spread_kw | default(none) }}
+          sampled_transition_peak_kw: >-
+            {{ trigger.event.data.sampled_transition_peak_kw | default(none) }}
+          sampled_transition_observed: >-
+            {{ trigger.event.data.sampled_transition_observed
+               | default(false) }}
+          sampled_transition_scope: >-
+            best_effort_post_master_ack_boundaries_and_complete_candidates
+          verification_horizon_seconds: >-
+            {{ trigger.event.data.verification_horizon_seconds | default(135) }}
+          stable_window_start: >-
+            {{ trigger.event.data.stable_window_start | default(none) }}
+          tolerance_kw: >-
+            {{ trigger.event.data.tolerance_kw | default(none) }}
+          sample_count: >-
+            {{ trigger.event.data.sample_count | default(0) }}
+          samples_kw: >-
+            {{ trigger.event.data.samples_kw | default([], true) }}
+          grid_samples_kw: >-
+            {{ trigger.event.data.grid_samples_kw | default([], true) }}
+          baseline_generation: >-
+            {{ trigger.event.data.baseline_generation | default(none) }}
+          collection_baseline_generation: >-
+            {{ trigger.event.data.collection_baseline_generation
+               | default(none) }}
+          final_generation: >-
+            {{ trigger.event.data.final_generation | default(none) }}
+          completed_at: >-
+            {{ trigger.event.data.completed_at | default(none) }}
+
+  - binary_sensor:
+      - name: "Hoymiles EMS Control Conflict"
+        unique_id: hoymiles_ems_control_conflict
+        icon: mdi:alert-octagon-outline
+        state: >-
+          {{ is_state('input_boolean.hoymiles_battery_balancing_active', 'on')
+             and is_state('input_boolean.emhass_hm_bridge_write_active', 'on') }}
+        attributes:
+          balancing_active: >-
+            {{ is_state('input_boolean.hoymiles_battery_balancing_active', 'on') }}
+          emhass_write_active: >-
+            {{ is_state('input_boolean.emhass_hm_bridge_write_active', 'on') }}

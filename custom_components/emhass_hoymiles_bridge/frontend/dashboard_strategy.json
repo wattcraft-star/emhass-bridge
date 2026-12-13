@@ -1,0 +1,3735 @@
+{
+  "title": "EMHASS ↔ Hoymiles (most)",
+  "views": [
+    {
+      "title": "Przegląd",
+      "path": "start",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-overview-card",
+          "pv_entity": "sensor.hoymiles_inverter_overview_pv_total_power",
+          "load_entity": "sensor.hoymiles_actual_load_power",
+          "grid_entity": "sensor.hoymiles_inverter_overview_grid_total_active_power",
+          "battery_entity": "sensor.hoymiles_inverter_overview_battery_power",
+          "battery_soc_entity": "sensor.hoymiles_inverter_overview_battery_soc",
+          "battery_current_entity": "sensor.hoymiles_inverter_battery_current_bms",
+          "battery_capacity_entity": "sensor.hoymiles_inverter_battery_capacity",
+          "ems_mode_readback_entity": "sensor.hoymiles_inverter_ems_mode_readback_code",
+          "battery_self_use_floor_entity": "sensor.hoymiles_inverter_ems_self_use_soc_readback",
+          "battery_charge_target_entity": "sensor.hoymiles_inverter_ems_force_charge_soc_readback",
+          "battery_discharge_target_entity": "sensor.hoymiles_inverter_ems_force_discharge_soc_readback",
+          "battery_max_soc_entity": "number.hoymiles_inverter_maximum_soc",
+          "battery_min_soc_entity": "number.hoymiles_inverter_minimum_soc",
+          "inverter_entity": "sensor.hoymiles_inverter_overview_inverter_active_power",
+          "ems_mode_entity": "sensor.hoymiles_ems_hardware_mode",
+          "forecast_today_entity": "sensor.solcast_pv_forecast_prognoza_na_dzisiaj",
+          "forecast_remaining_entity": "sensor.solcast_pv_forecast_pozostala_prognoza_na_dzis",
+          "forecast_tomorrow_entity": "sensor.solcast_pv_forecast_prognoza_na_jutro",
+          "average_load_entity": "sensor.emhass_hm_bridge_forecast_load_tomorrow",
+          "average_load_label": "Prognoza zużycia jutro",
+          "cav_temperature_entity": "sensor.hoymiles_inverter_cav_temp",
+          "battery_path_temperature_entity": "sensor.hoymiles_inverter_bat_ths_temp",
+          "pv_today_entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+          "pv_to_load_today_entity": "sensor.hoymiles_inverter_pv_to_load_energy_today",
+          "pv_to_battery_today_entity": "sensor.hoymiles_inverter_pv_to_battery_energy_today",
+          "pv_to_grid_today_entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
+          "grid_import_today_entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+          "pv_source_entities": [
+            {
+              "label": "PV1",
+              "entity": "sensor.hoymiles_inverter_pv1_power_direct"
+            },
+            {
+              "label": "PV2",
+              "entity": "sensor.hoymiles_inverter_pv2_power_direct"
+            },
+            {
+              "label": "PV3",
+              "entity": "sensor.hoymiles_inverter_pv3_power_direct"
+            },
+            {
+              "label": "PV4",
+              "entity": "sensor.hoymiles_inverter_pv4_power_direct"
+            },
+            {
+              "label": "GEN",
+              "entity": "sensor.hoymiles_inverter_overview_generator_active_power"
+            }
+          ],
+          "eps_phase_entities": [
+            {
+              "label": "L1",
+              "entity": "sensor.hoymiles_inverter_load_power_l1n"
+            },
+            {
+              "label": "L2",
+              "entity": "sensor.hoymiles_inverter_load_power_l2n"
+            },
+            {
+              "label": "L3",
+              "entity": "sensor.hoymiles_inverter_load_power_l3n"
+            }
+          ],
+          "load_today_entity": "sensor.hoymiles_inverter_load_energy_use_today",
+          "load_forecast_today_entity": "sensor.emhass_hm_bridge_forecast_load_today",
+          "history_inspect": true,
+          "grid_export_today_entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+          "physical_mode_entity": "sensor.hoymiles_ems_hardware_mode",
+          "control_conflict_entity": "binary_sensor.hoymiles_ems_control_conflict",
+          "readiness_entity": "binary_sensor.hoymiles_ems_execution_ready",
+          "clear_fault_entity": "button.hoymiles_inverter_clear_fault",
+          "ems_path": "plan-emhass",
+          "health_entities": [
+            {
+              "name": "Integracja"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_system_work_status",
+              "name": "System"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_work_status",
+              "name": "Falownik"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_meter_link_status",
+              "name": "Licznik"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_link_status",
+              "name": "Magazyn"
+            }
+          ],
+          "alarm_entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_sw_fault",
+              "name": "Błąd oprogramowania"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_hw_fault",
+              "name": "Błąd sprzętowy"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_fault_code_bms",
+              "name": "Błąd baterii (BMS)"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_faults",
+              "name": "Błędy magazynu"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_dsp_power_faults",
+              "name": "Błędy DSP mocy"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_dsp_safety_faults",
+              "name": "Błędy DSP zabezpieczeń"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_arm_communication_faults",
+              "name": "Błędy komunikacji ARM"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_arm_peripheral_faults",
+              "name": "Błędy urządzeń peryferyjnych ARM"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_arm_system_faults",
+              "name": "Błędy systemowe ARM"
+            }
+          ],
+          "history_entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
+              "name": "PV"
+            },
+            {
+              "entity": "sensor.hoymiles_actual_load_power",
+              "name": "Dom"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_grid_total_active_power",
+              "name": "Sieć"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_power",
+              "name": "Magazyn energii"
+            }
+          ],
+          "inverter_image": "/local/hoymiles-inverter.png",
+          "canonical_timeline_entity": "sensor.emhass_hm_bridge_plan_timeline",
+          "supervisor_entity": "sensor.emhass_hm_bridge_status",
+          "supervisor_mode_entity": "switch.emhass_hm_bridge_armed"
+        }
+      ]
+    },
+    {
+      "title": "Plan EMHASS",
+      "path": "plan-emhass",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-frame-card",
+          "glow": true,
+          "flat": true,
+          "aurora_surface": true,
+          "max_width": 1400,
+          "kicker": "Aurora Compact · centrum systemu",
+          "title": "Plan EMHASS",
+          "cards": [
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "custom:hoymiles-aurora-history-card",
+                  "title": "Plan mocy EMHASS",
+                  "subtitle": "Prognoza EMHASS · sieć, dom, PV i bateria",
+                  "layout": "overview",
+                  "history_inspect": true,
+                  "forecast": true,
+                  "hours_to_show": 51,
+                  "horizon_entity": "sensor.emhass_hm_bridge_plan_timeline",
+                  "value_mode": "power",
+                  "unit": "W",
+                  "digits": 0,
+                  "include_zero": true,
+                  "entities": [
+                    {
+                      "entity": "sensor.p_grid_forecast",
+                      "attribute": "forecasts",
+                      "date_key": "date",
+                      "value_key": "p_grid_forecast",
+                      "name": "Sieć",
+                      "color": "#ffc857"
+                    },
+                    {
+                      "entity": "sensor.p_load_forecast",
+                      "attribute": "forecasts",
+                      "value_key": "p_load_forecast",
+                      "name": "Dom",
+                      "color": "#ff5d73"
+                    },
+                    {
+                      "entity": "sensor.p_pv_forecast",
+                      "attribute": "forecasts",
+                      "value_key": "p_pv_forecast",
+                      "name": "PV",
+                      "color": "#2de083"
+                    },
+                    {
+                      "entity": "sensor.p_batt_forecast",
+                      "attribute": "battery_scheduled_power",
+                      "value_key": "p_batt_forecast",
+                      "name": "Bateria",
+                      "color": "#3ea6ff"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:hoymiles-aurora-history-card",
+                  "title": "SOC baterii",
+                  "subtitle": "Prognoza SOC z EMHASS",
+                  "layout": "overview",
+                  "history_inspect": true,
+                  "forecast": true,
+                  "hours_to_show": 51,
+                  "horizon_entity": "sensor.emhass_hm_bridge_plan_timeline",
+                  "value_mode": "raw",
+                  "unit": "%",
+                  "digits": 0,
+                  "entities": [
+                    {
+                      "entity": "sensor.soc_batt_forecast",
+                      "attribute": "battery_scheduled_soc",
+                      "date_key": "date",
+                      "value_key": "soc_batt_forecast",
+                      "slot_end": true,
+                      "name": "SOC",
+                      "color": "#58d6ff"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-aurora-status-card",
+              "aurora_surface": true,
+              "system_entity": "sensor.hoymiles_inverter_overview_system_work_status",
+              "inverter_entity": "sensor.hoymiles_inverter_inverter_work_status",
+              "meter_entity": "sensor.hoymiles_inverter_meter_link_status",
+              "battery_entity": "sensor.hoymiles_inverter_battery_link_status",
+              "parallel_entity": "sensor.hoymiles_inverter_parallel_ems_control_status",
+              "setup_entity": null,
+              "alarm_entities": [],
+              "details_path": "stany-alarmy"
+            },
+            {
+              "type": "markdown",
+              "title": "Zmiany planu EMHASS (zapisy EMS / EEPROM)",
+              "content": "{% set planned = states('sensor.emhass_hm_bridge_planned_writes') | int(0) %} {% set slots_24h = state_attr('sensor.emhass_hm_bridge_planned_writes', 'sloty') | int(0) %} {% set raw_changes = state_attr('sensor.emhass_hm_bridge_planned_writes', 'zmiany_planu') | int(0) %}\nW ciągu 24h plan EMHASS przewiduje **{{ slots_24h }} slotów** i **{{ raw_changes }} punktów zmiany trybu/mocy**.\nSymulacja mostu (martwe strefy + kadencja): **{{ planned }} bloków EEPROM** do zapisania. Każdy seter (moc, próg SOC, tryb) to osobny zapis bloku 4300–4306, więc bloków bywa więcej niż punktów zmiany planu.\nZapisy dziś: {{ states('sensor.emhass_hm_bridge_writes_today') }} | Ogółem: {{ states('sensor.emhass_hm_bridge_writes_total') }}\nEEPROM falownika wytrzymuje 100k–1M cykli. Przy {{ planned }} zapisach/dobę to ok. **{{ (100000 / max(planned,1) / 365)|round(1) }}–{{ (1000000 / max(planned,1) / 365)|round(1) }} lat**."
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Stan mostu",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "entities": [
+                {
+                  "entity": "sensor.emhass_hm_bridge_plan",
+                  "name": "Plan (self_use / grid_charge / grid_discharge / standby)"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_status",
+                  "name": "Status (ready / degraded:…)"
+                },
+                {
+                  "entity": "sensor.hoymiles_ems_hardware_mode",
+                  "name": "Tryb EMS — zweryfikowany readback"
+                },
+                {
+                  "entity": "sensor.hoymiles_ems_control_owner",
+                  "name": "Właściciel sterowania EMS"
+                },
+                {
+                  "entity": "binary_sensor.hoymiles_ems_control_conflict",
+                  "name": "Konflikt właścicieli"
+                },
+                {
+                  "entity": "binary_sensor.hoymiles_ems_execution_ready",
+                  "name": "Gotowość do wykonania"
+                },
+                {
+                  "entity": "binary_sensor.emhass_hm_bridge_write_active",
+                  "name": "Trwa zapis"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_last_write_confirmed",
+                  "name": "Ostatni potwierdzony zapis do falownika"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_last_write",
+                  "name": "Ostatnia próba transakcji (kotwica kadencji)"
+                },
+                {
+                  "entity": "binary_sensor.emhass_hm_bridge_write_blocked",
+                  "name": "Zapis do EMS wstrzymany (powód w opisie)"
+                },
+                {
+                  "entity": "sensor.hoymiles_actual_load_power",
+                  "name": "Obciążenie (readback 2169)"
+                }
+              ]
+            },
+            {
+              "type": "markdown",
+              "title": "Dlaczego most zapisuje (albo nie)",
+              "content": "{% set bs = 'binary_sensor.emhass_hm_bridge_write_blocked' %} {% set powody = state_attr(bs, 'powody') | default([], true) | join(', ') %} {% set wynik = state_attr(bs, 'wynik') %} {% set tryb = state_attr(bs, 'tryb_docelowy') %} {% set sprawdzono = state_attr(bs, 'sprawdzono') %} {% set zapisy = state_attr(bs, 'zapisy') | default([], true) %} {% if is_state(bs, 'on') %}\n  **Zapis do EMS wstrzymany.** Powód: {{ powody if powody else 'brak danych' }}.\n  Tryb docelowy: {{ tryb }} | wynik ostatniej transakcji: {{ wynik }}.\n{% else %}\n  **Most zapisuje zgodnie z planem** — wynik ostatniej transakcji: {{ wynik }}.\n  {% if tryb %}Tryb docelowy: {{ tryb }}.{% endif %}\n{% endif %} Ostatnia zmiana decyzji: {{ sprawdzono }} | Zapisy dziś: {{ state_attr(bs, 'zapisy_dzis') }}/{{ state_attr(bs, 'budzet_dobowy') }} | Ostatni potwierdzony zapis: {{ state_attr(bs, 'ostatni_potwierdzony_zapis') }} | Kotwica kadencji (próba): {{ state_attr(bs, 'kotwica_kadencji') }} {% if zapisy | length > 0 %}\n  Ostatnie setery: {% for z in zapisy %}{{ z.usluga | replace('emhass_hoymiles_bridge.', '') }} → {{ z.wynik }}{% if z.powod %} ({{ z.powod }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}\n{% endif %}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ceny RCE",
+      "path": "ceny-rce",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-frame-card",
+          "glow": true,
+          "flat": true,
+          "max_width": 1400,
+          "kicker": "Aurora Compact · ceny",
+          "title": "Ceny RCE",
+          "cards": [
+            {
+              "type": "custom:hoymiles-aurora-history-card",
+              "title": "Ceny RCE — 48 godzin",
+              "layout": "overview",
+              "history_inspect": true,
+              "hours_to_show": 48,
+              "value_mode": "raw",
+              "unit": "zł/kWh",
+              "digits": 4,
+              "entities": [
+                {
+                  "entity": "sensor.energy_wallet_aktualna_cena_sprzedazy",
+                  "name": "Cena sprzedaży (RCE)",
+                  "color": "#00B0FF"
+                },
+                {
+                  "entity": "sensor.energy_wallet_aktualna_cena_zakupu",
+                  "name": "Cena zakupu",
+                  "color": "#FFD600"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-aurora-history-card",
+              "title": "Prognoza cen RCE (w przód)",
+              "subtitle": "",
+              "layout": "overview",
+              "history_inspect": true,
+              "forecast": true,
+              "hours_to_show": 51,
+              "horizon_entity": "sensor.emhass_hm_bridge_plan_timeline",
+              "value_mode": "raw",
+              "unit": "zł/kWh",
+              "digits": 4,
+              "entities": [
+                {
+                  "entity": "sensor.emhass_hm_bridge_price_forecast",
+                  "attribute": "forecast",
+                  "date_key": "start",
+                  "value_key": "buy",
+                  "name": "Cena zakupu (PEP)",
+                  "color": "#FFD600"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_price_forecast",
+                  "attribute": "sell_tail_by_start",
+                  "date_key": "start",
+                  "value_key": "sell",
+                  "name": "Cena sprzedaży (RCE)",
+                  "color": "#00B0FF"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Warstwa cen mostu",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "entities": [
+                {
+                  "entity": "sensor.emhass_hm_bridge_price_status",
+                  "name": "Stan warstwy cen (ceny bieżące w atrybutach)"
+                },
+                {
+                  "entity": "sensor.energy_wallet_aktualna_cena_sprzedazy",
+                  "name": "Cena sprzedaży (RCE)"
+                },
+                {
+                  "entity": "sensor.energy_wallet_aktualna_cena_zakupu",
+                  "name": "Cena zakupu"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_plan",
+                  "name": "Plan EMHASS"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_status",
+                  "name": "Status mostu"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_writes_today",
+                  "name": "Zapisy dzisiaj"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_writes_total",
+                  "name": "Zapisy łącznie"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_last_write",
+                  "name": "Ostatni zapis"
+                },
+                {
+                  "entity": "switch.emhass_hm_bridge_armed",
+                  "name": "Most uzbrojony (zapis do EMS)"
+                },
+                {
+                  "entity": "switch.emhass_hm_bridge_auto_arm",
+                  "name": "Auto-uzbrojenie po starcie HA"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "EV",
+      "path": "ev",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-frame-card",
+          "glow": true,
+          "flat": true,
+          "aurora_surface": true,
+          "max_width": 1600,
+          "kicker": "Aurora Compact · EV",
+          "title": "EV",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "## ⚡ EV — ładowanie\n**Moc zmierzona:** {{ states('sensor.emhass_hm_bridge_ev_power') }} W | **Plan EMHASS:** {{ states('sensor.p_deferrable0') }} W | **Status mostu:** {{ states('sensor.emhass_hm_bridge_status') }}"
+            },
+            {
+              "type": "custom:hoymiles-aurora-history-card",
+              "title": "Planowana vs Zmierzona moc ładowania",
+              "layout": "overview",
+              "hours_to_show": 24,
+              "value_mode": "power",
+              "unit": "W",
+              "entities": [
+                {
+                  "entity": "sensor.emhass_hm_bridge_ev_power",
+                  "name": "Zmierzona",
+                  "color": "#37D991"
+                },
+                {
+                  "entity": "sensor.p_deferrable0",
+                  "name": "Planowana",
+                  "color": "#FFD44A"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Stan ładowania",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "switch.emhass_hm_bridge_ev_auto",
+                  "name": "Automatycznie wg planu EMHASS"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_plan",
+                  "name": "Plan mostu"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_status",
+                  "name": "Status mostu"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_ev_power",
+                  "name": "Moc ładowarki (zmierzona)"
+                },
+                {
+                  "entity": "sensor.p_deferrable0",
+                  "name": "Moc ładowania (plan EMHASS)"
+                },
+                {
+                  "entity": "sensor.energy_wallet_aktualna_cena_zakupu",
+                  "name": "Cena zakupu"
+                },
+                {
+                  "entity": "sensor.energy_wallet_aktualna_cena_sprzedazy",
+                  "name": "Cena sprzedaży RCE"
+                }
+              ]
+            },
+            {
+              "type": "markdown",
+              "title": "Plan ładowania — kolejne kroki",
+              "content": "{% set sch = state_attr('sensor.p_deferrable0', 'deferrables_schedule') or [] %} {% set ns = namespace(lad=[]) %} {% for s in sch %} {% if s.p_deferrable0 | float(0) > 0 %} {% set ns.lad = ns.lad + [s] %} {% endif %} {% endfor %} {% set lad = ns.lad %} {% if sch | length == 0 %} Brak planu ładowania — encja `sensor.p_deferrable0` nie ma atrybutu `deferrables_schedule`. {% elif lad | length == 0 %} W najbliższym horyzoncie plan **nie przewiduje ładowania** — stawka zbyt wysoka, żeby zmieścić przebieg w limicie kosztu (35 zł). {% else %} Ładowanie zaplanowane na **{{ lad | length * 0.5 | round(1) }} h** ({{ (lad | map(attribute='p_deferrable0') | map('float') | sum) * 0.5 / 1000 | round(1) }} kWh), {{ lad[0].date[11:16] }}–{{ lad[-1].date[11:16] }}. {% for s in lad[:8] %} {{ as_datetime(s.date).strftime('%H:%M') }} — {{ (s.p_deferrable0 | float(0) / 1000) | round(1) }} kW {% endfor %} {% if lad | length > 8 %} … i {{ lad | length - 8 }} dalszych kroków. {% endif %} {% endif %}"
+            },
+            {
+              "type": "markdown",
+              "title": "Jak to jest ustawione",
+              "content": "{% set plan = states('sensor.p_deferrable0') %} {% set meas = states('sensor.emhass_hm_bridge_ev_power') %} {% set unit = state_attr('sensor.emhass_hm_bridge_ev_power', 'unit_of_measurement') or 'W' %} {% set src = state_attr('sensor.emhass_hm_bridge_ev_power', 'encja_mocy') %} {% set auto = is_state('switch.emhass_hm_bridge_ev_auto', 'on') %} {% set net = states('sensor.emhass_hm_bridge_power_load_no_var_loads') %} {% set price = states('sensor.emhass_hm_bridge_price_forecast') %} {% set status = states('sensor.emhass_hm_bridge_status') %}\n- **Plan EMHASS:** {% if plan in ['unknown', 'unavailable', 'none', ''] %}brak — `sensor.p_deferrable0` nie istnieje{% else %}{{ plan }} W{% endif %} - **Moc ładowarki:** {% if meas in ['unknown', 'unavailable', 'none', ''] %}brak pomiaru{% else %}{{ meas }} {{ unit }}{% endif %}{% if src %} (encja: `{{ src }}`){% endif %} - **Sterowanie automatyczne:** {{ 'włączone' if auto else 'wyłączone' }} - **Obciążenie domu bez wybranych odbiorów:** {{ net }} W - **Cena zakupu (PEP):** {{ price }} zł/kWh - **Status mostu:** {{ status }}\nUstawienia ładowarki (encja włączająca, prąd, fazy, min/max) zmienia się w **Opcjach integracji → EV**."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Balansowanie",
+      "path": "ustawienia-balansowania",
+      "icon": "mdi:battery-sync-outline",
+      "type": "panel",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-variant-a-policy-settings-card",
+          "section": "balance"
+        }
+      ]
+    },
+    {
+      "title": "Produkcja PV",
+      "path": "produkcja-pv",
+      "icon": "mdi:chart-bar",
+      "type": "sidebar",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "markdown",
+          "view_layout": {
+            "position": "sidebar"
+          },
+          "content": "# ☀️ Produkcja PV\n\nNajważniejsze podsumowania i historia produkcji z instalacji.\nWykresy korzystają z długoterminowych statystyk Home Assistanta,\ndlatego dane pozostają dostępne także po restartach."
+        },
+        {
+          "type": "grid",
+          "title": "Bieżące okresy",
+          "columns": 2,
+          "square": false,
+          "view_layout": {
+            "position": "sidebar"
+          },
+          "cards": [
+            {
+              "type": "statistic",
+              "name": "Dzisiaj",
+              "icon": "mdi:weather-sunny",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "day",
+                  "offset": 0
+                }
+              }
+            },
+            {
+              "type": "statistic",
+              "name": "Ten tydzień",
+              "icon": "mdi:calendar-week",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "week",
+                  "offset": 0
+                }
+              }
+            },
+            {
+              "type": "statistic",
+              "name": "Ten miesiąc",
+              "icon": "mdi:calendar-month",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "month",
+                  "offset": 0
+                }
+              }
+            },
+            {
+              "type": "statistic",
+              "name": "Ten rok",
+              "icon": "mdi:calendar-star",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "year",
+                  "offset": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "title": "Porównanie rok do roku",
+          "columns": 1,
+          "square": false,
+          "view_layout": {
+            "position": "sidebar"
+          },
+          "cards": [
+            {
+              "type": "statistic",
+              "name": "Bieżący rok",
+              "icon": "mdi:solar-power",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "year",
+                  "offset": 0
+                }
+              }
+            },
+            {
+              "type": "statistic",
+              "name": "Poprzedni rok",
+              "icon": "mdi:history",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "year",
+                  "offset": -1
+                }
+              }
+            },
+            {
+              "type": "statistic",
+              "name": "Dwa lata temu",
+              "icon": "mdi:history",
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "stat_type": "change",
+              "period": {
+                "calendar": {
+                  "period": "year",
+                  "offset": -2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "statistics-graph",
+          "title": "Produkcja dzienna · zakres do 90 dni",
+          "chart_type": "bar",
+          "period": "day",
+          "days_to_show": 90,
+          "hide_legend": true,
+          "fit_y_data": true,
+          "stat_types": [
+            "change"
+          ],
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "name": "Produkcja PV",
+              "color": "#00E676"
+            }
+          ]
+        },
+        {
+          "type": "statistics-graph",
+          "title": "Produkcja tygodniowa — ostatnie 52 tygodnie",
+          "chart_type": "bar",
+          "period": "week",
+          "days_to_show": 365,
+          "hide_legend": true,
+          "fit_y_data": true,
+          "stat_types": [
+            "change"
+          ],
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "name": "Produkcja PV",
+              "color": "#00B0FF"
+            }
+          ]
+        },
+        {
+          "type": "statistics-graph",
+          "title": "Produkcja miesięczna — ostatnie 3 lata",
+          "chart_type": "bar",
+          "period": "month",
+          "days_to_show": 1095,
+          "hide_legend": true,
+          "fit_y_data": true,
+          "stat_types": [
+            "change"
+          ],
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "name": "Produkcja PV",
+              "color": "#FFD600"
+            }
+          ]
+        },
+        {
+          "type": "statistics-graph",
+          "title": "Produkcja roczna — archiwum",
+          "chart_type": "bar",
+          "period": "year",
+          "days_to_show": 3650,
+          "hide_legend": true,
+          "fit_y_data": true,
+          "stat_types": [
+            "change"
+          ],
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv_total_energy",
+              "name": "Produkcja PV",
+              "color": "#FF6D00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "PV",
+      "path": "pv",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-compact-page-card",
+          "page": "pv",
+          "status_entity": "sensor.hoymiles_inverter_pv_link_status",
+          "power_entity": "sensor.hoymiles_inverter_pv_total_power_direct",
+          "today_energy_entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+          "total_energy_entity": "sensor.hoymiles_inverter_pv_total_energy",
+          "remaining_forecast_entity": "sensor.solcast_pv_forecast_pozostala_prognoza_na_dzis",
+          "tomorrow_forecast_entity": "sensor.solcast_pv_forecast_prognoza_na_jutro",
+          "strings": [
+            {
+              "name": "PV1",
+              "voltage_entity": "sensor.hoymiles_inverter_pv1_voltage",
+              "current_entity": "sensor.hoymiles_inverter_pv1_current",
+              "power_entity": "sensor.hoymiles_inverter_pv1_power_direct",
+              "today_energy_entity": "sensor.hoymiles_inverter_pv1_today_energy",
+              "color": "#FF617D"
+            },
+            {
+              "name": "PV2",
+              "voltage_entity": "sensor.hoymiles_inverter_pv2_voltage",
+              "current_entity": "sensor.hoymiles_inverter_pv2_current",
+              "power_entity": "sensor.hoymiles_inverter_pv2_power_direct",
+              "today_energy_entity": "sensor.hoymiles_inverter_pv2_today_energy",
+              "color": "#FF8B3D"
+            },
+            {
+              "name": "PV3",
+              "voltage_entity": "sensor.hoymiles_inverter_pv3_voltage",
+              "current_entity": "sensor.hoymiles_inverter_pv3_current",
+              "power_entity": "sensor.hoymiles_inverter_pv3_power_direct",
+              "today_energy_entity": "sensor.hoymiles_inverter_pv3_today_energy",
+              "color": "#FFD44A"
+            },
+            {
+              "name": "PV4",
+              "voltage_entity": "sensor.hoymiles_inverter_pv4_voltage",
+              "current_entity": "sensor.hoymiles_inverter_pv4_current",
+              "power_entity": "sensor.hoymiles_inverter_pv4_power_direct",
+              "today_energy_entity": "sensor.hoymiles_inverter_pv4_today_energy",
+              "color": "#37D991"
+            }
+          ],
+          "external": {
+            "power_entity": "sensor.hoymiles_inverter_overview_external_pv_total_power",
+            "today_energy_entity": "sensor.hoymiles_inverter_external_pv_total_energy_today",
+            "total_energy_entity": "sensor.hoymiles_inverter_external_pv_energy_total"
+          },
+          "gen": {
+            "mode_entity": "select.hoymiles_inverter_gen_port_mode",
+            "power_entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+            "l1_power_entity": "sensor.hoymiles_inverter_generator_active_power_l1",
+            "l2_power_entity": "sensor.hoymiles_inverter_generator_active_power_l2",
+            "l3_power_entity": "sensor.hoymiles_inverter_generator_active_power_l3",
+            "today_energy_entity": "sensor.hoymiles_inverter_generator_energy_total_today",
+            "total_energy_entity": "sensor.hoymiles_inverter_generator_energy_total"
+          },
+          "history_hours": 24,
+          "history_value_mode": "power",
+          "history_digits": 2,
+          "history_title": "Moc źródeł PV i GEN — ostatnie 24 godziny",
+          "history_subtitle": "PV1–PV4 oraz źródło AC na złączu GEN na wspólnej osi",
+          "history_entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv1_power_direct",
+              "name": "PV1",
+              "color": "#FF617D"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv2_power_direct",
+              "name": "PV2",
+              "color": "#FF8B3D"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv3_power_direct",
+              "name": "PV3",
+              "color": "#FFD44A"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv4_power_direct",
+              "name": "PV4",
+              "color": "#37D991"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+              "name": "GEN",
+              "color": "#A987FF"
+            }
+          ],
+          "period_cards": [
+            {
+              "key": "energy30d",
+              "label_pl": "Energia 30 dni",
+              "label_en": "Energy 30 days",
+              "card": {
+                "type": "statistics-graph",
+                "title": "Energia źródeł — ostatnie 30 dni",
+                "chart_type": "bar",
+                "period": "day",
+                "days_to_show": 30,
+                "hide_legend": false,
+                "fit_y_data": true,
+                "stat_types": [
+                  "change"
+                ],
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv1_total_energy",
+                    "name": "PV1",
+                    "color": "#FF617D"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv2_total_energy",
+                    "name": "PV2",
+                    "color": "#FF8B3D"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv3_total_energy",
+                    "name": "PV3",
+                    "color": "#FFD44A"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv4_total_energy",
+                    "name": "PV4",
+                    "color": "#37D991"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_generator_energy_total",
+                    "name": "GEN",
+                    "color": "#A987FF"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "energy12m",
+              "label_pl": "Energia 12 mies.",
+              "label_en": "Energy 12 months",
+              "card": {
+                "type": "statistics-graph",
+                "title": "Energia źródeł — ostatnie 12 miesięcy",
+                "chart_type": "bar",
+                "period": "month",
+                "days_to_show": 365,
+                "hide_legend": false,
+                "fit_y_data": true,
+                "stat_types": [
+                  "change"
+                ],
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv1_total_energy",
+                    "name": "PV1",
+                    "color": "#FF617D"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv2_total_energy",
+                    "name": "PV2",
+                    "color": "#FF8B3D"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv3_total_energy",
+                    "name": "PV3",
+                    "color": "#FFD44A"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv4_total_energy",
+                    "name": "PV4",
+                    "color": "#37D991"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_generator_energy_total",
+                    "name": "GEN",
+                    "color": "#A987FF"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "energyArchive",
+              "label_pl": "Archiwum roczne",
+              "label_en": "Annual archive",
+              "card": {
+                "type": "statistics-graph",
+                "title": "Produkcja PV — porównanie roczne",
+                "chart_type": "bar",
+                "period": "year",
+                "days_to_show": 3650,
+                "hide_legend": true,
+                "fit_y_data": true,
+                "stat_types": [
+                  "change"
+                ],
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                    "name": "Produkcja PV",
+                    "color": "#37D991"
+                  }
+                ]
+              }
+            }
+          ],
+          "detail_cards": [
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Energia stringów i przepływy",
+              "description": "Pełne liczniki PV, blok energii i rozdział produkcji.",
+              "accent": "pv",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Stringi PV — energia dzisiaj",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv1_today_energy",
+                        "name": "PV1 — energia dzisiaj"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv2_today_energy",
+                        "name": "PV2 — energia dzisiaj"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv3_today_energy",
+                        "name": "PV3 — energia dzisiaj"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv4_today_energy",
+                        "name": "PV4 — energia dzisiaj"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Stringi PV i przepływy — energia całkowita",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                        "name": "Energia z PV — łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv1_total_energy",
+                        "name": "PV1 — energia całkowita"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv2_total_energy",
+                        "name": "PV2 — energia całkowita"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv3_total_energy",
+                        "name": "PV3 — energia całkowita"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv4_total_energy",
+                        "name": "PV4 — energia całkowita"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_to_battery_energy_total",
+                        "name": "PV → magazyn — energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_to_load_energy_total",
+                        "name": "PV → dom — energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_to_grid_energy_total",
+                        "name": "PV → sieć — energia łącznie"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "PV — moc według bloku energii",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_power",
+                        "name": "Moc PV — rejestr falownika"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_total_power_energy_block",
+                        "name": "Moc PV według bloku energii — łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv1_power_energy_block",
+                        "name": "PV1 — moc według bloku energii"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv2_power_energy_block",
+                        "name": "PV2 — moc według bloku energii"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv3_power_energy_block",
+                        "name": "PV3 — moc według bloku energii"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv4_power_energy_block",
+                        "name": "PV4 — moc według bloku energii"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Zewnętrzne PV i złącze GEN",
+              "description": "Fazy, liczniki energii oraz techniczne parametry źródeł.",
+              "accent": "ems",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Zewnętrzne PV",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_overview_external_pv_total_power",
+                        "name": "Moc"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_external_pv_total_energy_today",
+                        "name": "Energia dzisiaj"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_external_pv_energy_total",
+                        "name": "Energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_external_pv_l1n_power",
+                        "name": "Moc L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_external_pv_l2n_power",
+                        "name": "Moc L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_external_pv_l3n_power",
+                        "name": "Moc L3"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Złącze GEN",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "select.hoymiles_inverter_gen_port_mode",
+                        "name": "Tryb źródła"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+                        "name": "Moc"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_active_power_l1",
+                        "name": "Moc L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_active_power_l2",
+                        "name": "Moc L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_active_power_l3",
+                        "name": "Moc L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_energy_total_today",
+                        "name": "Energia dzisiaj"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_energy_total",
+                        "name": "Energia łącznie"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Magazyn",
+      "path": "bateria",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-compact-page-card",
+          "page": "battery",
+          "settings_path": "ustawienia-balansowania",
+          "soc_entity": "sensor.hoymiles_inverter_battery_soc_bms",
+          "overview_soc_entity": "sensor.hoymiles_inverter_overview_battery_soc",
+          "power_entity": "sensor.hoymiles_inverter_battery_power_bms",
+          "overview_power_entity": "sensor.hoymiles_inverter_overview_battery_power",
+          "status_entity": "sensor.hoymiles_inverter_battery_link_status",
+          "charge_today_entity": "sensor.hoymiles_inverter_battery_charge_energy_today",
+          "discharge_today_entity": "sensor.hoymiles_inverter_battery_discharge_energy_today",
+          "voltage_entity": "sensor.hoymiles_inverter_battery_voltage_bms",
+          "current_entity": "sensor.hoymiles_inverter_battery_current_bms",
+          "bms_charge_current_entity": "sensor.hoymiles_inverter_maximum_charge_current",
+          "bms_discharge_current_entity": "sensor.hoymiles_inverter_maximum_discharge_current",
+          "temperature_entity": "sensor.hoymiles_inverter_cell_max_temperature",
+          "soh_entity": "sensor.hoymiles_inverter_battery_soh",
+          "capacity_entity": "sensor.hoymiles_inverter_battery_capacity",
+          "reserve_entity": "sensor.hoymiles_inverter_ems_self_use_soc_readback",
+          "raw_power_entity": "sensor.hoymiles_inverter_battery_total_power_energy_block",
+          "balancing": {
+            "enabled_entity": "input_boolean.hoymiles_battery_balancing_enabled",
+            "interval_days_entity": "input_number.hoymiles_battery_balancing_interval_days",
+            "hold_hours_entity": "input_number.hoymiles_battery_balancing_hold_hours",
+            "status_entity": "sensor.hoymiles_battery_balancing_status",
+            "next_run_entity": "sensor.hoymiles_battery_balancing_next_run"
+          },
+          "technical_bms_entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_battery_capacity",
+              "label_pl": "Pojemność ustawiona w falowniku",
+              "label_en": "Inverter-configured capacity"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_total_capacity",
+              "label_pl": "Pojemność efektywna BMS",
+              "label_en": "Effective BMS capacity"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_charge_cut_off_voltage",
+              "label_pl": "Napięcie graniczne ładowania",
+              "label_en": "Charge cut-off voltage"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_discharge_cut_off_voltage",
+              "label_pl": "Napięcie graniczne rozładowania",
+              "label_en": "Discharge cut-off voltage"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_maximum_charge_current",
+              "label_pl": "Limit prądu ładowania",
+              "label_en": "Charge-current limit"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_maximum_discharge_current",
+              "label_pl": "Limit prądu rozładowania",
+              "label_en": "Discharge-current limit"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_cell_max_temperature",
+              "label_pl": "Maksymalna temperatura celi",
+              "label_en": "Maximum cell temperature"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_cell_min_temperature",
+              "label_pl": "Minimalna temperatura celi",
+              "label_en": "Minimum cell temperature"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_power_bms",
+              "label_pl": "Bezpośrednia moc BMS",
+              "label_en": "Direct BMS power",
+              "kind": "power"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_total_power_energy_block",
+              "label_pl": "Moc bloku pomiarowego",
+              "label_en": "Energy-block power",
+              "kind": "power"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_soh",
+              "label_pl": "Kondycja SOH",
+              "label_en": "Battery SOH",
+              "kind": "percent"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_link_status",
+              "label_pl": "Stan komunikacji",
+              "label_en": "Communication status"
+            }
+          ],
+          "history_hours": 24,
+          "history_inspect": true,
+          "history_value_mode": "power",
+          "history_title": "Magazyn — ostatnie 24 godziny",
+          "history_subtitle": "Moc ładowania / rozładowania oraz stan naładowania",
+          "history_digits": 2,
+          "history_entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_power",
+              "name": "Moc",
+              "color": "#3EA6FF"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_soc",
+              "name": "SOC",
+              "color": "#58D6FF",
+              "value_mode": "raw",
+              "unit": "%",
+              "digits": 1
+            }
+          ],
+          "history_visual_mode": "battery_soc",
+          "secondary_history_entities": [],
+          "detail_cards": [
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Balansowanie magazynu — ustawienia i stan",
+              "accent": "battery",
+              "card": {
+                "type": "custom:hoymiles-zebra-entities-card",
+                "title": "Balansowanie magazynu — ustawienia i stan",
+                "show_header_toggle": false,
+                "state_color": true,
+                "entities": [
+                  {
+                    "entity": "input_boolean.hoymiles_battery_balancing_enabled",
+                    "name": "Włącz automatyczne balansowanie"
+                  },
+                  {
+                    "entity": "input_number.hoymiles_battery_balancing_interval_days",
+                    "name": "Wykonuj co określoną liczbę dni"
+                  },
+                  {
+                    "entity": "input_number.hoymiles_battery_balancing_hold_hours",
+                    "name": "Czas wyrównywania przy 100% SOC"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_battery_balancing_status",
+                    "name": "Stan automatyki"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_battery_balancing_next_run",
+                    "name": "Następny planowany cykl"
+                  },
+                  {
+                    "entity": "timer.hoymiles_battery_balancing_hold",
+                    "name": "Pozostały czas przy 100% SOC"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_battery_balancing_slow_charge_power",
+                    "name": "Bieżący limit dla wolnego ładowania"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Jak działa balansowanie magazynu",
+              "content": "Okresowy cykl serwisowy dla magazynów LiFePO4. W dniu wykonania\nnajpierw wykorzystuje produkcję PV i normalny limit BMS do 95% SOC.\nOd pierwszego prawidłowego odczytu co najmniej 95% utrzymuje wolne\nładowanie około 0,4 kW netto dla całego magazynu. Po zachodzie używa\nzweryfikowanego ładowania z sieci i dodaje zużycie domu dokładnie raz.\nZadany czas wyrównywania zaczyna liczyć dopiero po fizycznym\npotwierdzeniu trybu i nastaw przy 99,9% SOC.\n\nPodczas cyklu RCE, ładowanie taryfowe i ręczne harmonogramy EMS są\nblokowane przez istniejącą własność EMS; ich ustawienia pozostają\nniezmienione. Krótka luka świeżości w autokonsumpcji tylko wstrzymuje\nzapis, a błędy bezpieczeństwa zatrzymują cykl natychmiast. Zakończenie\nalbo wyłączenie przywraca dokładne wcześniejsze nastawy i tryb EMS;\nfizyczna praca wyspowa zawsze ma pierwszeństwo. Funkcji używaj zgodnie\nz zaleceniami producenta magazynu."
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Limity BMS i temperatury",
+              "description": "Pełne limity prądu, napięcia i historia temperatur ogniw.",
+              "accent": "battery",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Magazyn energii — stan, moc i limity BMS",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_battery_capacity",
+                        "name": "Pojemność ustawiona w falowniku"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_total_capacity",
+                        "name": "Pojemność efektywna (awaryjne źródło BMS)"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_charge_cut_off_voltage",
+                        "name": "Napięcie graniczne ładowania"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_discharge_cut_off_voltage",
+                        "name": "Napięcie graniczne rozładowania"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_maximum_charge_current",
+                        "name": "Dostępny prąd ładowania"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_maximum_discharge_current",
+                        "name": "Dostępny prąd rozładowania"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_cell_max_temperature",
+                        "name": "Maksymalna temperatura celi"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_cell_min_temperature",
+                        "name": "Minimalna temperatura celi"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-aurora-history-card",
+                    "title": "Temperatura ogniw — ostatnie 7 dni",
+                    "hours_to_show": 168,
+                    "value_mode": "raw",
+                    "unit": "°C",
+                    "digits": 1,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_cell_max_temperature",
+                        "name": "Maksimum",
+                        "color": "#FF1744"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_cell_min_temperature",
+                        "name": "Minimum",
+                        "color": "#00B0FF"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Energia",
+      "path": "load-eps",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-compact-page-card",
+          "page": "energy",
+          "production_today_entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+          "consumption_today_entity": "sensor.hoymiles_inverter_load_energy_use_today",
+          "import_today_entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+          "export_today_entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+          "groups": [
+            {
+              "key": "pv",
+              "accent": "pv",
+              "title_pl": "PV — skrót",
+              "title_en": "PV summary",
+              "subtitle_pl": "Pełne źródła w zakładce PV",
+              "subtitle_en": "All sources are available on the PV page",
+              "rows": [
+                {
+                  "label_pl": "Stringi teraz",
+                  "label_en": "Strings now",
+                  "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
+                  "kind": "power"
+                },
+                {
+                  "label_pl": "Złącze GEN",
+                  "label_en": "GEN port",
+                  "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+                  "kind": "power"
+                },
+                {
+                  "label_pl": "Produkcja dzisiaj",
+                  "label_en": "Production today",
+                  "entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+                  "kind": "energy"
+                },
+                {
+                  "label_pl": "Pozostała prognoza",
+                  "label_en": "Remaining forecast",
+                  "entity": "sensor.solcast_pv_forecast_pozostala_prognoza_na_dzis",
+                  "kind": "energy"
+                }
+              ]
+            },
+            {
+              "key": "load",
+              "accent": "load",
+              "title_pl": "Dom i EPS",
+              "title_en": "Home and EPS",
+              "subtitle_pl": "Zużycie oraz wyjście awaryjne",
+              "subtitle_en": "Consumption and backup output",
+              "rows": [
+                {
+                  "label_pl": "Moc teraz",
+                  "label_en": "Power now",
+                  "entity": "sensor.hoymiles_actual_load_power",
+                  "kind": "power"
+                },
+                {
+                  "label_pl": "Zużycie dzisiaj",
+                  "label_en": "Consumption today",
+                  "entity": "sensor.hoymiles_inverter_load_energy_use_today",
+                  "kind": "energy"
+                },
+                {
+                  "label_pl": "Pomiar bezpośredni",
+                  "label_en": "Direct measurement",
+                  "entity": "sensor.hoymiles_inverter_load_active_power_direct",
+                  "kind": "power"
+                },
+                {
+                  "label_pl": "Energia łącznie",
+                  "label_en": "Total energy",
+                  "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                  "kind": "energy"
+                }
+              ]
+            },
+            {
+              "key": "grid",
+              "accent": "grid",
+              "title_pl": "Sieć",
+              "title_en": "Grid",
+              "subtitle_pl": "Import, eksport i fazy",
+              "subtitle_en": "Import, export and phases",
+              "rows": [
+                {
+                  "label_pl": "Przepływ teraz",
+                  "label_en": "Flow now",
+                  "entity": "sensor.hoymiles_inverter_overview_grid_total_active_power",
+                  "kind": "power"
+                },
+                {
+                  "label_pl": "Napięcie",
+                  "label_en": "Voltage",
+                  "entity": "sensor.hoymiles_inverter_grid_voltage_l1"
+                },
+                {
+                  "label_pl": "Import dzisiaj",
+                  "label_en": "Import today",
+                  "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+                  "kind": "energy"
+                },
+                {
+                  "label_pl": "Eksport dzisiaj",
+                  "label_en": "Export today",
+                  "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+                  "kind": "energy"
+                }
+              ]
+            },
+            {
+              "key": "settlement",
+              "accent": "neutral",
+              "title_pl": "Rozliczenie",
+              "title_en": "Settlement",
+              "subtitle_pl": "Energia i wynik",
+              "subtitle_en": "Energy and result",
+              "rows": [
+                {
+                  "label_pl": "Przychód RCE dzisiaj",
+                  "label_en": "RCE revenue today"
+                },
+                {
+                  "label_pl": "Autokonsumpcja PV",
+                  "label_en": "PV self-consumption",
+                  "entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+                  "export_entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
+                  "kind": "self_consumption_percent",
+                  "digits": 0
+                },
+                {
+                  "label_pl": "Import dzisiaj",
+                  "label_en": "Import today",
+                  "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+                  "kind": "energy"
+                },
+                {
+                  "label_pl": "Eksport dzisiaj",
+                  "label_en": "Export today",
+                  "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+                  "kind": "energy"
+                }
+              ]
+            }
+          ],
+          "history_hours": 24,
+          "history_value_mode": "power",
+          "history_digits": 2,
+          "history_subtitle": "Najważniejsze przepływy na jednej osi",
+          "history_entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
+              "name": "PV",
+              "color": "#37D991"
+            },
+            {
+              "entity": "sensor.hoymiles_actual_load_power",
+              "name": "Dom",
+              "color": "#F4536B"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_power",
+              "name": "Magazyn",
+              "color": "#3EA6FF"
+            }
+          ],
+          "history_visual_mode": "energy_mix",
+          "period_cards": [
+            {
+              "key": "energy30d",
+              "label_pl": "Energia 30 dni",
+              "label_en": "Energy 30 days",
+              "card": {
+                "type": "statistics-graph",
+                "title": "Bilans energii — ostatnie 30 dni",
+                "chart_type": "bar",
+                "period": "day",
+                "days_to_show": 30,
+                "hide_legend": false,
+                "fit_y_data": true,
+                "stat_types": [
+                  "change"
+                ],
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                    "name": "Produkcja",
+                    "color": "#37D991"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                    "name": "Zużycie",
+                    "color": "#F4536B"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+                    "name": "Import",
+                    "color": "#FFBF47"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+                    "name": "Eksport",
+                    "color": "#58D6FF"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "energy12m",
+              "label_pl": "Energia 12 mies.",
+              "label_en": "Energy 12 months",
+              "card": {
+                "type": "statistics-graph",
+                "title": "Bilans energii — ostatnie 12 miesięcy",
+                "chart_type": "bar",
+                "period": "month",
+                "days_to_show": 365,
+                "hide_legend": false,
+                "fit_y_data": true,
+                "stat_types": [
+                  "change"
+                ],
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                    "name": "Produkcja",
+                    "color": "#37D991"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                    "name": "Zużycie",
+                    "color": "#F4536B"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+                    "name": "Import",
+                    "color": "#FFBF47"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+                    "name": "Eksport",
+                    "color": "#58D6FF"
+                  }
+                ]
+              }
+            }
+          ],
+          "detail_cards": [
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Przepływy dzisiaj",
+              "description": "PV → dom, magazyn i sieć oraz źródła zasilania domu.",
+              "accent": "load",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Przepływy energii — dzisiaj",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_to_load_energy_today",
+                        "name": "PV → dom"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_to_battery_energy_today",
+                        "name": "PV → magazyn"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
+                        "name": "PV → sieć"
+                      },
+                      {
+                        "name": "Magazyn → dom"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+                        "name": "Import z sieci"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+                        "name": "Eksport do sieci"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-aurora-history-card",
+                    "title": "Zużycie domu — moc ostatnie 24 godziny [W]",
+                    "hours_to_show": 24,
+                    "value_mode": "raw",
+                    "unit": "W",
+                    "digits": 0,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_actual_load_power",
+                        "name": "Łącznie",
+                        "color": "#D500F9"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_l1n",
+                        "name": "L1",
+                        "color": "#FF1744"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_l2n",
+                        "name": "L2",
+                        "color": "#FFD600"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_l3n",
+                        "name": "L3",
+                        "color": "#00B0FF"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Pozostałe źródła i liczniki",
+              "description": "GEN, liczniki całkowite, fazy, EPS i surowe wartości energii.",
+              "accent": "load",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Źródła i liczniki całkowite",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+                        "name": "Złącze GEN — moc"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_energy_total_today",
+                        "name": "Złącze GEN — energia dzisiaj"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_generator_energy_total",
+                        "name": "Złącze GEN — energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                        "name": "Produkcja PV — energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+                        "name": "Import — energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+                        "name": "Eksport — energia łącznie"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Zużycie domu — fazy",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_l1n",
+                        "name": "Moc L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_l2n",
+                        "name": "Moc L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_l3n",
+                        "name": "Moc L3"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Zasilanie awaryjne EPS",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_voltage_l1",
+                        "name": "Napięcie EPS — faza L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_voltage_l2",
+                        "name": "Napięcie EPS — faza L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_voltage_l3",
+                        "name": "Napięcie EPS — faza L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_current_l1",
+                        "name": "Prąd EPS — faza L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_current_l2",
+                        "name": "Prąd EPS — faza L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_current_l3",
+                        "name": "Prąd EPS — faza L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_apparent_power",
+                        "name": "Moc pozorna EPS — łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_apparent_power_l1",
+                        "name": "Moc pozorna EPS — faza L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_apparent_power_l2",
+                        "name": "Moc pozorna EPS — faza L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_apparent_power_l3",
+                        "name": "Moc pozorna EPS — faza L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_active_power",
+                        "name": "Moc czynna EPS — łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_active_power_l1",
+                        "name": "Moc czynna EPS — faza L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_active_power_l2",
+                        "name": "Moc czynna EPS — faza L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_backup_active_power_l3",
+                        "name": "Moc czynna EPS — faza L3"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Zużycie domu — moc",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_power_total",
+                        "name": "Łączna moc zużycia domu"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Zużycie domu — energia",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                        "name": "Zużycie domu — energia łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_l1n_total",
+                        "name": "Zużycie domu — energia łącznie, faza L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_l2n_total",
+                        "name": "Zużycie domu — energia łącznie, faza L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_l3n_total",
+                        "name": "Zużycie domu — energia łącznie, faza L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_l1n_today",
+                        "name": "Zużycie domu — energia dzisiaj, faza L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_l2n_today",
+                        "name": "Zużycie domu — energia dzisiaj, faza L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_l3n_today",
+                        "name": "Zużycie domu — energia dzisiaj, faza L3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sieć",
+      "path": "siec",
+      "icon": "mdi:transmission-tower",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Sieć — wartości bieżące",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_grid_voltage_l1",
+              "name": "Napięcie sieci — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_voltage_l2",
+              "name": "Napięcie sieci — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_voltage_l3",
+              "name": "Napięcie sieci — faza L3"
+            },
+            {
+              "name": "Najwyższe napięcie"
+            },
+            {
+              "name": "Średnia napięcia z 10 minut"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_grid_frequency",
+              "name": "Częstotliwość sieci"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_active_power",
+              "name": "Moc czynna sieci — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_active_power_l1",
+              "name": "Moc czynna sieci — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_active_power_l2",
+              "name": "Moc czynna sieci — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_active_power_l3",
+              "name": "Moc czynna sieci — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+              "name": "Energia pobrana dzisiaj"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+              "name": "Energia oddana dzisiaj"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-aurora-history-card",
+          "title": "Napięcie sieci — ostatnie 7 dni",
+          "hours_to_show": 168,
+          "value_mode": "raw",
+          "unit": "V",
+          "digits": 1,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_grid_voltage_l1",
+              "name": "L1",
+              "color": "#FF1744"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_voltage_l2",
+              "name": "L2",
+              "color": "#FFD600"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_voltage_l3",
+              "name": "L3",
+              "color": "#00B0FF"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Sieć — energia dzisiaj",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_l1n_today",
+              "name": "Energia pobrana z sieci dzisiaj — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_l2n_today",
+              "name": "Energia pobrana z sieci dzisiaj — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_l3n_today",
+              "name": "Energia pobrana z sieci dzisiaj — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_l1n_today",
+              "name": "Energia oddana do sieci dzisiaj — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_l2n_today",
+              "name": "Energia oddana do sieci dzisiaj — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_l3n_today",
+              "name": "Energia oddana do sieci dzisiaj — faza L3"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Sieć — energia całkowita",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+              "name": "Energia pobrana z sieci — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_l1n_total",
+              "name": "Energia pobrana z sieci łącznie — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_l2n_total",
+              "name": "Energia pobrana z sieci łącznie — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_buy_l3n_total",
+              "name": "Energia pobrana z sieci łącznie — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+              "name": "Energia oddana do sieci — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_l1n_total",
+              "name": "Energia oddana do sieci łącznie — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_l2n_total",
+              "name": "Energia oddana do sieci łącznie — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_grid_energy_sell_l3n_total",
+              "name": "Energia oddana do sieci łącznie — faza L3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Przepływy energii",
+      "path": "przeplywy",
+      "icon": "mdi:transit-connection-variant",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Przepływy — moc",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv_to_battery_power",
+              "name": "PV → magazyn — moc"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv_to_load_power",
+              "name": "PV → dom — moc"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv_to_grid_power",
+              "name": "PV → sieć — moc"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_load_from_pv_power",
+              "name": "PV → dom — moc według bloku odbioru"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Przepływy — energia dzisiaj",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_pv_to_battery_energy_today",
+              "name": "PV → magazyn — energia dzisiaj"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv_to_load_energy_today",
+              "name": "PV → dom — energia dzisiaj"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
+              "name": "PV → sieć — energia dzisiaj"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_energy_from_pv_today",
+              "name": "Energia z PV dzisiaj"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_energy_from_battery_today",
+              "name": "Energia z magazynu dzisiaj"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_energy_from_grid_today",
+              "name": "Energia z sieci dzisiaj"
+            },
+            {
+              "name": "Magazyn → dom — energia dzisiaj (diagnostycznie)"
+            },
+            {
+              "name": "Sieć → dom — energia dzisiaj (szacunek bilansowy)"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Przepływy — energia całkowita",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_energy_from_pv_total",
+              "name": "Energia z PV łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_energy_from_battery_total",
+              "name": "Energia z magazynu łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_energy_from_grid_total",
+              "name": "Energia z sieci łącznie"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-aurora-disclosure-card",
+          "title": "Jak czytać kierunki przepływu",
+          "content": "Strzałka wskazuje kierunek energii. Przepływy PV są wartościami\npomiarowymi publikowanymi przez falownik. Pozycje oznaczone jako\ndiagnostyczne lub szacowane wynikają z bilansu i nie są dokładnym\nlicznikiem fizycznego kierunku. Dokładny przepływ sieć → magazyn jest\npokazywany wyłącznie wtedy, gdy instalacja udostępnia jego świeży,\nfizyczny pomiar; brak takiego źródła pozostaje stanem „Brak danych”."
+        }
+      ]
+    },
+    {
+      "title": "Falownik",
+      "path": "falownik",
+      "icon": "mdi:current-ac",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Falownik — fazy, moc i magistrala DC",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_bus_voltage",
+              "name": "Napięcie magistrali DC"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_1_voltage",
+              "name": "Napięcie magazynu (falownik)"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_current_inverter",
+              "name": "Prąd magazynu (falownik)"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_voltage_l1",
+              "name": "Napięcie falownika — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_voltage_l2",
+              "name": "Napięcie falownika — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_voltage_l3",
+              "name": "Napięcie falownika — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_current_l1",
+              "name": "Prąd falownika — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_current_l2",
+              "name": "Prąd falownika — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_current_l3",
+              "name": "Prąd falownika — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_active_power",
+              "name": "Moc czynna falownika — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_active_power_l1",
+              "name": "Moc czynna falownika — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_active_power_l2",
+              "name": "Moc czynna falownika — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_active_power_l3",
+              "name": "Moc czynna falownika — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_reactive_power",
+              "name": "Moc bierna falownika — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_reactive_power_l1",
+              "name": "Moc bierna falownika — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_reactive_power_l2",
+              "name": "Moc bierna falownika — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_reactive_power_l3",
+              "name": "Moc bierna falownika — faza L3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Inne źródła",
+      "path": "generator",
+      "icon": "mdi:engine",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-history-card",
+          "title": "Moc złącza generatora — ostatnie 24 godziny [W]",
+          "hours_to_show": 24,
+          "value_mode": "raw",
+          "unit": "W",
+          "digits": 0,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+              "name": "Złącze generatora",
+              "color": "#D500F9"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Zewnętrzne PV — moc",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_total_power_energy_block",
+              "name": "Moc łączna według bloku pomiarowego"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_l1n_power",
+              "name": "Moc fazy L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_l2n_power",
+              "name": "Moc fazy L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_l3n_power",
+              "name": "Moc fazy L3"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Zewnętrzne PV — energia",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_total_energy_today",
+              "name": "Energia dzisiaj — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_today_energy_l1n",
+              "name": "Energia dzisiaj — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_today_energy_l2n",
+              "name": "Energia dzisiaj — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_today_energy_l3n",
+              "name": "Energia dzisiaj — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_energy_total",
+              "name": "Energia całkowita — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_energy_l1n",
+              "name": "Energia całkowita — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_energy_l2n",
+              "name": "Energia całkowita — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_external_pv_energy_l3n",
+              "name": "Energia całkowita — faza L3"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Złącze generatora — podsumowanie",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_generator_voltage_l1",
+              "name": "Napięcie L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_voltage_l2",
+              "name": "Napięcie L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_voltage_l3",
+              "name": "Napięcie L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_current_l1",
+              "name": "Prąd L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_current_l2",
+              "name": "Prąd L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_current_l3",
+              "name": "Prąd L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_total_power",
+              "name": "Moc łącznie"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Generator — wartości bieżące",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_generator_voltage_l1",
+              "name": "Napięcie generatora — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_voltage_l2",
+              "name": "Napięcie generatora — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_voltage_l3",
+              "name": "Napięcie generatora — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_current_l1",
+              "name": "Prąd generatora — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_current_l2",
+              "name": "Prąd generatora — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_current_l3",
+              "name": "Prąd generatora — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_active_power_l1",
+              "name": "Moc czynna generatora — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_active_power_l2",
+              "name": "Moc czynna generatora — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_active_power_l3",
+              "name": "Moc czynna generatora — faza L3"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_total_power",
+              "name": "Moc generatora — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_power_l1n",
+              "name": "Generator — moc fazy L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_power_l2n",
+              "name": "Generator — moc fazy L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_power_l3n",
+              "name": "Generator — moc fazy L3"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Generator — energia dzisiaj",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_total_today",
+              "name": "Energia generatora dzisiaj — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_l1n_today",
+              "name": "Generator — energia dzisiaj — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_l2n_today",
+              "name": "Generator — energia dzisiaj — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_l3n_today",
+              "name": "Generator — energia dzisiaj — faza L3"
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Generator — energia całkowita",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_total",
+              "name": "Energia generatora — łącznie"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_l1n_total",
+              "name": "Generator — energia całkowita — faza L1"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_l2n_total",
+              "name": "Generator — energia całkowita — faza L2"
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_generator_energy_l3n_total",
+              "name": "Generator — energia całkowita — faza L3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Liczniki energii",
+      "path": "liczniki",
+      "icon": "mdi:meter-electric",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-responsive-stack-card",
+          "minimum_width": 300,
+          "gap": 12,
+          "cards": [
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Licznik sieci — podsumowanie",
+              "show_header_toggle": false,
+              "state_color": true,
+              "entities": [
+                {
+                  "entity": "sensor.hoymiles_inverter_grid_voltage_l1n",
+                  "name": "Napięcie — faza L1"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_grid_current_l1n",
+                  "name": "Prąd — faza L1"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_meter_grid_total_active_power",
+                  "name": "Moc czynna — łącznie"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+                  "name": "Energia pobrana — łącznie"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+                  "name": "Energia oddana — łącznie"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Licznik zewnętrznego PV — podsumowanie",
+              "show_header_toggle": false,
+              "state_color": true,
+              "entities": [
+                {
+                  "entity": "sensor.hoymiles_inverter_pv_voltage_l1n",
+                  "name": "Napięcie — faza L1"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_pv_current_l1n",
+                  "name": "Prąd — faza L1"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_pv_total_active_power",
+                  "name": "Moc czynna — łącznie"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_external_pv_energy_total",
+                  "name": "Energia — łącznie"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-aurora-disclosure-card",
+          "title": "Szczegóły licznika sieci",
+          "description": "Pozostałe fazy, częstotliwość, moc bierna i współczynnik mocy.",
+          "card": {
+            "type": "custom:hoymiles-zebra-entities-card",
+            "show_header_toggle": false,
+            "state_color": true,
+            "entities": [
+              {
+                "entity": "sensor.hoymiles_inverter_grid_voltage_l2n",
+                "name": "Napięcie — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_voltage_l3n",
+                "name": "Napięcie — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_current_l2n",
+                "name": "Prąd — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_current_l3n",
+                "name": "Prąd — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_meter_grid_frequency",
+                "name": "Częstotliwość"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_meter_grid_active_power_l1",
+                "name": "Moc czynna — faza L1"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_meter_grid_active_power_l2",
+                "name": "Moc czynna — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_meter_grid_active_power_l3",
+                "name": "Moc czynna — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_reactive_power_l1n",
+                "name": "Moc bierna — faza L1"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_reactive_power_l2n",
+                "name": "Moc bierna — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_reactive_power_l3n",
+                "name": "Moc bierna — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_total_reactive_power",
+                "name": "Moc bierna — łącznie"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_power_factor",
+                "name": "Współczynnik mocy — łącznie"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_power_factor_l1n",
+                "name": "Współczynnik mocy — faza L1"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_power_factor_l2n",
+                "name": "Współczynnik mocy — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_grid_power_factor_l3n",
+                "name": "Współczynnik mocy — faza L3"
+              }
+            ]
+          }
+        },
+        {
+          "type": "custom:hoymiles-aurora-disclosure-card",
+          "title": "Szczegóły licznika zewnętrznego PV",
+          "description": "Pozostałe fazy, częstotliwość, moc bierna i współczynnik mocy.",
+          "card": {
+            "type": "custom:hoymiles-zebra-entities-card",
+            "show_header_toggle": false,
+            "state_color": true,
+            "entities": [
+              {
+                "entity": "sensor.hoymiles_inverter_pv_voltage_l2n",
+                "name": "Napięcie — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_voltage_l3n",
+                "name": "Napięcie — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_current_l2n",
+                "name": "Prąd — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_current_l3n",
+                "name": "Prąd — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_frequency",
+                "name": "Częstotliwość"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_active_power_l1n",
+                "name": "Moc czynna — faza L1"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_active_power_l2n",
+                "name": "Moc czynna — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_active_power_l3n",
+                "name": "Moc czynna — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_reactive_power_l1n",
+                "name": "Moc bierna — faza L1"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_reactive_power_l2n",
+                "name": "Moc bierna — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_reactive_power_l3n",
+                "name": "Moc bierna — faza L3"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_total_reactive_power",
+                "name": "Moc bierna — łącznie"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_power_factor",
+                "name": "Współczynnik mocy — łącznie"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_power_factor_l1n",
+                "name": "Współczynnik mocy — faza L1"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_power_factor_l2n",
+                "name": "Współczynnik mocy — faza L2"
+              },
+              {
+                "entity": "sensor.hoymiles_inverter_pv_power_factor_l3n",
+                "name": "Współczynnik mocy — faza L3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Sterowanie",
+      "path": "sterowanie",
+      "subview": true,
+      "icon": "mdi:tune-variant",
+      "type": "sidebar",
+      "badges": [],
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "EMS — ustawienia ręczne i praca wyspowa",
+              "show_header_toggle": false,
+              "state_color": true,
+              "safe_off_only": true,
+              "safe_off_off_grid_option": true,
+              "safe_off_banner": false,
+              "entities": [
+                {
+                  "entity": "sensor.hoymiles_ems_hardware_mode",
+                  "name": "Tryb EMS — w tym praca wyspowa"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_self_use_soc",
+                  "name": "Rezerwa SOC dla autokonsumpcji"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_force_charge_soc",
+                  "name": "Docelowy SOC ładowania z sieci"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_maximum_charge_power",
+                  "name": "Maksymalna moc ładowania z sieci"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_force_discharge_soc",
+                  "name": "Minimalny SOC rozładowania do sieci"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_maximum_discharge_power",
+                  "name": "Maksymalna moc rozładowania do sieci"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Ustawienia falownika i magazynu",
+              "show_header_toggle": false,
+              "state_color": true,
+              "safe_off_only": true,
+              "safe_off_banner": false,
+              "entities": [
+                {
+                  "entity": "select.hoymiles_inverter_eps_mode",
+                  "name": "Tryb zasilania awaryjnego EPS"
+                },
+                {
+                  "entity": "select.hoymiles_inverter_pv_island_mode",
+                  "name": "Tryb PV podczas pracy wyspowej"
+                },
+                {
+                  "entity": "select.hoymiles_inverter_battery_type_setting",
+                  "name": "Typ magazynu energii"
+                },
+                {
+                  "entity": "select.hoymiles_inverter_bms_type_setting",
+                  "name": "Typ BMS"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_battery_max_charge_power",
+                  "name": "Maksymalna moc ładowania magazynu"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_battery_max_discharge_power",
+                  "name": "Maksymalna moc rozładowania magazynu"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_maximum_soc",
+                  "name": "Maksymalny SOC"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_minimum_soc",
+                  "name": "Minimalny SOC"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_low_soc_grid_charge_power",
+                  "name": "Moc ładowania z sieci przy niskim SOC"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_soc_start_charge_from_grid",
+                  "name": "SOC rozpoczęcia ładowania z sieci"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Ograniczanie eksportu i złącze GEN",
+              "show_header_toggle": false,
+              "state_color": true,
+              "safe_off_only": true,
+              "safe_off_banner": false,
+              "entities": [
+                {
+                  "entity": "select.hoymiles_inverter_generation_control_function",
+                  "name": "Limitowanie eksportu (GCF)"
+                },
+                {
+                  "entity": "number.hoymiles_inverter_maximum_export_power_limit",
+                  "name": "Maksymalny limit eksportu"
+                },
+                {
+                  "entity": "select.hoymiles_inverter_gen_port_mode",
+                  "name": "Tryb złącza GEN"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Powiadomienia telefonu",
+          "show_header_toggle": false,
+          "state_color": true,
+          "view_layout": {
+            "position": "sidebar"
+          },
+          "entities": [
+            {
+              "entity": "input_boolean.hoymiles_ems_push_notifications_enabled",
+              "name": "Powiadomienia o zmianach EMS"
+            },
+            {
+              "entity": "input_text.hoymiles_ems_push_notify_target",
+              "name": "Telefon — usługa powiadomień"
+            },
+            {
+              "name": "Stan powiadomień"
+            }
+          ]
+        },
+        {
+          "type": "markdown",
+          "view_layout": {
+            "position": "sidebar"
+          },
+          "content": "**Uwaga:** zmiana ustawienia „Praca systemu” może zatrzymać falownik. Encja `select.hoymiles_inverter_parallel_networking_command` jest celowo pominięta, ponieważ w ESPHome ma `disabled_by_default: true`. Włącz ją w Home Assistant tylko wtedy, gdy konfigurujesz pracę równoległą."
+        }
+      ]
+    },
+    {
+      "title": "Stany i alarmy",
+      "path": "stany-alarmy",
+      "icon": "mdi:alert-circle-outline",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Stany komunikacji i pracy",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_inverter_work_status",
+              "name": "Stan pracy falownika",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_system_work_status",
+              "name": "Stan pracy systemu",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_meter_link_status",
+              "name": "Łącze licznika",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_type_bms",
+              "name": "Typ baterii (BMS)",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_link_status",
+              "name": "Łącze magazynu",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_work_status_bms",
+              "name": "Stan pracy baterii (BMS)",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_work_status",
+              "name": "Stan pracy magazynu",
+              "tap_action": {
+                "action": "more-info"
+              }
+            }
+          ]
+        },
+        {
+          "type": "custom:hoymiles-zebra-entities-card",
+          "title": "Alarmy falownika i magazynu",
+          "show_header_toggle": false,
+          "state_color": true,
+          "entities": [
+            {
+              "entity": "sensor.hoymiles_inverter_sw_fault",
+              "name": "Błąd oprogramowania",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_hw_fault",
+              "name": "Błąd sprzętowy",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_battery_fault_code_bms",
+              "name": "Błąd baterii (BMS)",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_battery_faults",
+              "name": "Błędy magazynu",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_overview_dsp_power_faults",
+              "name": "Błędy DSP mocy",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_dsp_safety_faults",
+              "name": "Błędy DSP zabezpieczeń",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_arm_communication_faults",
+              "name": "Błędy komunikacji ARM",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_arm_peripheral_faults",
+              "name": "Błędy urządzeń peryferyjnych ARM",
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "entity": "sensor.hoymiles_inverter_arm_system_faults",
+              "name": "Błędy systemowe ARM",
+              "tap_action": {
+                "action": "more-info"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Serwis",
+      "path": "diagnostyka",
+      "icon": "mdi:tools",
+      "type": "panel",
+      "subview": true,
+      "badges": [],
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "custom:hoymiles-local-nav-card",
+              "group": "settings",
+              "current_path": "diagnostyka"
+            },
+            {
+              "type": "custom:hoymiles-diagnostics-download-card"
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "EMS i automatyka",
+              "accent": "ems",
+              "card": {
+                "type": "grid",
+                "columns": 2,
+                "square": false,
+                "cards": [
+                  {
+                    "type": "button",
+                    "name": "Stan i decyzje EMS",
+                    "icon": "mdi:shield-check",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/ems-supervisor"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "RCE",
+                    "icon": "mdi:transmission-tower-export",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/automatyka-ems"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Ładowanie taryfowe",
+                    "icon": "mdi:battery-clock-outline",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/ladowanie-taryfowe"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Ochrona napięciowa",
+                    "icon": "mdi:sine-wave",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/rcem-253v"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Diagnostyka techniczna",
+              "accent": "neutral",
+              "card": {
+                "type": "grid",
+                "columns": 3,
+                "square": false,
+                "cards": [
+                  {
+                    "type": "button",
+                    "name": "Alarmy",
+                    "icon": "mdi:alert-circle-outline",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/stany-alarmy"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Sterowanie",
+                    "icon": "mdi:tune-vertical",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/sterowanie"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Falownik",
+                    "icon": "mdi:home-lightning-bolt-outline",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/falownik"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Sieć",
+                    "icon": "mdi:transmission-tower",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/siec"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Przepływy",
+                    "icon": "mdi:transit-connection-variant",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/przeplywy"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Źródła",
+                    "icon": "mdi:generator-stationary",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/generator"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Liczniki",
+                    "icon": "mdi:meter-electric-outline",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/liczniki"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Wyniki",
+                    "icon": "mdi:chart-line",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/zyski"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "name": "Archiwum PV",
+                    "icon": "mdi:solar-power-variant-outline",
+                    "tap_action": {
+                      "action": "navigate",
+                      "navigation_path": "/hoymiles-falownik/produkcja-pv"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Skrócone rejestry mocy",
+              "accent": "neutral",
+              "card": {
+                "type": "custom:hoymiles-zebra-entities-card",
+                "show_header_toggle": false,
+                "state_color": true,
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
+                    "name": "Łączna moc PV"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_internal_pv_total_power",
+                    "name": "Łączna moc wewnętrznych wejść PV"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_external_pv_total_power",
+                    "name": "Łączna moc zewnętrznych źródeł PV"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_inverter_active_power",
+                    "name": "Moc czynna falownika"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_battery_power",
+                    "name": "Moc magazynu energii"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_grid_total_active_power",
+                    "name": "Łączna moc czynna sieci"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+                    "name": "Moc czynna generatora"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_actual_load_power",
+                    "name": "Moc zużycia domu"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_smart_load_active_power",
+                    "name": "Moc czynna inteligentnego obciążenia"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_overview_battery_soc",
+                    "name": "Poziom magazynu energii"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Falownik — fazy, moc i magistrala DC",
+              "accent": "neutral",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Falownik — magistrala DC",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_bus_voltage",
+                        "name": "Napięcie magistrali DC"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_battery_1_voltage",
+                        "name": "Napięcie magazynu (falownik)"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_battery_current_inverter",
+                        "name": "Prąd magazynu (falownik)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Falownik — fazy AC",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_voltage_l1",
+                        "name": "Napięcie L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_voltage_l2",
+                        "name": "Napięcie L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_voltage_l3",
+                        "name": "Napięcie L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_current_l1",
+                        "name": "Prąd L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_current_l2",
+                        "name": "Prąd L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_current_l3",
+                        "name": "Prąd L3"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "title": "Falownik — moce AC",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_active_power",
+                        "name": "Moc czynna łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_active_power_l1",
+                        "name": "Moc czynna L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_active_power_l2",
+                        "name": "Moc czynna L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_active_power_l3",
+                        "name": "Moc czynna L3"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_reactive_power",
+                        "name": "Moc bierna łącznie"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_reactive_power_l1",
+                        "name": "Moc bierna L1"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_reactive_power_l2",
+                        "name": "Moc bierna L2"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_inverter_reactive_power_l3",
+                        "name": "Moc bierna L3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Parametry ochronne i temperatury",
+              "accent": "warning",
+              "card": {
+                "type": "vertical-stack",
+                "cards": [
+                  {
+                    "type": "custom:hoymiles-zebra-entities-card",
+                    "show_header_toggle": false,
+                    "state_color": true,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_inv_ths_temp",
+                        "name": "Temperatura radiatora falownika"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_bat_ths_temp",
+                        "name": "Temperatura radiatora toru magazynu"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_cav_temp",
+                        "name": "Temperatura wnętrza falownika (CAV)"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_pe_voltage",
+                        "name": "Napięcie PP"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_iso_resistor",
+                        "name": "Rezystancja izolacji"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_residual_current",
+                        "name": "Prąd różnicowy"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "custom:hoymiles-aurora-history-card",
+                    "title": "Temperatury falownika — ostatnie 7 dni",
+                    "hours_to_show": 168,
+                    "value_mode": "raw",
+                    "unit": "°C",
+                    "digits": 1,
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_inv_ths_temp",
+                        "name": "Radiator falownika",
+                        "color": "#FF6D00"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_bat_ths_temp",
+                        "name": "Radiator toru magazynu",
+                        "color": "#00E5FF"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_cav_temp",
+                        "name": "Wnętrze falownika (CAV)",
+                        "color": "#D500F9"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Komunikacja — ESP32 i Wi-Fi",
+              "accent": "ems",
+              "card": {
+                "type": "custom:hoymiles-zebra-entities-card",
+                "show_header_toggle": false,
+                "state_color": true,
+                "entities": [
+                  {
+                    "name": "Stan instalacji",
+                    "tap_action": {
+                      "action": "more-info"
+                    }
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_esp_uptime",
+                    "name": "Czas pracy ESP32"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_esp_wifi_signal",
+                    "name": "Siła sygnału Wi-Fi"
+                  },
+                  {
+                    "name": "Adres IP ESP32"
+                  },
+                  {
+                    "name": "Nazwa sieci Wi-Fi"
+                  },
+                  {
+                    "name": "Adres MAC ESP32"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Sieć równoległa — podsumowanie",
+              "accent": "ems",
+              "card": {
+                "type": "custom:hoymiles-zebra-entities-card",
+                "show_header_toggle": false,
+                "state_color": true,
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_parallel_topology",
+                    "name": "Topologia sieci"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_parallel_ems_control_status",
+                    "name": "Gotowość sterowania EMS"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_machines_type",
+                    "name": "Rola urządzenia"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_number_of_machines_master_and_slave",
+                    "name": "Wykryta liczba falowników"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_1_master_device",
+                    "name": "Master — adres 1"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:hoymiles-aurora-disclosure-card",
+              "title": "Wszystkie adresy sieci równoległej",
+              "accent": "ems",
+              "description": "Adresy 2–10 pozostają dostępne również wtedy, gdy nie wykryto urządzenia podrzędnego.",
+              "card": {
+                "type": "custom:hoymiles-zebra-entities-card",
+                "show_header_toggle": false,
+                "state_color": true,
+                "entities": [
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_2_slave_device_1",
+                    "name": "Adres 2 — falownik podrzędny 1"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_3_slave_device_2",
+                    "name": "Adres 3 — falownik podrzędny 2"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_4_slave_device_3",
+                    "name": "Adres 4 — falownik podrzędny 3"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_5_slave_device_4",
+                    "name": "Adres 5 — falownik podrzędny 4"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_6_slave_device_5",
+                    "name": "Adres 6 — falownik podrzędny 5"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_7_slave_device_6",
+                    "name": "Adres 7 — falownik podrzędny 6"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_8_slave_device_7",
+                    "name": "Adres 8 — falownik podrzędny 7"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_9_slave_device_8",
+                    "name": "Adres 9 — falownik podrzędny 8"
+                  },
+                  {
+                    "entity": "sensor.hoymiles_inverter_communication_address_10_slave_device_9",
+                    "name": "Adres 10 — falownik podrzędny 9"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Konfiguracja",
+      "path": "config",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-frame-card",
+          "glow": true,
+          "flat": true,
+          "aurora_surface": true,
+          "max_width": 1600,
+          "kicker": "Aurora Compact · konfiguracja",
+          "title": "Konfiguracja",
+          "cards": [
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Sterowanie mostem",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "switch.emhass_hm_bridge_armed",
+                  "name": "Most uzbrojony (zapis do EMS)"
+                },
+                {
+                  "entity": "switch.emhass_hm_bridge_auto_arm",
+                  "name": "Auto-uzbrojenie po starcie HA"
+                },
+                {
+                  "entity": "select.emhass_hm_bridge_cost_function",
+                  "name": "Funkcja celu EMHASS"
+                },
+                {
+                  "entity": "button.emhass_hm_bridge_recalculate_mpc",
+                  "name": "Przelicz MPC teraz"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Podłoga SOC i zapisy",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "number.emhass_hm_bridge_soc_floor_percent",
+                  "name": "Podłoga SOC [%]"
+                },
+                {
+                  "entity": "switch.emhass_hm_bridge_dynamic_soc_floor_send",
+                  "name": "Wysyłaj dynamiczną podłogę SOC do EMHASS"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_soc_floor_dynamic",
+                  "name": "Dynamiczna podłoga SOC"
+                },
+                {
+                  "entity": "number.emhass_hm_bridge_power_deadband",
+                  "name": "Martwa strefa mocy [%]"
+                },
+                {
+                  "entity": "number.emhass_hm_bridge_fuse_cadence",
+                  "name": "Kadencja zapisów [s]"
+                },
+                {
+                  "entity": "number.emhass_hm_bridge_daily_budget",
+                  "name": "Budżet dobowy zapisów"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_writes_today",
+                  "name": "Zapisy dzisiaj"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_writes_total",
+                  "name": "Zapisy łącznie"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Ceny i price guard",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "switch.emhass_hm_bridge_price_guard",
+                  "name": "Price guard włączony"
+                },
+                {
+                  "entity": "number.emhass_hm_bridge_price_guard_min_sell",
+                  "name": "Minimalna cena sprzedaży [zł/kWh]"
+                },
+                {
+                  "entity": "number.emhass_hm_bridge_price_guard_max_buy",
+                  "name": "Maksymalna cena zakupu [zł/kWh]"
+                },
+                {
+                  "entity": "binary_sensor.emhass_hm_bridge_price_guard",
+                  "name": "Guard zablokowany"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_price_status",
+                  "name": "Stan warstwy cen"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_price_forecast",
+                  "name": "Prognoza cen (PEP)"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Prognozy",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "switch.emhass_hm_bridge_pv_forecast_enabled",
+                  "name": "Prognoza PV z mostu"
+                },
+                {
+                  "entity": "switch.emhass_hm_bridge_lear_price_forecast_enabled",
+                  "name": "Prognoza cen LEAR"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Balansowanie magazynu",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "input_boolean.hoymiles_battery_balancing_enabled",
+                  "name": "Automatyka włączona"
+                },
+                {
+                  "entity": "binary_sensor.hoymiles_battery_balancing_active",
+                  "name": "Cykl aktywny"
+                },
+                {
+                  "entity": "sensor.hoymiles_battery_balancing_status",
+                  "name": "Status cyklu"
+                },
+                {
+                  "entity": "sensor.hoymiles_battery_balancing_next_run",
+                  "name": "Następny cykl"
+                },
+                {
+                  "entity": "input_number.hoymiles_battery_balancing_interval_days",
+                  "name": "Odstęp między cyklami [dni]"
+                },
+                {
+                  "entity": "input_number.hoymiles_battery_balancing_hold_hours",
+                  "name": "Czas utrzymania 100% [h]"
+                },
+                {
+                  "entity": "input_select.hoymiles_rce_inverter_rated_power",
+                  "name": "Moc znamionowa falownika"
+                },
+                {
+                  "entity": "sensor.hoymiles_battery_balancing_slow_charge_power",
+                  "name": "Moc wolnego ładowania [%]"
+                },
+                {
+                  "entity": "sensor.hoymiles_battery_balancing_bms_safe_charge_power",
+                  "name": "Bezpieczny limit BMS [%]"
+                },
+                {
+                  "entity": "timer.hoymiles_battery_balancing_hold",
+                  "name": "Timer utrzymania"
+                },
+                {
+                  "entity": "timer.hoymiles_battery_balancing_watchdog",
+                  "name": "Watchdog cyklu"
+                },
+                {
+                  "entity": "input_datetime.hoymiles_battery_balancing_last_completed",
+                  "name": "Ostatni zakończony cykl"
+                }
+              ]
+            },
+            {
+              "type": "markdown",
+              "title": "Pełna konfiguracja balansowania",
+              "content": "Szczegółowe ustawienia cyklu, kontroler transakcji, powiadomienia i rekordy bezpieczeństwa są w [widoku Balansowanie](/emhass-bridge/ustawienia-balansowania)."
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Ładowarka EV",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "switch.emhass_hm_bridge_ev_auto",
+                  "name": "Automatyka ładowarki EV"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_ev_power",
+                  "name": "Moc ładowarki (zmierzona)"
+                }
+              ]
+            },
+            {
+              "type": "markdown",
+              "title": "Czego nie ma na tym ekranie",
+              "content": "Ustawienia połączenia i modelu cen (adres EMHASS, token API, tryb ceny zakupu/sprzedaży, horyzont, źródło ogona cen, krok optymalizacji, parametry PV) zmienia się w **Opcjach integracji** (Ustawienia → Urządzenia i usługi → EMHASS Hoymiles Bridge → Konfiguruj). Ten ekran zawiera tylko ustawienia dostępne jako encje runtime."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

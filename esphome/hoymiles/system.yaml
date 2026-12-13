@@ -1,0 +1,95 @@
+# Sterowanie stanem systemu. Niebezpieczne polecenia jednorazowe (restart
+# i reset fabryczny) nie są wystawiane. Kasowanie aktywnych błędów jest
+# dostępne jako przycisk wykonujący pojedynczy zapis 3004 = 1.
+
+button:
+  - platform: template
+    name: "Clear Fault"
+    id: clear_fault_3004
+    entity_category: config
+    icon: mdi:alert-remove-outline
+    on_press:
+      - lambda: |-
+          if (!id(direct_register_verified_readback_supported).has_state() ||
+              id(direct_register_verified_readback_supported).state < 0.5f) {
+            ESP_LOGE("ems", "Zapis 3004 zablokowany: brak świeżego, weryfikowalnego FC03");
+            return;
+          }
+          if (!ems_guard().gate_command(3004, "kasowanie błędów 3004")) {
+            return;
+          }
+          id(modbus_1).queue_pdu(${modbus_inverter_address}, esphome::modbus::helpers::create_write_single_register_pdu(3004, 1));
+          ESP_LOGI("hoymiles.modbus", "Clear Fault command sent: register 3004 = 1");
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_settings_controller_id}
+    name: "System Operation"
+    id: start_stop_system_3001
+    address: 3001
+    write_lambda: |-
+      if (!id(direct_register_verified_readback_supported).has_state() ||
+          id(direct_register_verified_readback_supported).state < 0.5f) {
+        ESP_LOGE("ems", "Zapis 3001 zablokowany: brak świeżego, weryfikowalnego FC03");
+        return {};
+      }
+      if (!ems_guard().gate(3001, static_cast<float>(value),
+                                     id(start_stop_system_readback_3001).state, 0.5f,
+                                     "praca systemu 3001")) {
+        return {};
+      }
+      return value;
+    value_type: U_WORD
+    entity_category: config
+    optionsmap:
+      "Stop": 0
+      "Start": 1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "Parallel Networking Command"
+    id: parallel_networking_3016
+    address: 3016
+    write_lambda: |-
+      if (!id(direct_register_verified_readback_supported).has_state() ||
+          id(direct_register_verified_readback_supported).state < 0.5f) {
+        ESP_LOGE("ems", "Zapis 3016 zablokowany: brak świeżego, weryfikowalnego FC03");
+        return {};
+      }
+      if (!ems_guard().gate(3016, static_cast<float>(value),
+                                     id(parallel_networking_readback_3016).state, 0.5f,
+                                     "sieć równoległa 3016")) {
+        return {};
+      }
+      return value;
+    value_type: U_WORD
+    entity_category: config
+    disabled_by_default: true
+    optionsmap:
+      "Inactive": 0
+      "Create Network": 1
+      "Disassemble Network": 2
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_settings_controller_id}
+    name: "System Operation Readback"
+    id: start_stop_system_readback_3001
+    register_type: holding
+    address: 3001
+    value_type: U_WORD
+    accuracy_decimals: 0
+    force_update: true
+    entity_category: diagnostic
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "Parallel Networking Command Readback"
+    id: parallel_networking_readback_3016
+    register_type: holding
+    address: 3016
+    value_type: U_WORD
+    accuracy_decimals: 0
+    force_update: true
+    entity_category: diagnostic
+

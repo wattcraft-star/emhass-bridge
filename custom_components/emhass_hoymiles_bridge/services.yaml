@@ -1,0 +1,249 @@
+run_optimization:
+  name: "EMHASS — uruchom optymalizację z prognozą cen"
+  description: >-
+    Runs one EMHASS optimization with the price forecast taken from the
+    configured price sensor, then republishes the EMHASS entities to Home
+    Assistant. Use this from an automation on a fixed interval, and after a
+    Home Assistant restart (the EMHASS entities are published over WebSocket
+    without a registry entry, so a restart of Home Assistant clears them).
+    Price data is passed as a runtime parameter, so the tariff of the price
+    provider is used as-is; nothing is hardcoded.
+  fields: {}
+
+publish_data:
+  name: "EMHASS — opublikuj encje planu do HA"
+  description: >-
+    Republishes the EMHASS plan entities (p_batt_forecast, soc_batt_forecast,
+    p_grid_forecast, optim_status) to Home Assistant without running a new
+    optimization. Use it after a Home Assistant restart to restore the
+    entities from the last plan.
+  fields: {}
+
+set_ems_mode:
+  name: "EMS — set mode (hardware readback verified)"
+  description: >-
+    Writes the EMS mode through the raw firmware select and waits (max 60 s)
+    for a newer 430x readback generation with the complete physical tuple
+    confirmed. `off_grid` is reserved for explicit manual calls — the bridge
+    automation never sends it.
+  fields:
+    option:
+      required: true
+      example: "self_use"
+      selector:
+        select:
+          options:
+            - self_use
+            - off_grid
+            - grid_charge
+            - grid_discharge
+
+set_ems_maximum_charge_power:
+  name: "EMS — set maximum charge power (hardware readback verified)"
+  description: >-
+    Writes number.<prefix>_maximum_charge_power and waits (max 60 s) for the
+    newer full 430x tuple with this value confirmed (±0.05).
+  fields:
+    value:
+      required: true
+      example: 100
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.1
+          unit_of_measurement: "%"
+          mode: box
+
+set_ems_force_charge_soc:
+  name: "EMS — set force charge SOC (hardware readback verified)"
+  description: >-
+    Writes number.<prefix>_force_charge_soc and waits (max 60 s) for the newer
+    full 430x tuple with this value confirmed (±0.5).
+  fields:
+    value:
+      required: true
+      example: 90
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: box
+
+set_ems_maximum_discharge_power:
+  name: "EMS — set maximum discharge power (hardware readback verified)"
+  description: >-
+    Writes number.<prefix>_maximum_discharge_power and waits (max 60 s) for the
+    newer full 430x tuple with this value confirmed (±0.05).
+  fields:
+    value:
+      required: true
+      example: 100
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.1
+          unit_of_measurement: "%"
+          mode: box
+
+set_ems_force_discharge_soc:
+  name: "EMS — set force discharge SOC (hardware readback verified)"
+  description: >-
+    Writes number.<prefix>_force_discharge_soc and waits (max 60 s) for the
+    newer full 430x tuple with this value confirmed (±0.5).
+  fields:
+    value:
+      required: true
+      example: 5
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: box
+
+set_battery_max_charge_power:
+  name: "RCEm — set battery max charge power (hardware readback verified)"
+  description: >-
+    Emergency RCEm write: sets number.<prefix>_battery_max_charge_power and
+    waits (max 60 s) for a newer battery-charge generation with the readback
+    confirmed (±0.05). A newer emergency call pre-empts a stale ACK wait.
+  fields:
+    value:
+      required: true
+      example: 0
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.1
+          unit_of_measurement: "%"
+          mode: box
+
+set_gcf_export_limit:
+  name: "GCF — set export limit (hardware readback verified)"
+  description: >-
+    Emergency GCF write: sets number.<prefix>_maximum_export_power_limit and
+    waits (max 60 s) for a newer GCF generation with the readback confirmed
+    (±0.05). A newer emergency call pre-empts a stale ACK wait.
+  fields:
+    value:
+      required: true
+      example: 0
+      selector:
+        number:
+          min: -10
+          max: 200
+          step: 0.1
+          unit_of_measurement: "%"
+          mode: box
+
+verify_parallel_aggregate_discharge_response:
+  name: "EMS — verify parallel aggregate discharge response"
+  description: >-
+    Collects up to five fresh complete aggregate balances (after a 20 s
+    transition grace) and confirms three consecutive stable samples. The
+    outcome is a proof of aggregate reaction, never a per-inverter readback.
+    Parallel callers carry their own transaction id (max 4 in flight).
+  fields:
+    transaction_id:
+      required: true
+      example: "rce-20261018-aaaa1111"
+      selector:
+        text:
+    transaction_started_epoch:
+      required: true
+      example: 1776500000.0
+      selector:
+        number:
+          min: 0
+          max: 4102444800
+          step: 0.001
+          mode: box
+    baseline_generation:
+      required: true
+      example: 123456
+      selector:
+        number:
+          min: -1
+          max: 16000000
+          step: 1
+          mode: box
+    latched_esp_uptime_seconds:
+      required: true
+      example: 86400
+      selector:
+        number:
+          min: 0
+          max: 2147483647
+          step: 1
+          mode: box
+    owner:
+      required: true
+      example: "rce"
+      selector:
+        select:
+          options:
+            - manual
+            - manual_recovery
+            - rce
+            - rcm_pre_discharge
+    latched_machine_type:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: -1
+          max: 10
+          step: 1
+          mode: box
+    latched_inverter_count:
+      required: true
+      example: 2
+      selector:
+        number:
+          min: -1
+          max: 10
+          step: 1
+          mode: box
+    topology_known:
+      required: true
+      example: true
+      selector:
+        boolean:
+    requires_parallel_proof:
+      required: true
+      example: true
+      selector:
+        boolean:
+    expected_power_kw:
+      required: false
+      default: 0
+      example: 5.0
+      selector:
+        number:
+          min: 0
+          max: 200
+          step: 0.1
+          unit_of_measurement: "kW"
+          mode: box
+    authoritative_expected_power:
+      required: false
+      default: false
+      example: true
+      selector:
+        boolean:
+
+apply_plan:
+  name: "EMS — apply EMHASS plan (guarded transaction)"
+  description: >-
+    Evaluates the current EMHASS plan and runs one guarded write transaction
+    through the verified setters (parameters first, mode last). Every gate
+    applies — arming, balancing, write flag, off-grid guard, contract
+    freshness for episodes, deadbands (mode any, power >= 5 pp, SOC stop
+    >= 1 pp), full 430x preflight, 300 s cadence and the daily fuse
+    (< 20 blocks). Manual calls never bypass the gates.

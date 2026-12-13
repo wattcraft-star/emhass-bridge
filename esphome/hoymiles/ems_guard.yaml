@@ -1,0 +1,111 @@
+# =============================================================================
+# Bramka zapisów EMS — obserwator, limity tempa, H (bez zmian), liczniki.
+# Nagłówek C++: ems_guard.h w katalogu głównym konfiguracji ESPHome.
+#
+# Kolejność warstw każdego zapisu:
+#   istniejące guardy -> H -> limity tempa -> obserwator -> wysyłka
+# Obserwator blokuje wysyłkę, ale okna liczników zużywają się (symulacja);
+# przełączenie obserwatora i restart ESP zerują okna (stan tylko w RAM).
+# Progi są substitutions — zmiana przez OTA bez edycji logiki.
+# =============================================================================
+
+substitutions:
+  ems_gov_a_burst: "4"
+  ems_gov_a_hourly: "8"
+  ems_gov_a_daily: "24"
+  ems_gov_b_burst: "6"
+  ems_gov_b_hourly: "12"
+  ems_gov_b_daily: "24"
+  ems_gov_burst_window_s: "120"
+  ems_gov_hourly_window_s: "3600"
+  ems_gov_daily_window_s: "86400"
+  ems_gov_cooldown_s: "600"
+
+esphome:
+  includes:
+    - hoymiles/ems_guard.h
+  on_boot:
+    - priority: -100.0
+      then:
+        - lambda: |-
+            ems_guard().begin(
+                (uint16_t) ${ems_gov_a_burst}, (uint16_t) ${ems_gov_a_hourly},
+                (uint16_t) ${ems_gov_a_daily}, (uint16_t) ${ems_gov_b_burst},
+                (uint16_t) ${ems_gov_b_hourly}, (uint16_t) ${ems_gov_b_daily},
+                (uint32_t) ${ems_gov_burst_window_s} * 1000UL,
+                (uint32_t) ${ems_gov_hourly_window_s} * 1000UL,
+                (uint32_t) ${ems_gov_daily_window_s} * 1000UL,
+                (uint32_t) ${ems_gov_cooldown_s} * 1000UL);
+        # Stan blokady przejmujemy z przełącznika (restore) — spójność z UI.
+        - lambda: |-
+            ems_guard().set_observer(id(ems_observer_mode).state);
+
+switch:
+  # Pierwszy start: WŁĄCZONY (bezpiecznik). RESTORE_DEFAULT_ON pamięta wybór
+  # użytkownika; zamień na ALWAYS_ON, aby wymuszać blokadę po każdym restarcie.
+  - platform: template
+    name: "EMS Observer Mode (Write Lock)"
+    id: ems_observer_mode
+    icon: mdi:shield-lock-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    turn_on_action:
+      - lambda: ems_guard().set_observer(true);
+    turn_off_action:
+      - lambda: ems_guard().set_observer(false);
+
+interval:
+  - interval: 30s
+    then:
+      - lambda: |-
+          id(ems_blocked_recent).publish_state(ems_guard().blocked_within(600000UL));
+          id(ems_last_blocked).publish_state(ems_guard().last_blocked_text());
+
+binary_sensor:
+  - platform: template
+    name: "EMS Write Blocked (10 min)"
+    id: ems_blocked_recent
+    device_class: problem
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    name: "EMS Last Blocked Write"
+    id: ems_last_blocked
+    icon: mdi:alert-outline
+    entity_category: diagnostic
+    update_interval: never
+
+sensor:
+  - platform: template
+    name: "EMS Counter: Dispatched Writes"
+    id: ems_count_dispatched
+    update_interval: 30s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: return ems_guard().count_dispatched();
+
+  - platform: template
+    name: "EMS Counter: No-Change Skips"
+    id: ems_count_no_change
+    update_interval: 30s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: return ems_guard().count_no_change();
+
+  - platform: template
+    name: "EMS Counter: Rate Limited"
+    id: ems_count_rate_limited
+    update_interval: 30s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: return ems_guard().count_rate_limited();
+
+  - platform: template
+    name: "EMS Counter: Observer Blocked"
+    id: ems_count_observer_blocked
+    update_interval: 30s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: return ems_guard().count_observer_blocked();
