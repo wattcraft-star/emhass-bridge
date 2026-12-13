@@ -1,4 +1,4 @@
-# EMHASS ↔ Hoymiles (most)
+# EMHASS ↔ Hoymiles Bridge
 
 Integracja Home Assistanta łącząca **EMHASS** z falownikiem **Hoymiles HIT**
 (rodzina HIT-10L-G3) i opcjonalnym balansowaniem magazynu. EMHASS pozostaje
