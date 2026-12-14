@@ -26,7 +26,7 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 
 **Ceny i price guard**
 - warstwa PEP: cena zakupu, sprzedaży i prognozy na wybrany horyzont,
-- wypełnianie ogona cen (RDN, LEAR, profil dnia, hold_last) z fallbackiem,
+- wypełnianie ogona cen (rdn.jest.pro, LEAR, profil dnia, hold_last) z fallbackiem,
 - guard minimalnej ceny sprzedaży i maksymalnej ceny zakupu, niezależny od
   trybu sprzedaży.
 
