@@ -740,7 +740,10 @@ class BridgeHub:
             return
         self._sell_tail_retries += 1
 
+        @callback
         def _retry(_now: datetime) -> None:
+            # @callback: HA uruchomi to w pętli zdarzeń (zwykła funkcja
+            # synchroniczna trafiłaby do executora i nie wolno tam tworzyć tasków).
             self._sell_tail_retry_unsub = None
             self._sell_tail_task = self.hass.async_create_task(
                 self._async_refresh_sell_tail()
