@@ -32,7 +32,7 @@ All notable changes to this repository are documented here.
 ### Changed
 - **ESPHome: `ems_guard.h` instalowany razem z firmwarem.** Remote package
   dostarcza tylko YAML-e, a `ems_guard.yaml` robi `includes: hoymiles/ems_guard.h`
-  — instalator kopiuje nagłówek do `/config/esphome/hoymiles/`. Wersja 2026.12.14.
+  — instalator kopiuje nagłówek do `/config/esphome/hoymiles/`. Wersja 2026.12.15.
 - **Nazwa bundla frontendu: `emhass-bridge-dashboard.js`.** Stary zasób
   Lovelace (`/emhass_hoymiles_bridge_frontend/hoymiles-rce-chart-card.bridge.js`
   oraz `/local/hoymiles-rce-chart-card.bridge.js`) jest automatycznie usuwany
