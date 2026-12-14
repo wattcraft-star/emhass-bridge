@@ -10,12 +10,48 @@ write ownership and never lets two mechanisms write at the same time.
 
 ## What you get
 
-- a HACS integration: EMS setters with readback confirmation, safety gates,
-  an EEPROM write budget and a client for the EMHASS API,
-- the Aurora dashboard (18 views) as a **Lovelace strategy** — no YAML copying,
-- YAML packages (setters + balancing) installed automatically,
-- optional EV charger control (on/off or 6–16 A current regulation),
-- a household-load-without-selected-loads sensor (EMHASS input).
+**EMS control with hardware confirmation**
+- mode, charge/discharge power and SOC threshold writes through the bridge
+  setters, with 430x readback and ACK confirmation,
+- gates: arming, control ownership, plan freshness, deadbands, register
+  preflight, 300 s cadence and a daily EEPROM budget,
+- double inverter-memory protection: HA gates + `ems_guard` firmware,
+- guards: SOC floor, price guard, off-grid/grid loss, owner conflict and
+  near-slot-end write blocking.
+
+**Planning with EMHASS**
+- the bridge builds price, PV and load inputs and sends them to EMHASS,
+- MPC every 15/30 min at the slot boundary (:00:05 / :30:05), clock-driven
+  instead of YAML,
+- plan restore after restart, watchdog and a plan-profit cache,
+- planned EEPROM writes, battery energy and cycle sensors.
+
+**Prices and price guard**
+- PEP layer: buy, sell and forecast prices across the selected horizon,
+- price-tail filling (RDN, LEAR, day profile, hold_last) with fallback,
+- minimum sell / maximum buy guard, independent of the sell mode.
+
+**Storage and EV**
+- battery balancing (b2 cycle) as an optional YAML package,
+- balancing shadow: Python compares its decisions with YAML without writing
+  to the EMS,
+- EV charger control: on/off or 6–16 A current from the plan (W→A),
+  `switch`/`select`,
+- charger power measurement separate from the setter entity,
+- household load without selected loads sensor (EMHASS input).
+
+**Dashboard and diagnostics**
+- Aurora dashboard (18 views) as a **Lovelace strategy**; the JS registers
+  itself,
+- cards with sample inspection, horizon selection and a width limit,
+- diagnostic sensors: status, write-block reasons, EMS owner, physical
+  response, decisions, load, prices, plan profit and shadow.
+
+**Install and maintenance**
+- HACS plus an automatic installer for the YAML packages and the ESPHome YAML,
+- options through config flow; some settings as runtime entities,
+- services: `run_optimization`, `publish_data`, `install_assets`,
+- offline tests (no HA) and documentation in `docs/`.
 
 ## Requirements
 

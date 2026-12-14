@@ -9,13 +9,45 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 
 ## Co dostajesz
 
-- integrację HACS: setery EMS z potwierdzeniem odczytu, bramki bezpieczeństwa,
-  budżet zapisów EEPROM i most do API EMHASS,
-- dashboard Aurora (18 widoków) jako **strategia Lovelace** — bez kopiowania
-  YAML-a,
-- paczki YAML (setery + balansowanie) instalowane automatycznie,
-- opcjonalne sterowanie ładowarką EV (on/off lub regulacja prądem 6–16 A),
+**Sterowanie EMS z potwierdzeniem sprzętowym**
+- zapisy trybu, mocy ładowania/rozładowania i progów SOC przez setery mostu,
+  z odczytem zwrotnym 430x i potwierdzeniem ACK,
+- bramki: uzbrojenie, własność sterowania, świeżość planu, martwe strefy,
+  preflight rejestrów, kadencja 300 s i dobowy budżet EEPROM,
+- podwójna ochrona pamięci falownika: bramki w HA + `ems_guard` w firmware,
+- guardy: podłoga SOC, price guard, off-grid/zanik sieci, konflikt właścicieli
+  i blokada zapisu przy końcu slotu.
+
+**Planowanie z EMHASS**
+- most buduje wejścia cenowe, PV i obciążenia oraz wysyła je do EMHASS,
+- MPC co 15/30 min na granicy slotu (:00:05 / :30:05), z zegara zamiast YAML-a,
+- odtworzenie planu po restarcie, watchdog i cache zysku planu,
+- sensor planowanych zapisów EEPROM, energii i cykli baterii.
+
+**Ceny i price guard**
+- warstwa PEP: cena zakupu, sprzedaży i prognozy na wybrany horyzont,
+- wypełnianie ogona cen (RDN, LEAR, profil dnia, hold_last) z fallbackiem,
+- guard minimalnej ceny sprzedaży i maksymalnej ceny zakupu, niezależny od
+  trybu sprzedaży.
+
+**Magazyn i EV**
+- balansowanie magazynu (cykl b2) jako opcjonalny pakiet YAML,
+- cień balansowania: Python porównuje swoje decyzje z YAML-em bez zapisu do EMS,
+- sterowanie ładowarką EV: on/off albo prąd 6–16 A z planu W→A, `switch`/`select`,
+- pomiar mocy ładowarki osobno od encji zapisu,
 - sensor obciążenia domu bez wybranych odbiorów (wejście EMHASS).
+
+**Dashboard i diagnostyka**
+- dashboard Aurora (18 widoków) jako **strategia Lovelace**; JS rejestruje się sam,
+- karty z podglądem próbki, wyborem okna horyzontu i limitem szerokości,
+- sensory diagnostyczne: status, powody blokady zapisu, właściciel EMS,
+  odpowiedź fizyczna, decyzje, obciążenie, ceny, zysk planu i shadow.
+
+**Instalacja i utrzymanie**
+- HACS oraz automatyczny instalator paczek YAML i YAML-a ESPHome,
+- opcje przez config flow; część ustawień jako encje runtime,
+- usługi: `run_optimization`, `publish_data`, `install_assets`,
+- testy offline (bez HA) i dokumentacja w `docs/`.
 
 ## Wymagania
 
