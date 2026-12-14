@@ -5,6 +5,9 @@ Paczki (`packages/*.yaml`) są częścią integracji, bo HACS instaluje tylko
 wtedy, gdy wolno: brak pliku, plik zarządzany i niezmieniony albo jawne
 `overwrite`. Zmiany użytkownika nie są nadpisywane, tylko zgłaszane jako
 Repair.
+
+Wszystkie operacje na plikach idą przez executor (`async_add_executor_job`) —
+HA 2026.12 wykrywa blokujące I/O w pętli zdarzeń.
 """
 from __future__ import annotations
 
@@ -60,26 +63,20 @@ def _configuration_text(config_path: Path) -> str:
         return ""
 
 
-async def async_install_assets(
-    hass: "HomeAssistant", *, overwrite: bool = False
+def _install_sync(
+    config_path: Path,
+    managed: dict[str, str],
+    overwrite: bool,
 ) -> dict[str, Any]:
-    """Skopiuj paczki YAML do `/config/packages` (tylko własne pliki).
+    """Synchroniczna część instalatora (uruchamiana w executorze).
 
-    :return: podsumowanie: written / kept / conflicts / packages_enabled.
+    Modyfikuje `managed` w miejscu i zwraca podsumowanie.
     """
-    source = Path(__file__).parent / "packages"
-    config_path = Path(hass.config.path())
+    component = Path(__file__).parent
     destination = config_path / "packages"
     enabled = packages_enabled(_configuration_text(config_path))
 
-    store = _store(hass)
-    stored = await store.async_load() or {}
-    managed = dict(stored.get("files") or {})
-    written: list[str] = []
-    kept: list[str] = []
-    conflicts: list[str] = []
-
-    files = sorted(source.glob("*.yaml")) if source.is_dir() else []
+    files = sorted((component / "packages").glob("*.yaml"))
     sources = [(item, f"packages/{item.name}", destination / item.name) for item in files]
     # Dystrybucyjny YAML ESPHome (remote packages) trafia do /config/esphome.
     # Nagłówek C++ musi leżeć obok, bo remote package dostarcza tylko YAML-e,
@@ -88,9 +85,13 @@ async def async_install_assets(
         ("hoymiles-inverter.yaml", "esphome/hoymiles-inverter.yaml"),
         ("ems_guard.h", "esphome/hoymiles/ems_guard.h"),
     ):
-        esphome_src = Path(__file__).parent / "esphome" / name
+        esphome_src = component / "esphome" / name
         if esphome_src.is_file():
             sources.append((esphome_src, relative, config_path / relative))
+
+    written: list[str] = []
+    kept: list[str] = []
+    conflicts: list[str] = []
     for src, relative, dest in sources:
         source_bytes = src.read_bytes()
         source_hash = sha256_bytes(source_bytes)
@@ -114,10 +115,33 @@ async def async_install_assets(
         else:
             kept.append(relative)
 
-    if written:
+    return {
+        "written": written,
+        "kept": kept,
+        "conflicts": conflicts,
+        "packages_enabled": enabled,
+        "files": len(sources),
+    }
+
+
+async def async_install_assets(
+    hass: "HomeAssistant", *, overwrite: bool = False
+) -> dict[str, Any]:
+    """Skopiuj paczki YAML do `/config/packages` (tylko własne pliki).
+
+    :return: podsumowanie: written / kept / conflicts / packages_enabled.
+    """
+    store = _store(hass)
+    stored = await store.async_load() or {}
+    managed = dict(stored.get("files") or {})
+
+    result = await hass.async_add_executor_job(
+        _install_sync, Path(hass.config.path()), managed, overwrite
+    )
+    if result["written"]:
         await store.async_save({"files": managed})
 
-    if enabled:
+    if result["packages_enabled"]:
         async_delete_issue(hass, DOMAIN, _ISSUE_PACKAGES_MISSING)
     else:
         async_create_issue(
@@ -128,7 +152,7 @@ async def async_install_assets(
             severity=IssueSeverity.WARNING,
             translation_key=_ISSUE_PACKAGES_MISSING,
         )
-    if conflicts:
+    if result["conflicts"]:
         async_create_issue(
             hass,
             DOMAIN,
@@ -136,22 +160,17 @@ async def async_install_assets(
             is_fixable=False,
             severity=IssueSeverity.WARNING,
             translation_key=_ISSUE_PACKAGES_MODIFIED,
-            translation_placeholders={"files": ", ".join(conflicts)},
+            translation_placeholders={"files": ", ".join(result["conflicts"])},
         )
     else:
         async_delete_issue(hass, DOMAIN, _ISSUE_PACKAGES_MODIFIED)
 
-    if sources:
+    if result["files"]:
         _LOGGER.debug(
             "Paczki YAML: zapisane=%s, bez zmian=%s, konflikty=%s, packages=%s",
-            written,
-            kept,
-            conflicts,
-            enabled,
+            result["written"],
+            result["kept"],
+            result["conflicts"],
+            result["packages_enabled"],
         )
-    return {
-        "written": written,
-        "kept": kept,
-        "conflicts": conflicts,
-        "packages_enabled": enabled,
-    }
+    return result
