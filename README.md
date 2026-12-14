@@ -58,7 +58,9 @@ Bez EMHASS/PEP most działa w trybie tylko-odczytu (poziom A).
 
 3. **Firmware ESPHome**
    - skopiuj `custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml`
-     do `<config>/esphome` (integracja robi to przy starcie, jeśli pliku jeszcze nie ma),
+     do `<config>/esphome` oraz `…/esphome/ems_guard.h` do
+     `<config>/esphome/hoymiles/` (integracja robi to przy starcie, jeśli plików
+     jeszcze nie ma; installacja bez integracji wymaga ręcznej kopii nagłówka),
    - w ESPHome Device Builder zbuduj i wgraj firmware (pierwszy raz USB, potem OTA),
    - dodaj urządzenie do HA przez integrację ESPHome.
 

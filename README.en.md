@@ -59,8 +59,9 @@ Without EMHASS/PEP the bridge still works read-only (level A).
 
 3. **ESPHome firmware**
    - copy `custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml`
-     to `<config>/esphome` (the integration does this at startup if the file
-     does not exist yet),
+     to `<config>/esphome` and `…/esphome/ems_guard.h` to
+     `<config>/esphome/hoymiles/` (the integration does this at startup if the
+     files do not exist yet; without the integration, copy the header manually),
    - build and upload the firmware in ESPHome Device Builder (USB the first
      time, then OTA),
    - add the device to HA through the ESPHome integration.

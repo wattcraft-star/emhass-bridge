@@ -82,15 +82,15 @@ async def async_install_assets(
     files = sorted(source.glob("*.yaml")) if source.is_dir() else []
     sources = [(item, f"packages/{item.name}", destination / item.name) for item in files]
     # Dystrybucyjny YAML ESPHome (remote packages) trafia do /config/esphome.
-    esphome_src = Path(__file__).parent / "esphome" / "hoymiles-inverter.yaml"
-    if esphome_src.is_file():
-        sources.append(
-            (
-                esphome_src,
-                "esphome/hoymiles-inverter.yaml",
-                config_path / "esphome" / "hoymiles-inverter.yaml",
-            )
-        )
+    # Nagłówek C++ musi leżeć obok, bo remote package dostarcza tylko YAML-e,
+    # a `ems_guard.yaml` robi `includes: hoymiles/ems_guard.h`.
+    for name, relative in (
+        ("hoymiles-inverter.yaml", "esphome/hoymiles-inverter.yaml"),
+        ("ems_guard.h", "esphome/hoymiles/ems_guard.h"),
+    ):
+        esphome_src = Path(__file__).parent / "esphome" / name
+        if esphome_src.is_file():
+            sources.append((esphome_src, relative, config_path / relative))
     for src, relative, dest in sources:
         source_bytes = src.read_bytes()
         source_hash = sha256_bytes(source_bytes)
