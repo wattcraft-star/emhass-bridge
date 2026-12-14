@@ -124,6 +124,17 @@ Ekran **Konfiguracja** w dashboardzie zbiera ustawienia dostępne jako encje:
 uzbrojenie, podłogę SOC, martwą strefę mocy, kadencję i budżet zapisów,
 price guard, prognozy PV/LEAR, balansowanie i EV.
 
+Najważniejsze wybory w config flow (sekcja *Ceny i EMHASS*):
+- akcja optymalizacji: `dayahead-optim` / `naive-mpc-optim`,
+- horyzont 27 / 51 / 75 h i krok 15 / 30 min,
+- tryb ceny zakupu i sprzedaży oraz źródło ogona cen,
+- price guard (progi min. sprzedaży / maks. zakupu),
+- dynamiczna podłoga SOC (temperatura, alerty, prognoza PV).
+
+Funkcja celu EMHASS (`keep/auto/cost/profit/self-consumption`) jest osobną encją
+`select.emhass_hm_bridge_cost_function` (ustawienie runtime), nie opcją config
+flow. Pełna lista opcji: [`docs/CONFIG_OPTIONS.md`](docs/CONFIG_OPTIONS.md).
+
 Usługi: `run_optimization`, `publish_data`, `install_assets` (instalator
 pakietów YAML).
 

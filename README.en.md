@@ -129,6 +129,17 @@ The **Configuration** dashboard screen groups the settings exposed as
 entities: arming, SOC floor, power deadband, write cadence and budget, price
 guard, PV/LEAR forecasts, balancing and EV.
 
+Main config-flow choices (*Prices and EMHASS* section):
+- optimization action: `dayahead-optim` / `naive-mpc-optim`,
+- horizon 27 / 51 / 75 h and step 15 / 30 min,
+- buy/sell price mode and price-tail source,
+- price guard (min sell / max buy),
+- dynamic SOC floor (temperature, alerts, PV forecast).
+
+The EMHASS cost function (`keep/auto/cost/profit/self-consumption`) is a
+separate entity, `select.emhass_hm_bridge_cost_function` (runtime setting),
+not a config-flow option. Full list: [`docs/CONFIG_OPTIONS.md`](docs/CONFIG_OPTIONS.md).
+
 Services: `run_optimization`, `publish_data`, `install_assets` (YAML package
 installer).
 
