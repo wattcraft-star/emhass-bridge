@@ -1624,7 +1624,8 @@ class BridgeHub:
             except Exception as e:  # noqa: BLE001 — plan profit nie blokuje mostu
                 plan, reason = None, f"wyjątek: {type(e).__name__}: {e}"
             if reason is None and isinstance(plan, dict):
-                plan_list = plan.get("plan", [])
+                # Klucz może istnieć z wartością null.
+                plan_list = plan.get("plan") or []
             elif reason is None and isinstance(plan, list):
                 plan_list = plan
             else:
@@ -1633,12 +1634,21 @@ class BridgeHub:
                 self._log_plan_fetch_failure(reason)
                 self._set_plan_profit(None)
                 return
+            if not isinstance(plan_list, list):
+                self._log_plan_fetch_failure(
+                    f"nieoczekiwany typ planu: {type(plan_list).__name__}"
+                )
+                self._set_plan_profit(None)
+                return
             self._log_plan_fetch_recovery()
             _LOGGER.debug(
                 "async_refresh_plan_profit: pobrano %d slotów z cost_profit",
                 len(plan_list),
             )
             self._set_plan_profit(plan_list)
+        except Exception as err:  # noqa: BLE001 — zadanie w tle nie może cicho paść
+            _LOGGER.warning("Odświeżenie planu profit nieudane: %s", err)
+            self._set_plan_profit(None)
         finally:
             self._plan_profit_fetch_running = False
 
