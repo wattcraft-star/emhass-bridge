@@ -8,9 +8,6 @@ inverter (HIT-10L-G3 family) and optional battery balancing. EMHASS remains the
 only planner: the bridge translates its plan into verified EMS writes, enforces
 write ownership and never lets two mechanisms write at the same time.
 
-> **Status:** 2026-12-14, version `2026.12.16`.
-> Repository: <https://github.com/wattcraft-star/emhass-bridge>
-
 ## What you get
 
 - a HACS integration: EMS setters with readback confirmation, safety gates,
