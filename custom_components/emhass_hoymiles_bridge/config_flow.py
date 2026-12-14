@@ -172,6 +172,16 @@ def _default_contract() -> dict[str, Any]:
         CONF_SOC_NOW: DEFAULT_SOC_NOW,
     }
 
+def _opt_entity(key: str, default: Any) -> Any:
+    """Klucz opcjonalnej encji.
+
+    Pusty default pomijamy: EntitySelector odrzuca "" komunikatem
+    „Entity is neither a valid entity ID nor a valid UUID".
+    """
+    value = str(default or "").strip()
+    return vol.Optional(key, default=value) if value else vol.Optional(key)
+
+
 def _contract_schema(current: dict[str, Any]) -> vol.Schema:
     """Schemat formularza sekcji Kontrakt."""
     return vol.Schema(
@@ -204,28 +214,28 @@ def _ev_schema(current: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_EV_PLAN_ENTITY, default=current[CONF_EV_PLAN_ENTITY]
             ): _SENSOR_SELECTOR,
-            vol.Optional(
+            _opt_entity(
                 CONF_EV_CHARGER_ENTITY,
-                default=current.get(CONF_EV_CHARGER_ENTITY, ""),
+                current.get(CONF_EV_CHARGER_ENTITY, ""),
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(
                     domain=["switch", "input_boolean", "select"]
                 )
             ),
-            vol.Optional(
-                CONF_EV_POWER_ENTITY, default=current.get(CONF_EV_POWER_ENTITY, "")
+            _opt_entity(
+                CONF_EV_POWER_ENTITY, current.get(CONF_EV_POWER_ENTITY, "")
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["number", "select", "input_number"])
             ),
-            vol.Optional(
+            _opt_entity(
                 CONF_EV_CURRENT_ENTITY,
-                default=current.get(CONF_EV_CURRENT_ENTITY, ""),
+                current.get(CONF_EV_CURRENT_ENTITY, ""),
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["number", "input_number"])
             ),
-            vol.Optional(
+            _opt_entity(
                 CONF_EV_POWER_SENSOR,
-                default=current.get(CONF_EV_POWER_SENSOR, ""),
+                current.get(CONF_EV_POWER_SENSOR, ""),
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")
             ),
@@ -740,11 +750,9 @@ def _pricing_schema(current: dict[str, Any]) -> vol.Schema:
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")
             ),
-            vol.Optional(
+            _opt_entity(
                 CONF_PEP_RCEM_SENSOR,
-                default=str(
-                    current.get(CONF_PEP_RCEM_SENSOR) or DEFAULT_PEP_RCEM_SENSOR
-                ),
+                current.get(CONF_PEP_RCEM_SENSOR) or DEFAULT_PEP_RCEM_SENSOR,
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")
             ),
