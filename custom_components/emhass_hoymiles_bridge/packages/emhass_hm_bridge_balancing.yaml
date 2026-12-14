@@ -1448,34 +1448,34 @@ template:
                  'sensor.hoymiles_battery_balancing_slow_charge_power',
                  'grid_charge_percent') | float(0)) < 0.1 %}
             {% set soc_age = as_timestamp(now()) - as_timestamp(
-              soc.last_reported if soc.last_reported is defined
-              else soc.last_updated, 0) %}
+              0 if soc is none else (soc.last_reported
+              if soc.last_reported is defined else soc.last_updated), 0) %}
             {% set load_age = as_timestamp(now()) - as_timestamp(
-              load.last_reported if load.last_reported is defined
-              else load.last_updated, 0) %}
+              0 if load is none else (load.last_reported
+              if load.last_reported is defined else load.last_updated), 0) %}
             {% set current_age = as_timestamp(now()) - as_timestamp(
-              current.last_reported if current.last_reported is defined
-              else current.last_updated, 0) %}
+              0 if current is none else (current.last_reported
+              if current.last_reported is defined else current.last_updated), 0) %}
             {% set voltage_age = as_timestamp(now()) - as_timestamp(
-              voltage.last_reported if voltage.last_reported is defined
-              else voltage.last_updated, 0) %}
+              0 if voltage is none else (voltage.last_reported
+              if voltage.last_reported is defined else voltage.last_updated), 0) %}
             {% set max_power_age = as_timestamp(now()) - as_timestamp(
-              max_power.last_reported if max_power.last_reported is defined
-              else max_power.last_updated, 0) %}
+              0 if max_power is none else (max_power.last_reported
+              if max_power.last_reported is defined else max_power.last_updated), 0) %}
             {% set force_soc_age = as_timestamp(now()) - as_timestamp(
-              force_soc.last_reported if force_soc.last_reported is defined
-              else force_soc.last_updated, 0) %}
+              0 if force_soc is none else (force_soc.last_reported
+              if force_soc.last_reported is defined else force_soc.last_updated), 0) %}
             {% set ems_age = as_timestamp(now()) - as_timestamp(
-              ems_generation.last_reported
+              0 if ems_generation is none else (ems_generation.last_reported
               if ems_generation.last_reported is defined
-              else ems_generation.last_updated, 0) %}
+              else ems_generation.last_updated), 0) %}
             {% set topology_age = as_timestamp(now()) - as_timestamp(
-              topology_generation.last_reported
+              0 if topology_generation is none else (topology_generation.last_reported
               if topology_generation.last_reported is defined
-              else topology_generation.last_updated, 0) %}
+              else topology_generation.last_updated), 0) %}
             {% set uptime_age = as_timestamp(now()) - as_timestamp(
-              uptime.last_reported if uptime.last_reported is defined
-              else uptime.last_updated, 0) %}
+              0 if uptime is none else (uptime.last_reported
+              if uptime.last_reported is defined else uptime.last_updated), 0) %}
             {% set freshness_valid =
                soc_age >= -5 and soc_age <= 120
                and load_age >= -5 and load_age <= 120
@@ -1521,34 +1521,34 @@ template:
                         and (machine_count | int(-1)) >= 2
                         and (machine_count | int(-1)) <= 10)) %}
             {% set soc_age = as_timestamp(now()) - as_timestamp(
-              soc.last_reported if soc.last_reported is defined
-              else soc.last_updated, 0) %}
+              0 if soc is none else (soc.last_reported
+              if soc.last_reported is defined else soc.last_updated), 0) %}
             {% set load_age = as_timestamp(now()) - as_timestamp(
-              load.last_reported if load.last_reported is defined
-              else load.last_updated, 0) %}
+              0 if load is none else (load.last_reported
+              if load.last_reported is defined else load.last_updated), 0) %}
             {% set current_age = as_timestamp(now()) - as_timestamp(
-              current.last_reported if current.last_reported is defined
-              else current.last_updated, 0) %}
+              0 if current is none else (current.last_reported
+              if current.last_reported is defined else current.last_updated), 0) %}
             {% set voltage_age = as_timestamp(now()) - as_timestamp(
-              voltage.last_reported if voltage.last_reported is defined
-              else voltage.last_updated, 0) %}
+              0 if voltage is none else (voltage.last_reported
+              if voltage.last_reported is defined else voltage.last_updated), 0) %}
             {% set max_power_age = as_timestamp(now()) - as_timestamp(
-              max_power.last_reported if max_power.last_reported is defined
-              else max_power.last_updated, 0) %}
+              0 if max_power is none else (max_power.last_reported
+              if max_power.last_reported is defined else max_power.last_updated), 0) %}
             {% set force_soc_age = as_timestamp(now()) - as_timestamp(
-              force_soc.last_reported if force_soc.last_reported is defined
-              else force_soc.last_updated, 0) %}
+              0 if force_soc is none else (force_soc.last_reported
+              if force_soc.last_reported is defined else force_soc.last_updated), 0) %}
             {% set ems_age = as_timestamp(now()) - as_timestamp(
-              ems_generation.last_reported
+              0 if ems_generation is none else (ems_generation.last_reported
               if ems_generation.last_reported is defined
-              else ems_generation.last_updated, 0) %}
+              else ems_generation.last_updated), 0) %}
             {% set topology_age = as_timestamp(now()) - as_timestamp(
-              topology_generation.last_reported
+              0 if topology_generation is none else (topology_generation.last_reported
               if topology_generation.last_reported is defined
-              else topology_generation.last_updated, 0) %}
+              else topology_generation.last_updated), 0) %}
             {% set uptime_age = as_timestamp(now()) - as_timestamp(
-              uptime.last_reported if uptime.last_reported is defined
-              else uptime.last_updated, 0) %}
+              0 if uptime is none else (uptime.last_reported
+              if uptime.last_reported is defined else uptime.last_updated), 0) %}
             {% set freshness_valid =
                soc_age >= -5 and soc_age <= 120
                and load_age >= -5 and load_age <= 120
