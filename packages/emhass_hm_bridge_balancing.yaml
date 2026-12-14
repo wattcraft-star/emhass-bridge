@@ -1076,16 +1076,16 @@ template:
           {% set topology_generation =
             states.sensor.hoymiles_inverter_parallel_topology_readback_generation %}
           {% set esp_state = states.sensor.hoymiles_inverter_esp_uptime %}
-          {% set esp_reported = esp_state.last_reported
-            if esp_state.last_reported is defined else esp_state.last_updated %}
+          {% set esp_reported = 0 if esp_state is none else (esp_state.last_reported
+            if esp_state.last_reported is defined else esp_state.last_updated) %}
           {% set esp_age = as_timestamp(now())
             - as_timestamp(esp_reported, 0) %}
-          {% set ems_reported = ems_generation.last_reported
+          {% set ems_reported = 0 if ems_generation is none else (ems_generation.last_reported
             if ems_generation.last_reported is defined
-            else ems_generation.last_updated %}
-          {% set topology_reported = topology_generation.last_reported
+            else ems_generation.last_updated) %}
+          {% set topology_reported = 0 if topology_generation is none else (topology_generation.last_reported
             if topology_generation.last_reported is defined
-            else topology_generation.last_updated %}
+            else topology_generation.last_updated) %}
           {% set ems_age = as_timestamp(now())
             - as_timestamp(ems_reported, 0) %}
           {% set topology_age = as_timestamp(now())
@@ -1121,16 +1121,16 @@ template:
           liveness_source: sensor.hoymiles_inverter_esp_uptime
           esp_uptime_age_seconds: >-
             {% set item = states.sensor.hoymiles_inverter_esp_uptime %}
-            {% set reported = item.last_reported
-              if item.last_reported is defined else item.last_updated %}
+            {% set reported = 0 if item is none else (item.last_reported
+              if item.last_reported is defined else item.last_updated) %}
             {{ (as_timestamp(now()) - as_timestamp(reported, 0))
                | round(0) }}
           reason: >-
             {% set ems = states('sensor.hoymiles_inverter_ems_mode_readback_code') %}
             {% set esp_state = states.sensor.hoymiles_inverter_esp_uptime %}
-            {% set esp_reported = esp_state.last_reported
+            {% set esp_reported = 0 if esp_state is none else (esp_state.last_reported
               if esp_state.last_reported is defined
-              else esp_state.last_updated %}
+              else esp_state.last_updated) %}
             {% set esp_age = as_timestamp(now())
               - as_timestamp(esp_reported, 0) %}
             {% if not (states(
@@ -1255,26 +1255,26 @@ template:
             'sensor.hoymiles_inverter_inverter_work_status') %}
           {% set readback_supported = states(
             'sensor.hoymiles_inverter_ems_verified_hardware_readback_supported') %}
-          {% set soc_reported = soc.last_reported
-               if soc.last_reported is defined else soc.last_updated %}
-          {% set load_reported = load.last_reported
-               if load.last_reported is defined else load.last_updated %}
-          {% set current_reported = current.last_reported
-               if current.last_reported is defined else current.last_updated %}
-          {% set voltage_reported = voltage.last_reported
-               if voltage.last_reported is defined else voltage.last_updated %}
-          {% set max_power_reported = max_power.last_reported
-               if max_power.last_reported is defined else max_power.last_updated %}
-          {% set force_soc_reported = force_soc.last_reported
-               if force_soc.last_reported is defined else force_soc.last_updated %}
-          {% set ems_reported = ems_generation.last_reported
+          {% set soc_reported = 0 if soc is none else (soc.last_reported
+               if soc.last_reported is defined else soc.last_updated) %}
+          {% set load_reported = 0 if load is none else (load.last_reported
+               if load.last_reported is defined else load.last_updated) %}
+          {% set current_reported = 0 if current is none else (current.last_reported
+               if current.last_reported is defined else current.last_updated) %}
+          {% set voltage_reported = 0 if voltage is none else (voltage.last_reported
+               if voltage.last_reported is defined else voltage.last_updated) %}
+          {% set max_power_reported = 0 if max_power is none else (max_power.last_reported
+               if max_power.last_reported is defined else max_power.last_updated) %}
+          {% set force_soc_reported = 0 if force_soc is none else (force_soc.last_reported
+               if force_soc.last_reported is defined else force_soc.last_updated) %}
+          {% set ems_reported = 0 if ems_generation is none else (ems_generation.last_reported
                if ems_generation.last_reported is defined
-               else ems_generation.last_updated %}
-          {% set topology_reported = topology_generation.last_reported
+               else ems_generation.last_updated) %}
+          {% set topology_reported = 0 if topology_generation is none else (topology_generation.last_reported
                if topology_generation.last_reported is defined
-               else topology_generation.last_updated %}
-          {% set uptime_reported = uptime.last_reported
-               if uptime.last_reported is defined else uptime.last_updated %}
+               else topology_generation.last_updated) %}
+          {% set uptime_reported = 0 if uptime is none else (uptime.last_reported
+               if uptime.last_reported is defined else uptime.last_updated) %}
           {% set soc_age = as_timestamp(now()) - as_timestamp(soc_reported, 0) %}
           {% set load_age = as_timestamp(now()) - as_timestamp(load_reported, 0) %}
           {% set current_age = as_timestamp(now())
@@ -1363,8 +1363,8 @@ template:
         attributes:
           soc_age_seconds: >-
             {% set item = states.sensor.hoymiles_inverter_overview_battery_soc %}
-            {% set reported = item.last_reported
-                 if item.last_reported is defined else item.last_updated %}
+            {% set reported = 0 if item is none else (item.last_reported
+                 if item.last_reported is defined else item.last_updated) %}
             {{ (as_timestamp(now()) - as_timestamp(reported, 0)) | round(1) }}
           bms_charge_limit_percent: >-
             {{ states(
@@ -1966,8 +1966,8 @@ script:
             {{ states('sensor.hoymiles_inverter_overview_battery_soc') }}
           hold_soc_age_at_serializer: >-
             {% set item = states.sensor.hoymiles_inverter_overview_battery_soc %}
-            {% set reported = item.last_reported
-               if item.last_reported is defined else item.last_updated %}
+            {% set reported = 0 if item is none else (item.last_reported
+               if item.last_reported is defined else item.last_updated) %}
             {{ as_timestamp(now()) - as_timestamp(reported, 0) }}
           hold_mode_at_serializer: >-
             {{ 'self_use' if is_state('sun.sun', 'above_horizon')
@@ -5517,8 +5517,8 @@ script:
               hold_soc_age_seconds: >-
                 {% set item =
                   states.sensor.hoymiles_inverter_overview_battery_soc %}
-                {% set reported = item.last_reported
-                   if item.last_reported is defined else item.last_updated %}
+                {% set reported = 0 if item is none else (item.last_reported
+                   if item.last_reported is defined else item.last_updated) %}
                 {{ as_timestamp(now()) - as_timestamp(reported, 0) }}
               hold_generation_before_arm: >-
                 {{ state_attr(
@@ -5600,9 +5600,9 @@ script:
                       hold_soc_age_after_timing_write: >-
                         {% set item =
                           states.sensor.hoymiles_inverter_overview_battery_soc %}
-                        {% set reported = item.last_reported
+                        {% set reported = 0 if item is none else (item.last_reported
                            if item.last_reported is defined
-                           else item.last_updated %}
+                           else item.last_updated) %}
                         {{ as_timestamp(now()) - as_timestamp(reported, 0) }}
                       hold_mode_after_timing_write: >-
                         {{ 'self_use'
