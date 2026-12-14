@@ -15,6 +15,7 @@ from homeassistant.core import (
     ServiceResponse,
     SupportsResponse,
 )
+from homeassistant.helpers import selector
 
 from .applier import TransactionApplier
 from .assets import async_install_assets
@@ -45,7 +46,9 @@ PLATFORMS: list[str] = [
 _SCHEMA_RUN = vol.Schema({})
 _SCHEMA_PUBLISH = vol.Schema({})
 _SCHEMA_INSTALL_ASSETS = vol.Schema(
-    {vol.Optional("overwrite", default=False): bool}
+    {
+        vol.Optional("overwrite", default=False): selector.BooleanSelector()
+    }
 )
 
 # Zasób frontendu dowozimy razem z integracją: HACS instaluje wyłącznie
