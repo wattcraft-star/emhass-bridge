@@ -5,7 +5,7 @@ Integracja Home Assistanta łącząca **EMHASS** z falownikiem **Hoymiles HIT**
 jedynym planistą: most tłumaczy plan na zweryfikowane zapisy EMS, pilnuje
 własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 
-> **Status:** 2026-12-14, wersja `2026.12.15`.
+> **Status:** 2026-12-14, wersja `2026.12.16`.
 > Repozytorium: <https://github.com/wattcraft-star/emhass-bridge>
 > English translation: [`README.en.md`](README.en.md).
 
