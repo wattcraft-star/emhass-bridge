@@ -268,22 +268,27 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     Zostawione w opcjach wskazywałyby na nieistniejące encje
     (`sensor.energy_wallet_*`) i powodowały ostrzeżenia w HA/Spook.
+    Migracja nigdy nie blokuje setupu: błąd trafia do logu jako warning.
     """
-    if entry.version != 1 or entry.minor_version >= 2:
-        return True
-    removed = sorted(set(entry.data) | set(entry.options)) & _LEGACY_OPTION_KEYS
-    data = {key: value for key, value in entry.data.items() if key not in _LEGACY_OPTION_KEYS}
-    options = {
-        key: value for key, value in entry.options.items() if key not in _LEGACY_OPTION_KEYS
-    }
     try:
-        hass.config_entries.async_update_entry(
-            entry, data=data, options=options, minor_version=2
-        )
-    except TypeError:  # starsza wersja HA bez minor_version
-        hass.config_entries.async_update_entry(entry, data=data, options=options)
-    if removed:
-        _LOGGER.info("Migracja wpisu mostu: usunięto opcje %s", removed)
+        if entry.version != 1 or entry.minor_version >= 2:
+            return True
+        removed = sorted(set(entry.data) | set(entry.options)) & _LEGACY_OPTION_KEYS
+        options = {
+            key: value
+            for key, value in entry.options.items()
+            if key not in _LEGACY_OPTION_KEYS
+        }
+        try:
+            hass.config_entries.async_update_entry(
+                entry, options=options, minor_version=2
+            )
+        except TypeError:  # starsza wersja HA bez minor_version
+            hass.config_entries.async_update_entry(entry, options=options)
+        if removed:
+            _LOGGER.info("Migracja wpisu mostu: usunięto opcje %s", removed)
+    except Exception as err:  # noqa: BLE001 - migracja nie może zablokować mostu
+        _LOGGER.warning("Migracja wpisu mostu nieudana (pomijam): %s", err)
     return True
 
 
