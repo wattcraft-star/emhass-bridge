@@ -358,7 +358,8 @@
               "digits": 4,
               "entities": [
                 {
-                  "entity": "sensor.emhass_hm_bridge_sell_price",
+                  "entity": "sensor.emhass_hm_bridge_price_forecast",
+                  "entity_attribute": "metadata.sell_source",
                   "name": "Cena sprzedaży (RCE)",
                   "color": "#00B0FF"
                 },

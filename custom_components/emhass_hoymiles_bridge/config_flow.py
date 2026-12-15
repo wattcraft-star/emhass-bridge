@@ -16,6 +16,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    LEGACY_OPTION_KEYS,
     CONF_EMHASS_API_TOKEN,
     CONF_EMHASS_URL,
     CONF_EV_AUTO,
@@ -317,6 +318,27 @@ class EmhassHoymilesBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
     """Flow opcji: menu sekcji (Kontrakt, Sprzęt, Ceny i EMHASS)."""
+
+    def async_create_entry(
+        self,
+        *,
+        title: str | None = None,
+        data: dict[str, Any] | None = None,
+        description: str | None = None,
+        description_placeholders: dict[str, str] | None = None,
+    ) -> ConfigFlowResult:
+        """Zapis opcji bez kluczy usuniętej warstwy Energy Wallet."""
+        cleaned = {
+            key: value
+            for key, value in (data or {}).items()
+            if key not in LEGACY_OPTION_KEYS
+        }
+        return super().async_create_entry(
+            title=title,
+            data=cleaned,
+            description=description,
+            description_placeholders=description_placeholders,
+        )
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

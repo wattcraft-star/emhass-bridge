@@ -702,6 +702,11 @@ ENTITY_PV_FORECAST_ENABLED = "switch.emhass_hm_bridge_pv_forecast_enabled"
 # Obciążenie bez zmiennych odbiorów (wejście EMHASS
 # `sensor_power_load_no_var_loads`): od hoymiles_actual_load_power odejmujemy
 # moc wybranych encji (np. ładowarka EV). Jednostki źródłowe: W, kW, MW.
+# Klucze opcji z usuniętej warstwy Energy Wallet (nie są już czytane).
+# Migracja wpisu i zapis opcji usuwają je, żeby nie wskazywały na usunięte encje.
+LEGACY_OPTION_KEYS = frozenset(
+    {"price_source", "price_sensor", "price_sell_sensor", "price_sell_enabled"}
+)
 CONF_LOAD_EXCLUDE_ENTITIES = "load_exclude_entities"
 DEFAULT_LOAD_EXCLUDE_ENTITIES: tuple[str, ...] = ()
 ENTITY_POWER_LOAD_NO_VAR_LOADS = (

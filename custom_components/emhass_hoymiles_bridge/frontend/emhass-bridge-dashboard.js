@@ -7743,6 +7743,29 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
     return number;
   }
 
+  _resolveSeriesEntity(series) {
+    // `entity_attribute`: wskaż encję przez atrybut innej encji
+    // (np. sell_source z metadanych prognozy cen) zamiast wpisywać ją na sztywno.
+    const path = series?.entity_attribute;
+    if (!path || !series?.entity) return series?.entity;
+    let value = this._hass?.states?.[series.entity]?.attributes;
+    for (const part of String(path).split(".")) {
+      if (value == null) break;
+      value = value[part];
+    }
+    return typeof value === "string" && value ? value : null;
+  }
+
+  _resolvedEntities() {
+    return (this._config?.entities || [])
+      .map((series) => {
+        const entity = this._resolveSeriesEntity(series);
+        if (entity === null) return null;
+        return entity === series.entity ? series : { ...series, entity };
+      })
+      .filter((series) => series !== null);
+  }
+
   _seriesFor(entityId) {
     return this._config?.entities?.find((series) => series.entity === entityId) || {
       entity: entityId,
@@ -7756,17 +7779,20 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
     const number = Number(value);
     if (!Number.isFinite(number)) return null;
     const normalizedSeries = typeof series === "string" ? this._seriesFor(series) : series;
-    if (normalizedSeries?.value_mode === "raw") return number;
+    // Opcjonalny mnożnik serii (np. 0.001 dla zł/MWh → zł/kWh).
+    const scale = Number(normalizedSeries?.scale);
+    const factor = Number.isFinite(scale) && scale !== 0 ? scale : 1;
+    if (normalizedSeries?.value_mode === "raw") return number * factor;
     const unit = String(
       normalizedSeries?.unit ??
       attributes?.unit_of_measurement ??
       this._hass?.states?.[normalizedSeries?.entity]?.attributes?.unit_of_measurement ??
       "W"
     ).toLowerCase();
-    if (unit === "mw") return number * 1000;
-    if (unit === "kw") return number;
-    if (unit === "w") return number;
-    return number / 1000;
+    if (unit === "mw") return number * 1000 * factor;
+    if (unit === "kw") return number * factor;
+    if (unit === "w") return number * factor;
+    return (number / 1000) * factor;
   }
 
   _seriesValue(value, series, attributes = {}) {
@@ -7918,7 +7944,7 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
     const window = this._window();
     const end = new Date(window.end);
     const start = new Date(window.start);
-    const ids = this._config.entities.map((item) => item.entity).join(",");
+    const ids = this._resolvedEntities().map((item) => item.entity).join(",");
     const path = `history/period/${encodeURIComponent(start.toISOString())}?filter_entity_id=${encodeURIComponent(ids)}&end_time=${encodeURIComponent(end.toISOString())}&minimal_response&no_attributes`;
     this._loading = true;
     this._error = "";
@@ -8536,12 +8562,12 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
       this._loading,
       this._error,
       ...(this._config.forecast
-        ? this._config.entities.map((item) => {
+        ? this._resolvedEntities().map((item) => {
             const state = this._hass?.states?.[item.entity];
             const rows = state?.attributes?.[item.attribute || "forecasts"];
             return `${item.entity}:${rows?.length || 0}:${state?.last_updated || ""}`;
           })
-        : this._config.entities.map((item) => `${item.entity}:${this._history.get(item.entity)?.length || 0}`)),
+        : this._resolvedEntities().map((item) => `${item.entity}:${this._history.get(item.entity)?.length || 0}`)),
     ].join("|");
     if (renderKey === this._renderKey) {
       this._patchHistoryLiveValues();
@@ -8550,7 +8576,7 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
     this._renderKey = renderKey;
     const copy = this._copy();
     const forecastPoints = this._config.forecast
-      ? this._config.entities.map((series) => this._forecastPoints(series))
+      ? this._resolvedEntities().map((series) => this._forecastPoints(series))
       : null;
     const forecastTimes = (forecastPoints || []).flatMap((points) => points.map((point) => point.time));
     const horizonMs = this._hours() * 60 * 60 * 1000;
@@ -8584,7 +8610,7 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
     const bottom = overviewLayout ? 44 : 42;
     const plotWidth = width - left - right;
     const plotHeight = height - top - bottom;
-    const seriesData = this._config.entities.map((series, index) => ({
+    const seriesData = this._resolvedEntities().map((series, index) => ({
       ...series,
       points: forecastPoints
         ? forecastPoints[index].filter((point) => point.time >= start && point.time <= now)

@@ -22,6 +22,7 @@ from .assets import async_install_assets
 from .balancing_shadow_runtime import BalancingShadowRuntime
 from .const import (
     DOMAIN,
+    LEGACY_OPTION_KEYS,
     SERVICE_INSTALL_ASSETS,
     SERVICE_PUBLISH_DATA,
     SERVICE_RUN_OPTIMIZATION,
@@ -257,12 +258,6 @@ def _async_register_services(hass: HomeAssistant, client: EmhassClient):
     return _async_unload
 
 
-# Klucze opcji z usuniętej warstwy Energy Wallet (nie są już czytane).
-_LEGACY_OPTION_KEYS = frozenset(
-    {"price_source", "price_sensor", "price_sell_sensor", "price_sell_enabled"}
-)
-
-
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Migracja wpisu: usuń klucze usuniętej warstwy Energy Wallet.
 
@@ -271,13 +266,20 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     Migracja nigdy nie blokuje setupu: błąd trafia do logu jako warning.
     """
     try:
-        if entry.version != 1 or entry.minor_version >= 2:
+        legacy_present = bool(
+            (set(entry.data) | set(entry.options)) & LEGACY_OPTION_KEYS
+        )
+        # Ponawiaj także przy minor_version >= 2, jeśli klucze nadal są
+        # (np. poprzednia migracja ustawiła wersję, ale nie usunęła opcji).
+        if entry.version != 1 or (entry.minor_version >= 2 and not legacy_present):
             return True
-        removed = sorted(set(entry.data) | set(entry.options)) & _LEGACY_OPTION_KEYS
+        removed = sorted(
+            (set(entry.data) | set(entry.options)) & LEGACY_OPTION_KEYS
+        )
         options = {
             key: value
             for key, value in entry.options.items()
-            if key not in _LEGACY_OPTION_KEYS
+            if key not in LEGACY_OPTION_KEYS
         }
         try:
             hass.config_entries.async_update_entry(
