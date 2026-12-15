@@ -257,6 +257,36 @@ def _async_register_services(hass: HomeAssistant, client: EmhassClient):
     return _async_unload
 
 
+# Klucze opcji z usuniętej warstwy Energy Wallet (nie są już czytane).
+_LEGACY_OPTION_KEYS = frozenset(
+    {"price_source", "price_sensor", "price_sell_sensor", "price_sell_enabled"}
+)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migracja wpisu: usuń klucze usuniętej warstwy Energy Wallet.
+
+    Zostawione w opcjach wskazywałyby na nieistniejące encje
+    (`sensor.energy_wallet_*`) i powodowały ostrzeżenia w HA/Spook.
+    """
+    if entry.version != 1 or entry.minor_version >= 2:
+        return True
+    removed = sorted(set(entry.data) | set(entry.options)) & _LEGACY_OPTION_KEYS
+    data = {key: value for key, value in entry.data.items() if key not in _LEGACY_OPTION_KEYS}
+    options = {
+        key: value for key, value in entry.options.items() if key not in _LEGACY_OPTION_KEYS
+    }
+    try:
+        hass.config_entries.async_update_entry(
+            entry, data=data, options=options, minor_version=2
+        )
+    except TypeError:  # starsza wersja HA bez minor_version
+        hass.config_entries.async_update_entry(entry, data=data, options=options)
+    if removed:
+        _LOGGER.info("Migracja wpisu mostu: usunięto opcje %s", removed)
+    return True
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Wyrejestruj platformy i wpis."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

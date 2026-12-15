@@ -293,6 +293,7 @@ class EmhassHoymilesBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
     """Flow konfiguracji — jeden wpis mostu."""
 
     VERSION = 1
+    MINOR_VERSION = 2  # 2 = usunięte klucze starej warstwy Energy Wallet
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

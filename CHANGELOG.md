@@ -51,6 +51,10 @@ All notable changes to this repository are documented here.
   daje Repair; usługa `install_assets` pozwala wymusić `overwrite`.
 
 ### Removed
+- **Migracja wpisu: klucze Energy Wallet usunięte.** Opcje `price_source`,
+  `price_sensor`, `price_sell_sensor` i `price_sell_enabled` są usuwane przy
+  starcie (minor_version 2), a dashboard nie odwołuje się już do
+  `sensor.energy_wallet_*` (zastąpione encjami cen mostu). Wersja 2026.12.17.
 - **Rejestracja dashboardu YAML w `configuration.yaml` usunięta.** Dashboard
   mostu tworzy się ze strategii „EMHASS ↔ Hoymiles"; `dashboard.yaml`
   został usunięty, a strategia korzysta z `dashboard_strategy.json`.
