@@ -7838,7 +7838,9 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
   _normalizeHistory(result, startTime, endTime) {
     const groups = Array.isArray(result) ? result : [];
     const normalized = new Map();
-    for (const series of this._config.entities) {
+    // Użyj encji rozwiązanych (entity_attribute), żeby każda seria trafiła
+    // pod własny entity_id, a nie pod encję źródłową atrybutu.
+    for (const series of this._resolvedEntities()) {
       const group = groups.find((items) =>
         Array.isArray(items) && items.some((item) => item?.entity_id === series.entity)
       ) || [];
