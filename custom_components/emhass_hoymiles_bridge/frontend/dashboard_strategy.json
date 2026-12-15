@@ -360,7 +360,7 @@
                 {
                   "entity": "sensor.emhass_hm_bridge_price_forecast",
                   "entity_attribute": "metadata.sell_source",
-                  "name": "Cena sprzedaży (RCE)",
+                  "name": "Cena sprzedaży",
                   "color": "#00B0FF"
                 },
                 {
@@ -388,7 +388,7 @@
                   "attribute": "forecast",
                   "date_key": "start",
                   "value_key": "buy",
-                  "name": "Cena zakupu (PEP)",
+                  "name": "Cena zakupu",
                   "color": "#FFD600"
                 },
                 {
@@ -396,7 +396,7 @@
                   "attribute": "sell_tail_by_start",
                   "date_key": "start",
                   "value_key": "sell",
-                  "name": "Cena sprzedaży (RCE)",
+                  "name": "Cena sprzedaży",
                   "color": "#00B0FF"
                 }
               ]
@@ -414,7 +414,7 @@
                 },
                 {
                   "entity": "sensor.emhass_hm_bridge_sell_price",
-                  "name": "Cena sprzedaży (RCE)"
+                  "name": "Cena sprzedaży"
                 },
                 {
                   "entity": "sensor.emhass_hm_bridge_price_forecast",
@@ -529,7 +529,7 @@
                 },
                 {
                   "entity": "sensor.emhass_hm_bridge_sell_price",
-                  "name": "Cena sprzedaży RCE"
+                  "name": "Cena sprzedaży"
                 }
               ]
             },
@@ -3614,7 +3614,7 @@
                 },
                 {
                   "entity": "sensor.emhass_hm_bridge_price_forecast",
-                  "name": "Prognoza cen (PEP)"
+                  "name": "Prognoza cen"
                 }
               ]
             },
