@@ -1,7 +1,7 @@
 {
   "domain": "emhass_hoymiles_bridge",
   "name": "EMHASS Hoymiles Bridge",
-  "version": "2026.12.17",
+  "version": "2026.12.18",
   "documentation": "https://github.com/wattcraft-star/emhass-bridge",
   "issue_tracker": "https://github.com/wattcraft-star/emhass-bridge/issues",
   "codeowners": ["@wattcraft-star"],

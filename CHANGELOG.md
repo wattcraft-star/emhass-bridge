@@ -4,7 +4,7 @@ All notable changes to this repository are documented here.
 
 ## [Unreleased]
 
-## [2026.12.17] - 2026-12-16
+## [2026.12.18] - 2026-12-16
 
 ### Added
 - **Strategia dashboardu obejmuje cały dashboard mostu.** Strategia
