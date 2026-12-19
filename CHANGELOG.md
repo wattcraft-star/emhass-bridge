@@ -4,6 +4,12 @@ All notable changes to this repository are documented here.
 
 ## [Unreleased]
 
+## [2026.12.19] - 2026-12-19
+
+### Changed
+- **Nazewnictwo EMS.** „Zapis do EMS" → „zapis do falownika" w dashboardzie
+  i README PL/EN.
+
 ## [2026.12.18] - 2026-12-16
 
 ### Added
