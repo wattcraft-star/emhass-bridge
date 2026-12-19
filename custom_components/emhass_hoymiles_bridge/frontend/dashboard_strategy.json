@@ -268,7 +268,7 @@
             },
             {
               "type": "markdown",
-              "title": "Zmiany planu EMHASS (zapisy EMS / EEPROM)",
+              "title": "Zmiany planu EMHASS (zapisy do falownika / EEPROM)",
               "content": "{% set planned = states('sensor.emhass_hm_bridge_planned_writes') | int(0) %} {% set slots_24h = state_attr('sensor.emhass_hm_bridge_planned_writes', 'sloty') | int(0) %} {% set raw_changes = state_attr('sensor.emhass_hm_bridge_planned_writes', 'zmiany_planu') | int(0) %}\nW ciągu 24h plan EMHASS przewiduje **{{ slots_24h }} slotów** i **{{ raw_changes }} punktów zmiany trybu/mocy**.\nSymulacja mostu (martwe strefy + kadencja): **{{ planned }} bloków EEPROM** do zapisania. Każdy seter (moc, próg SOC, tryb) to osobny zapis bloku 4300–4306, więc bloków bywa więcej niż punktów zmiany planu.\nZapisy dziś: {{ states('sensor.emhass_hm_bridge_writes_today') }} | Ogółem: {{ states('sensor.emhass_hm_bridge_writes_total') }}\nEEPROM falownika wytrzymuje 100k–1M cykli. Przy {{ planned }} zapisach/dobę to ok. **{{ (100000 / max(planned,1) / 365)|round(1) }}–{{ (1000000 / max(planned,1) / 365)|round(1) }} lat**."
             },
             {
@@ -316,7 +316,7 @@
                 },
                 {
                   "entity": "binary_sensor.emhass_hm_bridge_write_blocked",
-                  "name": "Zapis do EMS wstrzymany (powód w opisie)"
+                  "name": "Zapis do falownika wstrzymany (powód w opisie)"
                 },
                 {
                   "entity": "sensor.hoymiles_actual_load_power",
@@ -327,7 +327,7 @@
             {
               "type": "markdown",
               "title": "Dlaczego most zapisuje (albo nie)",
-              "content": "{% set bs = 'binary_sensor.emhass_hm_bridge_write_blocked' %} {% set powody = state_attr(bs, 'powody') | default([], true) | join(', ') %} {% set wynik = state_attr(bs, 'wynik') %} {% set tryb = state_attr(bs, 'tryb_docelowy') %} {% set sprawdzono = state_attr(bs, 'sprawdzono') %} {% set zapisy = state_attr(bs, 'zapisy') | default([], true) %} {% if is_state(bs, 'on') %}\n  **Zapis do EMS wstrzymany.** Powód: {{ powody if powody else 'brak danych' }}.\n  Tryb docelowy: {{ tryb }} | wynik ostatniej transakcji: {{ wynik }}.\n{% else %}\n  **Most zapisuje zgodnie z planem** — wynik ostatniej transakcji: {{ wynik }}.\n  {% if tryb %}Tryb docelowy: {{ tryb }}.{% endif %}\n{% endif %} Ostatnia zmiana decyzji: {{ sprawdzono }} | Zapisy dziś: {{ state_attr(bs, 'zapisy_dzis') }}/{{ state_attr(bs, 'budzet_dobowy') }} | Ostatni potwierdzony zapis: {{ state_attr(bs, 'ostatni_potwierdzony_zapis') }} | Kotwica kadencji (próba): {{ state_attr(bs, 'kotwica_kadencji') }} {% if zapisy | length > 0 %}\n  Ostatnie setery: {% for z in zapisy %}{{ z.usluga | replace('emhass_hoymiles_bridge.', '') }} → {{ z.wynik }}{% if z.powod %} ({{ z.powod }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}\n{% endif %}"
+              "content": "{% set bs = 'binary_sensor.emhass_hm_bridge_write_blocked' %} {% set powody = state_attr(bs, 'powody') | default([], true) | join(', ') %} {% set wynik = state_attr(bs, 'wynik') %} {% set tryb = state_attr(bs, 'tryb_docelowy') %} {% set sprawdzono = state_attr(bs, 'sprawdzono') %} {% set zapisy = state_attr(bs, 'zapisy') | default([], true) %} {% if is_state(bs, 'on') %}\n  **Zapis do falownika wstrzymany.** Powód: {{ powody if powody else 'brak danych' }}.\n  Tryb docelowy: {{ tryb }} | wynik ostatniej transakcji: {{ wynik }}.\n{% else %}\n  **Most zapisuje zgodnie z planem** — wynik ostatniej transakcji: {{ wynik }}.\n  {% if tryb %}Tryb docelowy: {{ tryb }}.{% endif %}\n{% endif %} Ostatnia zmiana decyzji: {{ sprawdzono }} | Zapisy dziś: {{ state_attr(bs, 'zapisy_dzis') }}/{{ state_attr(bs, 'budzet_dobowy') }} | Ostatni potwierdzony zapis: {{ state_attr(bs, 'ostatni_potwierdzony_zapis') }} | Kotwica kadencji (próba): {{ state_attr(bs, 'kotwica_kadencji') }} {% if zapisy | length > 0 %}\n  Ostatnie setery: {% for z in zapisy %}{{ z.usluga | replace('emhass_hoymiles_bridge.', '') }} → {{ z.wynik }}{% if z.powod %} ({{ z.powod }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}\n{% endif %}"
             }
           ]
         }
@@ -442,7 +442,7 @@
                 },
                 {
                   "entity": "switch.emhass_hm_bridge_armed",
-                  "name": "Most uzbrojony (zapis do EMS)"
+                  "name": "Most uzbrojony (zapis do falownika)"
                 },
                 {
                   "entity": "switch.emhass_hm_bridge_auto_arm",
@@ -3522,7 +3522,7 @@
               "entities": [
                 {
                   "entity": "switch.emhass_hm_bridge_armed",
-                  "name": "Most uzbrojony (zapis do EMS)"
+                  "name": "Most uzbrojony (zapis do falownika)"
                 },
                 {
                   "entity": "switch.emhass_hm_bridge_auto_arm",

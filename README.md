@@ -2,14 +2,14 @@
 
 Integracja Home Assistanta łącząca **EMHASS** z falownikiem **Hoymiles HIT**
 (rodzina HIT-10L-G3) i opcjonalnym balansowaniem magazynu. EMHASS pozostaje
-jedynym planistą: most tłumaczy plan na zweryfikowane zapisy EMS, pilnuje
+jedynym planistą: most tłumaczy plan na zweryfikowane zapisy do falownika, pilnuje
 własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 
 > English translation: [`README.en.md`](README.en.md).
 
 ## Co dostajesz
 
-**Sterowanie EMS z potwierdzeniem sprzętowym**
+**Sterowanie falownikiem z potwierdzeniem sprzętowym**
 - zapisy trybu, mocy ładowania/rozładowania i progów SOC przez setery mostu,
   z odczytem zwrotnym 430x i potwierdzeniem ACK,
 - bramki: uzbrojenie, własność sterowania, świeżość planu, martwe strefy,
@@ -32,7 +32,7 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 
 **Magazyn i EV**
 - balansowanie magazynu (cykl b2) jako opcjonalny pakiet YAML,
-- cień balansowania: Python porównuje swoje decyzje z YAML-em bez zapisu do EMS,
+- cień balansowania: Python porównuje swoje decyzje z YAML-em bez zapisu do falownika,
 - sterowanie ładowarką EV: on/off albo prąd 6–16 A z planu W→A, `switch`/`select`,
 - pomiar mocy ładowarki osobno od encji zapisu,
 - sensor obciążenia domu bez wybranych odbiorów (wejście EMHASS).
@@ -40,7 +40,7 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 **Dashboard i diagnostyka**
 - dashboard Aurora (18 widoków) jako **strategia Lovelace**; JS rejestruje się sam,
 - karty z podglądem próbki, wyborem okna horyzontu i limitem szerokości,
-- sensory diagnostyczne: status, powody blokady zapisu, właściciel EMS,
+- sensory diagnostyczne: status, powody blokady zapisu, właściciel sterowania,
   odpowiedź fizyczna, decyzje, obciążenie, ceny, zysk planu i shadow.
 
 **Instalacja i utrzymanie**
@@ -194,7 +194,7 @@ modelowanych osobno (wybiera się je na ekranie Konfiguracja).
 
 ## Bezpieczeństwo
 
-- Karty w dashboardzie **nie mają powierzchni do zapisu** — tryb EMS pokazuje
+- Karty w dashboardzie **nie mają powierzchni do zapisu** — tryb pracy falownika pokazuje
   zweryfikowany odczyt zwrotny, a zmiany idą przez setery z potwierdzeniem.
 - Każdy zapis przechodzi przez bramki: uzbrojenie, właściciel, świeżość planu,
   martwe strefy, preflight 430x, kadencję i dobowy budżet EEPROM.
@@ -202,7 +202,7 @@ modelowanych osobno (wybiera się je na ekranie Konfiguracja).
 
 ### Warstwa zabezpieczeń w firmware ESPHome (`ems_guard`)
 
-Firmware ma własną bramkę zapisów do rejestrów EMS (`hoymiles/ems_guard.yaml`
+Firmware ma własną bramkę zapisów do rejestrów falownika (`hoymiles/ems_guard.yaml`
 + `ems_guard.h`), niezależną od bramek w Home Assistant:
 
 - **H** — jeśli żądana wartość równa się odczytowi fizycznemu, zapis nie jest

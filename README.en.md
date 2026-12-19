@@ -5,12 +5,12 @@
 
 Home Assistant integration connecting **EMHASS** with a **Hoymiles HIT**
 inverter (HIT-10L-G3 family) and optional battery balancing. EMHASS remains the
-only planner: the bridge translates its plan into verified EMS writes, enforces
+only planner: the bridge translates its plan into verified inverter writes, enforces
 write ownership and never lets two mechanisms write at the same time.
 
 ## What you get
 
-**EMS control with hardware confirmation**
+**Inverter control with hardware confirmation**
 - mode, charge/discharge power and SOC threshold writes through the bridge
   setters, with 430x readback and ACK confirmation,
 - gates: arming, control ownership, plan freshness, deadbands, register
@@ -34,7 +34,7 @@ write ownership and never lets two mechanisms write at the same time.
 **Storage and EV**
 - battery balancing (b2 cycle) as an optional YAML package,
 - balancing shadow: Python compares its decisions with YAML without writing
-  to the EMS,
+  to the inverter,
 - EV charger control: on/off or 6–16 A current from the plan (W→A),
   `switch`/`select`,
 - charger power measurement separate from the setter entity,
@@ -44,7 +44,7 @@ write ownership and never lets two mechanisms write at the same time.
 - Aurora dashboard (18 views) as a **Lovelace strategy**; the JS registers
   itself,
 - cards with sample inspection, horizon selection and a width limit,
-- diagnostic sensors: status, write-block reasons, EMS owner, physical
+- diagnostic sensors: status, write-block reasons, control owner, physical
   response, decisions, load, prices, plan profit and shadow.
 
 **Install and maintenance**
@@ -201,7 +201,7 @@ Configuration screen).
 
 ## Safety
 
-- Dashboard cards **have no write surface** — the EMS mode shows the verified
+- Dashboard cards **have no write surface** — the inverter mode shows the verified
   readback, and changes go through confirmed setters.
 - Every write passes the gates: arming, ownership, plan freshness, deadbands,
   430x preflight, cadence and the daily EEPROM budget.
@@ -209,7 +209,7 @@ Configuration screen).
 
 ### ESPHome firmware safety layer (`ems_guard`)
 
-The firmware has its own EMS write gate (`hoymiles/ems_guard.yaml` +
+The firmware has its own inverter write gate (`hoymiles/ems_guard.yaml` +
 `ems_guard.h`), independent of the Home Assistant gates:
 
 - **H** — if the requested value equals the physical readback, nothing is sent
