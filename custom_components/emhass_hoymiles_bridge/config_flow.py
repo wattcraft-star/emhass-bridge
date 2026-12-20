@@ -31,6 +31,9 @@ from .const import (
     CONF_EV_SEMI_CONTINUOUS,
     CONF_EV_VOLTAGE,
     CONF_LOAD_EXCLUDE_ENTITIES,
+    CONF_EPS_SAFETY_MODE,
+    CONF_OFFGRID_INVERT,
+    CONF_OFFGRID_SENSOR,
     CONF_FIRMWARE_DEVICE,
     CONF_FIRMWARE_PREFIX,
     CONF_INVERTER_RATED_POWER_KW,
@@ -459,6 +462,15 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                             DEFAULT_SAFE_MODE_ON_DISARM,
                         )
                     ),
+                    CONF_OFFGRID_SENSOR: str(
+                        user_input.get(CONF_OFFGRID_SENSOR) or ""
+                    ),
+                    CONF_OFFGRID_INVERT: bool(
+                        user_input.get(CONF_OFFGRID_INVERT, False)
+                    ),
+                    CONF_EPS_SAFETY_MODE: str(
+                        user_input.get(CONF_EPS_SAFETY_MODE) or "none"
+                    ),
                 }
             )
         current = {
@@ -542,6 +554,38 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                             )
                         ),
                     ): selector.BooleanSelector(),
+                    _opt_entity(
+                        CONF_OFFGRID_SENSOR,
+                        current.get(CONF_OFFGRID_SENSOR, ""),
+                    ): selector.EntitySelector(
+                        selector.EntitySelectorConfig(domain="binary_sensor")
+                    ),
+                    vol.Optional(
+                        CONF_OFFGRID_INVERT,
+                        default=bool(current.get(CONF_OFFGRID_INVERT, False)),
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_EPS_SAFETY_MODE,
+                        default=str(current.get(CONF_EPS_SAFETY_MODE, "none")),
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                {
+                                    "value": "none",
+                                    "label": "Wyłączona (tylko diagnostyka)",
+                                },
+                                {
+                                    "value": "limit",
+                                    "label": "Tylko limit rozładowania",
+                                },
+                                {
+                                    "value": "full",
+                                    "label": "Limit + tryb self-use",
+                                },
+                            ],
+                            mode="dropdown",
+                        )
+                    ),
                 }
             ),
         )

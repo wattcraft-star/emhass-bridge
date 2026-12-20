@@ -23,7 +23,8 @@ class BridgeCostFunctionSelect(BridgeEntity, SelectEntity, RestoreEntity):
     nie zapisujemy go w opcjach wpisu, żeby nie przeładowywać integracji.
     """
 
-    _attr_name = "EMHASS HM Bridge Funkcja celu EMHASS"
+    _attr_has_entity_name = True
+    _attr_translation_key = "cost_function"
     _attr_unique_id = "emhass_hm_bridge_cost_function"
     entity_id = ENTITY_COST_FUNCTION
     _attr_icon = "mdi:function-variant"

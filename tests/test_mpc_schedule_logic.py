@@ -51,6 +51,16 @@ def test_lead_is_two_minutes() -> None:
     assert c.MPC_RESTORE_DELAY_S == 180
 
 
+def test_rerun_decision() -> None:
+    assert c.mpc_rerun_decision(False, False) == (True, False)
+    assert c.mpc_rerun_decision(False, True) == (True, False)
+    assert c.mpc_rerun_decision(True, False) == (False, True)
+    assert c.mpc_rerun_decision(True, True) == (False, True)
+    # Watchdog nie dokłada kolejnego rerunu.
+    assert c.mpc_rerun_decision(True, False, queue=False) == (False, False)
+    assert c.mpc_rerun_decision(True, True, queue=False) == (False, True)
+
+
 if __name__ == "__main__":
     cases = [
         value

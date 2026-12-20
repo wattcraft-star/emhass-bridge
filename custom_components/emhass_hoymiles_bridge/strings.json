@@ -66,7 +66,15 @@
           "inverter_rated_power_kw": "Inverter rated power (kW)",
           "power_deadband_pp": "Power deadband (% of rated power)",
           "fuse_cadence_s": "Cadence gate (minimum seconds between writes to inverter)",
-          "safe_mode_on_disarm": "Safe mode on disarm (set inverter to self-use when budget exceeded)"
+          "safe_mode_on_disarm": "Safe mode on disarm (set inverter to self-use when budget exceeded)",
+          "offgrid_sensor": "External off-grid sensor (optional)",
+          "offgrid_invert": "Invert the off-grid sensor logic",
+          "eps_safety_mode": "EPS action during an outage"
+        },
+        "data_description": {
+          "offgrid_sensor": "Optional binary grid-loss sensor (e.g. an OSD relay). Empty = detect from inverter registers only.",
+          "offgrid_invert": "Enable if the sensor reports off/false when the grid is lost.",
+          "eps_safety_mode": "none = diagnostics only (no writes); limit = release the discharge limit; full = limit + self-use mode. In this version the action is only computed and shown in diagnostics."
         }
       },
       "pricing": {
@@ -186,8 +194,7 @@
     },
     "error": {
       "pv_source_invalid": "The PV forecast switch was turned off: {problem}. Select a sensor that publishes a `detailedForecast` attribute, or leave the switch off and let EMHASS compute the PV forecast itself.",
-      "pv_kwp_missing": "forecast.solar needs the PV peak power (kWp). Set a value greater than 0 in `PV peak power (kWp)`."
-      ,
+      "pv_kwp_missing": "forecast.solar needs the PV peak power (kWp). Set a value greater than 0 in `PV peak power (kWp)`.",
       "pep_buy_missing": "polish_energy_prices needs the buy price sensor (the entity with a `forecast` attribute).",
       "pep_sell_missing": "polish_energy_prices needs the sell price sensor unless sell_price_mode is `none`."
     }
@@ -200,6 +207,173 @@
     "packages_modified": {
       "title": "Managed bridge packages were modified",
       "description": "These files differ from the version installed by the integration: {files}. Merge your changes manually or remove the files so the integration can recreate them."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "offgrid": {
+        "name": "Off-Grid"
+      },
+      "write_active": {
+        "name": "Write Active"
+      },
+      "control_conflict": {
+        "name": "Control Conflict"
+      },
+      "plan_limit": {
+        "name": "Plan Limit"
+      },
+      "write_blocked": {
+        "name": "Write Blocked"
+      },
+      "price_guard": {
+        "name": "Price Guard"
+      }
+    },
+    "switch": {
+      "armed": {
+        "name": "Armed"
+      },
+      "auto_arm": {
+        "name": "Auto arm"
+      },
+      "ev_auto": {
+        "name": "EV automatic control"
+      },
+      "pv_forecast": {
+        "name": "PV forecast"
+      },
+      "dynamic_floor_send": {
+        "name": "Send dynamic SOC floor"
+      },
+      "lear_price_forecast": {
+        "name": "LEAR price forecast"
+      },
+      "price_guard": {
+        "name": "Price guard"
+      }
+    },
+    "number": {
+      "soc_floor": {
+        "name": "SOC floor"
+      },
+      "power_deadband": {
+        "name": "Power deadband"
+      },
+      "fuse_cadence": {
+        "name": "Write cadence"
+      },
+      "daily_budget": {
+        "name": "Daily write budget"
+      },
+      "price_guard_min_sell": {
+        "name": "Price guard min sell"
+      },
+      "price_guard_max_buy": {
+        "name": "Price guard max buy"
+      }
+    },
+    "select": {
+      "cost_function": {
+        "name": "Cost function"
+      }
+    },
+    "button": {
+      "recalculate_mpc": {
+        "name": "Recalculate MPC"
+      }
+    },
+    "sensor": {
+      "plan": {
+        "name": "Plan"
+      },
+      "plan_timeline": {
+        "name": "Plan timeline"
+      },
+      "status": {
+        "name": "Status"
+      },
+      "last_write": {
+        "name": "Last transaction attempt"
+      },
+      "last_write_confirmed": {
+        "name": "Last confirmed write"
+      },
+      "writes_today": {
+        "name": "Writes today"
+      },
+      "writes_total": {
+        "name": "Writes total"
+      },
+      "esp_writes_total": {
+        "name": "ESP writes total"
+      },
+      "planned_writes": {
+        "name": "Planned EEPROM writes (24h)"
+      },
+      "planned_battery_energy": {
+        "name": "Planned battery energy (24h)"
+      },
+      "planned_battery_cycles": {
+        "name": "Planned battery cycles (24h)"
+      },
+      "battery_cycles": {
+        "name": "Accumulated battery cycles"
+      },
+      "forecast_load_today": {
+        "name": "Household load forecast (today)"
+      },
+      "forecast_load_tomorrow": {
+        "name": "Household load forecast (tomorrow)"
+      },
+      "contract_validation": {
+        "name": "Contract validation"
+      },
+      "decisions": {
+        "name": "EMS decisions"
+      },
+      "planned_profit_current_slot": {
+        "name": "Planned profit, current slot"
+      },
+      "planned_profit_horizon": {
+        "name": "Planned profit, horizon"
+      },
+      "planned_profit_24h": {
+        "name": "Planned profit (24h)"
+      },
+      "hardware_mode": {
+        "name": "Hardware mode"
+      },
+      "actual_load_power": {
+        "name": "Actual load power"
+      },
+      "control_owner": {
+        "name": "Control owner"
+      },
+      "physical_response": {
+        "name": "Parallel aggregate physical response"
+      },
+      "pep_price_forecast": {
+        "name": "Price forecast (PEP)"
+      },
+      "pep_sell_price": {
+        "name": "Sell price (PEP)"
+      },
+      "price_status": {
+        "name": "Price status"
+      },
+      "ev_power": {
+        "name": "EV charger power"
+      },
+      "power_load_no_var_loads": {
+        "name": "Power load without variable loads"
+      },
+      "soc_floor_dynamic": {
+        "name": "Dynamic SOC floor"
+      },
+      "balancing_shadow": {
+        "name": "Balancing shadow"
+      }
     }
   },
   "services": {

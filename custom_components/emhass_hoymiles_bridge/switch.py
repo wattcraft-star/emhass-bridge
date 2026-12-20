@@ -32,14 +32,26 @@ from .entity import BridgeEntity
 from .hub import BridgeHub
 
 
-class BridgeSwitch(BridgeEntity, SwitchEntity, RestoreEntity):
+class BridgeSwitchBase(BridgeEntity, SwitchEntity):
+    """Baza włączników: nazwy tłumaczone (has_entity_name)."""
+
+    _attr_has_entity_name = True
+
+
+class BridgeSwitch(BridgeSwitchBase, RestoreEntity):
     """Włącznik o stanie przywracanym (parytet input_boolean)."""
 
     def __init__(
-        self, hub: BridgeHub, *, name: str, unique_id: str, icon: str, entity_id: str
+        self,
+        hub: BridgeHub,
+        *,
+        translation_key: str,
+        unique_id: str,
+        icon: str,
+        entity_id: str,
     ) -> None:
         super().__init__(hub)
-        self._attr_name = name
+        self._attr_translation_key = translation_key
         self._attr_unique_id = unique_id
         self.entity_id = entity_id
         self._attr_icon = icon
@@ -68,7 +80,7 @@ class BridgeSwitch(BridgeEntity, SwitchEntity, RestoreEntity):
             self.hub.notify()
 
 
-class BridgeEvAutoSwitch(BridgeEntity, SwitchEntity):
+class BridgeEvAutoSwitch(BridgeSwitchBase):
     """Przełącznik: most steruje ładowarką według planu EMHASS.
 
     Stan trzymany jest w opcjach wpisu integracji (przetrwa restart).
@@ -77,7 +89,7 @@ class BridgeEvAutoSwitch(BridgeEntity, SwitchEntity):
 
     def __init__(self, hub: BridgeHub) -> None:
         super().__init__(hub)
-        self._attr_name = "EMHASS HM Bridge EV Auto"
+        self._attr_translation_key = "ev_auto"
         self._attr_unique_id = "emhass_hm_bridge_ev_auto"
         self.entity_id = ENTITY_EV_AUTO
         self._attr_icon = "mdi:ev-station"
@@ -95,7 +107,7 @@ class BridgeEvAutoSwitch(BridgeEntity, SwitchEntity):
         self.async_write_ha_state()
 
 
-class BridgePvForecastSwitch(BridgeEntity, SwitchEntity):
+class BridgePvForecastSwitch(BridgeSwitchBase):
     """Przełącznik: czy wysyłać prognozę PV do EMHASS.
 
     Stan trzymany jest w opcjach wpisu integracji (przetrwa restart).
@@ -105,7 +117,7 @@ class BridgePvForecastSwitch(BridgeEntity, SwitchEntity):
 
     def __init__(self, hub: BridgeHub) -> None:
         super().__init__(hub)
-        self._attr_name = "EMHASS HM Bridge PV Forecast"
+        self._attr_translation_key = "pv_forecast"
         self._attr_unique_id = "emhass_hm_bridge_pv_forecast_enabled"
         self.entity_id = ENTITY_PV_FORECAST_ENABLED
         self._attr_icon = "mdi:solar-power-variant"
@@ -135,14 +147,14 @@ class BridgeDynamicFloorSendSwitch(BridgeSwitch):
     def __init__(self, hub: BridgeHub) -> None:
         super().__init__(
             hub,
-            name="EMHASS HM Bridge Dynamic SOC Floor Send",
+            translation_key="dynamic_floor_send",
             unique_id="emhass_hm_bridge_dynamic_soc_floor_send",
             icon="mdi:battery-sync-outline",
             entity_id=ENTITY_DYNAMIC_FLOOR_SEND,
         )
 
 
-class BridgeLearPriceForecastSwitch(BridgeEntity, SwitchEntity):
+class BridgeLearPriceForecastSwitch(BridgeSwitchBase):
     """Przełącznik: prognoza cen LEAR (D+1).
 
     Gdy włączony, most próbuje użyć LEAR jako pierwszego źródła ogona
@@ -151,7 +163,7 @@ class BridgeLearPriceForecastSwitch(BridgeEntity, SwitchEntity):
 
     def __init__(self, hub: BridgeHub) -> None:
         super().__init__(hub)
-        self._attr_name = "EMHASS HM Bridge LEAR Price Forecast"
+        self._attr_translation_key = "lear_price_forecast"
         self._attr_unique_id = "emhass_hm_bridge_lear_price_forecast_enabled"
         self.entity_id = "switch.emhass_hm_bridge_lear_price_forecast_enabled"
         self._attr_icon = "mdi:chart-line"
@@ -169,12 +181,12 @@ class BridgeLearPriceForecastSwitch(BridgeEntity, SwitchEntity):
         self.async_write_ha_state()
 
 
-class BridgePriceGuardSwitch(BridgeEntity, SwitchEntity):
+class BridgePriceGuardSwitch(BridgeSwitchBase):
     """Włącza blokadę epizodów po cenie (domyślnie wyłączona)."""
 
     def __init__(self, hub: BridgeHub) -> None:
         super().__init__(hub)
-        self._attr_name = "EMHASS HM Bridge Price Guard"
+        self._attr_translation_key = "price_guard"
         self._attr_unique_id = "emhass_hm_bridge_price_guard"
         self.entity_id = ENTITY_PRICE_GUARD_ENABLED
         self._attr_icon = "mdi:cash-off"
@@ -201,14 +213,14 @@ async def async_setup_entry(
     hub: BridgeHub = hass.data[DOMAIN][entry.entry_id]
     armed = BridgeSwitch(
         hub,
-        name="EMHASS HM Bridge Armed",
+        translation_key="armed",
         unique_id="emhass_hm_bridge_armed",
         icon="mdi:shield-lock",
         entity_id=ENTITY_ARMED,
     )
     auto_arm = BridgeSwitch(
         hub,
-        name="EMHASS HM Bridge Auto Arm",
+        translation_key="auto_arm",
         unique_id="emhass_hm_bridge_auto_arm",
         icon="mdi:shield-sync-outline",
         entity_id=ENTITY_AUTO_ARM,

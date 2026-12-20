@@ -19,6 +19,15 @@ plan = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = plan
 _spec.loader.exec_module(plan)
 
+_GUARD_PATH = (
+    _HERE.parent / "custom_components" / "emhass_hoymiles_bridge" / "grid_guard.py"
+)
+_spec_guard = importlib.util.spec_from_file_location("grid_guard", _GUARD_PATH)
+assert _spec_guard is not None and _spec_guard.loader is not None, _GUARD_PATH
+grid_guard = importlib.util.module_from_spec(_spec_guard)
+sys.modules["grid_guard"] = grid_guard
+_spec_guard.loader.exec_module(grid_guard)
+
 PASS = 0
 
 
@@ -89,6 +98,178 @@ def main() -> None:
         plan.grid_loss_state([230.0, 230.0, 230.0], "Praca z siecią", None) is None,
         "None DSP -> brak fault",
     )
+    # --- maszyna stanu off-grid z histerezą ---
+    now = 1000.0
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(sensor_state="on"), now=now
+    )
+    ok(state.is_offgrid and state.source == "sensor", "sensor on -> offgrid")
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(sensor_state="off", sensor_invert=True), now=now
+    )
+    ok(
+        state.is_offgrid and state.source == "sensor",
+        "sensor inverted off -> offgrid",
+    )
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(
+            sensor_state="unknown",
+            grid_voltages=[230.0, 230.0, 230.0],
+            work_status="Praca z siecią",
+        ),
+        now=now,
+    )
+    ok(not state.is_offgrid, "unknown sensor ignored")
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(
+            work_status="Praca wyspowa", grid_voltages=[0.0, 0.0, 0.0]
+        ),
+        now=now,
+    )
+    ok(state.source == "island", "island precedence")
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(hardware_mode="off_grid"), now=now
+    )
+    ok(state.is_offgrid and state.source == "mode", "mode off_grid")
+
+    previous = grid_guard.OffGridState(
+        is_offgrid=True,
+        source="sensor",
+        since=900.0,
+        last_marker_at=970.0,
+        severity=4,
+    )
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(),
+        now=1000.0,
+        previous=previous,
+        clear_after_s=60.0,
+    )
+    ok(state.is_offgrid, "hysteresis keeps on 30 s after markers")
+    state = grid_guard.evaluate_offgrid(
+        grid_guard.OffGridInputs(),
+        now=1040.0,
+        previous=previous,
+        clear_after_s=60.0,
+    )
+    ok(not state.is_offgrid, "hysteresis clears after 60 s")
+
+    # --- decyzja EPS (3a: tylko decyzja, bez zapisów) ---
+    ok(
+        grid_guard.decide_eps_action(grid_guard.EpsInputs()).action == "none",
+        "EPS: brak awarii -> none",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True, policy="none", hardware_mode="off_grid"
+            )
+        ).reason
+        == "policy_off",
+        "EPS: polityka none",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="limit",
+                hardware_mode="self_use",
+                discharge_rb=10,
+            )
+        ).reason
+        == "mode_not_offgrid",
+        "EPS: wymaga potwierdzonego off_grid",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="limit",
+                hardware_mode="off_grid",
+                discharge_rb=10,
+            )
+        ).action
+        == "restore_limit",
+        "EPS: limit przy niskim 4306",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="limit",
+                hardware_mode="off_grid",
+                discharge_rb=100,
+            )
+        ).action
+        == "none",
+        "EPS: limit już bezpieczny",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="full",
+                hardware_mode="off_grid",
+                discharge_rb=10,
+                mode_rb="grid_charge",
+            )
+        ).action
+        == "restore_limit_and_self_use",
+        "EPS: pełna akcja",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="full",
+                hardware_mode="off_grid",
+                discharge_rb=100,
+                mode_rb="self_use",
+            )
+        ).reason
+        == "already_safe",
+        "EPS: już bezpiecznie",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="full",
+                hardware_mode="off_grid",
+                discharge_rb=100,
+                mode_rb="grid_charge",
+            )
+        ).action
+        == "restore_limit",
+        "EPS: tylko tryb do zmiany",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="full",
+                hardware_mode="off_grid",
+                discharge_rb=10,
+                snapshot_ok=False,
+            )
+        ).reason
+        == "snapshot_invalid",
+        "EPS: nieprawidłowa migawka",
+    )
+    ok(
+        grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=True,
+                policy="full",
+                hardware_mode="off_grid",
+                discharge_rb=10,
+                already_done=True,
+            )
+        ).reason
+        == "already_done",
+        "EPS: raz na epizod",
+    )
+
     print(f"OK  ({PASS} asercji)")
 
 

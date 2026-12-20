@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import asyncio
 import time
-from contextlib import contextmanager
+import asyncio
+from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator, Mapping, Sequence
@@ -115,6 +116,30 @@ def internal_write() -> Iterator[None]:
 def is_internal_write() -> bool:
     """Czy bieżący kontekst należy do transakcji wewnętrznej mostu."""
     return _INTERNAL_WRITE.get()
+
+
+WRITE_LOCK_TIMEOUT_S = 30.0
+
+
+@asynccontextmanager
+async def write_slot(lock: asyncio.Lock, *, timeout: float = WRITE_LOCK_TIMEOUT_S):
+    """Sekcja zapisu: jeden pisarz naraz, reentrantnie w transakcji mostu.
+
+    Zwraca ``True`` (weszliśmy), ``False`` (timeout) albo przechodzi od razu,
+    gdy jesteśmy w kontekście ``internal_write`` (applier już trzyma lock).
+    """
+    if is_internal_write():
+        yield True
+        return
+    try:
+        await asyncio.wait_for(lock.acquire(), timeout)
+    except TimeoutError:
+        yield False
+        return
+    try:
+        yield True
+    finally:
+        lock.release()
 
 
 def filter_gate_reasons(reasons: Sequence[str]) -> list[str]:

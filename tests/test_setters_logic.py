@@ -649,6 +649,49 @@ def test_internal_write_gates() -> None:
     ok(not logic.is_internal_write(), "wyjątek: kontekst wyczyszczony")
 
 
+def test_write_slot() -> None:
+    """Blokada zapisu: serializacja, reentrancja w transakcji, timeout."""
+
+    async def _serialized() -> list[str]:
+        lock = asyncio.Lock()
+        order: list[str] = []
+
+        async def worker(tag: str) -> None:
+            async with logic.write_slot(lock) as acquired:
+                ok(acquired, f"lock {tag} acquired")
+                order.append(tag)
+                await asyncio.sleep(0.01)
+
+        await asyncio.gather(worker("a"), worker("b"))
+        return order
+
+    order = asyncio.run(_serialized())
+    ok(sorted(order) == ["a", "b"], "write_slot serializuje pisarzy")
+
+    async def _reentrant() -> tuple[bool, bool]:
+        lock = asyncio.Lock()
+        async with logic.write_slot(lock) as first:
+            with logic.internal_write():
+                async with logic.write_slot(lock) as second:
+                    return first, second
+
+    ok(
+        asyncio.run(_reentrant()) == (True, True),
+        "write_slot reentrantny w transakcji mostu",
+    )
+
+    async def _timeout() -> bool:
+        lock = asyncio.Lock()
+        await lock.acquire()
+        try:
+            async with logic.write_slot(lock, timeout=0.01) as acquired:
+                return acquired
+        finally:
+            lock.release()
+
+    ok(asyncio.run(_timeout()) is False, "write_slot timeout → False")
+
+
 def main() -> None:
     test_generation_rollover()
     test_epoch_gate()
@@ -669,6 +712,7 @@ def main() -> None:
     test_verifier_abort_branches()
     test_verifier_median_window()
     test_internal_write_gates()
+    test_write_slot()
     print(f"WEKTORY E3 OK — {PASS} asercji")
 
 

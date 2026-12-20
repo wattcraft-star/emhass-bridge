@@ -42,6 +42,7 @@ from . import costfun as costfun_logic
 from . import decisions as decision_logic
 from . import engine
 from . import ev
+from . import grid_guard
 from . import load_forecast as load_forecast_logic
 from . import load_power as load_power_logic
 from . import pep_price_source
@@ -59,9 +60,15 @@ from .const import (
     CONF_FIRMWARE_DEVICE,
     CONF_EMHASS_URL,
     CONF_LOAD_EXCLUDE_ENTITIES,
+    CONF_EPS_SAFETY_MODE,
+    CONF_OFFGRID_INVERT,
+    CONF_OFFGRID_SENSOR,
     CONF_OPTIMIZE_ACTION,
     CONF_OPTIMIZATION_STEP_MIN,
     DEFAULT_LOAD_EXCLUDE_ENTITIES,
+    DEFAULT_EPS_SAFETY_MODE,
+    DEFAULT_OFFGRID_INVERT,
+    DEFAULT_OFFGRID_SENSOR,
     CONF_OPTIMIZE_HORIZON_H,
     CONF_PRICE_FALLBACK,
     CONF_PRICE_FORECAST_ENABLED,
@@ -129,6 +136,7 @@ from .const import (
     MPC_START_SECOND,
 
     mpc_minutes as mpc_minutes_for_step,
+    mpc_rerun_decision,
     mpc_watchdog_min as watchdog_min_for_step,
     DEFAULT_POWER_DEADBAND_PP,
     DEFAULT_FUSE_CADENCE_S,
@@ -171,6 +179,7 @@ from .const import (
     RAW_EMS_DISPATCHED_WRITES,
     GRID_LOSS_VOLTAGE_THRESHOLD_V,
     RAW_DSP_SAFETY_FAULTS,
+    RAW_EMS_MAXIMUM_DISCHARGE_POWER_READBACK,
     RAW_EMS_MODE_READBACK_CODE,
     RAW_GRID_VOLTAGE_L1,
     RAW_GRID_VOLTAGE_L2,
@@ -238,6 +247,8 @@ class BridgeHub:
         self._last_emhass_result: dict[str, Any] = {}
         # Harmonogram MPC w mostie (zamiast automatyzacji w YAML).
         self._mpc_running = False
+        # Jeden rerun po zakończeniu bieżącego przebiegu (nie gubimy ticku).
+        self._mpc_pending = False
         self._last_optim_attempt_at: datetime | None = None
         self._last_optim_success_at: datetime | None = None
         # Cache planu z cost_profit z API EMHASS — uzupełniane asynchronicznie
@@ -297,6 +308,8 @@ class BridgeHub:
         self._dynamic_floor_cache: dict[str, Any] | None = None
         self._dynamic_floor_at: float | None = None
         self._unsubs: list[CALLBACK_TYPE] = []
+        # Jeden pisarz do falownika naraz (applier + ręczne usługi seterów).
+        self._write_lock = asyncio.Lock()
         # Ogon ceny sprzedaży do horyzontu (tylko do wyświetlania w dashboardzie):
         # cache RDN odświeżany raz na godzinę + gotowa mapa start → zł/kWh.
         self._rdn_entries: list[dict[str, Any]] = []
@@ -304,6 +317,8 @@ class BridgeHub:
         self._rdn_lock = asyncio.Lock()
         self._sell_tail_by_start: dict[str, float] = {}
         self._sell_tail_built_at: datetime | None = None
+        # Off-grid: stan z detekcji zdarzeniowej (grid_guard + opcjonalny sensor).
+        self._offgrid_state: grid_guard.OffGridState | None = None
         self._sell_tail_running = False
         self._sell_tail_task: asyncio.Task | None = None
         self._sell_tail_retry_unsub: CALLBACK_TYPE | None = None
@@ -964,9 +979,103 @@ class BridgeHub:
             self.get_state(self.raw_entity(RAW_EMS_MODE_READBACK_CODE))
         )
 
+    @property
+    def offgrid_sensor(self) -> str:
+        """Opcjonalny zewnętrzny sensor zaniku sieci."""
+        return str(self.conf(CONF_OFFGRID_SENSOR, DEFAULT_OFFGRID_SENSOR) or "")
+
+    @property
+    def offgrid_invert(self) -> bool:
+        """Czy sensor ma odwrócony sens (off = brak sieci)."""
+        return bool(self.conf(CONF_OFFGRID_INVERT, DEFAULT_OFFGRID_INVERT))
+
+    @property
+    def offgrid_state(self) -> grid_guard.OffGridState | None:
+        """Ostatni stan detekcji off-grid (z histerezą)."""
+        return self._offgrid_state
+
+    @property
+    def offgrid_emergency(self) -> bool:
+        """Czy trwa potwierdzona awaria sieci / praca wyspowa."""
+        return bool(self._offgrid_state and self._offgrid_state.is_offgrid)
+
+    @property
+    def eps_safety_mode(self) -> str:
+        """Polityka akcji EPS (none/limit/full); 3a nic nie zapisuje."""
+        value = str(
+            self.conf(CONF_EPS_SAFETY_MODE, DEFAULT_EPS_SAFETY_MODE) or ""
+        )
+        return value if value in grid_guard.EPS_POLICIES else grid_guard.EPS_NONE
+
+    @property
+    def eps_decision(self) -> grid_guard.EpsDecision:
+        """Diagnostyczna decyzja, co zrobilibyśmy w awarii."""
+        return grid_guard.decide_eps_action(
+            grid_guard.EpsInputs(
+                offgrid=self.offgrid_emergency,
+                policy=self.eps_safety_mode,
+                hardware_mode=self.hardware_mode_state(),
+                discharge_rb=self.get_state(
+                    self.raw_entity(RAW_EMS_MAXIMUM_DISCHARGE_POWER_READBACK)
+                ),
+                mode_rb=self.get_state(
+                    self.raw_entity(RAW_EMS_MODE_READBACK_CODE)
+                ),
+                snapshot_ok=self.hardware_mode_available(),
+            )
+        )
+
+    def offgrid_watch_entities(self) -> frozenset[str]:
+        """Encje, których zmiana wymaga natychmiastowej oceny off-grid."""
+        entities = {
+            self.raw_entity(RAW_GRID_VOLTAGE_L1),
+            self.raw_entity(RAW_GRID_VOLTAGE_L2),
+            self.raw_entity(RAW_GRID_VOLTAGE_L3),
+            self.raw_entity(RAW_INVERTER_WORK_STATUS),
+            self.raw_entity(RAW_DSP_SAFETY_FAULTS),
+            self.raw_entity(RAW_EMS_MODE_READBACK_CODE),
+        }
+        if self.offgrid_sensor:
+            entities.add(self.offgrid_sensor)
+        return frozenset(entities)
+
+    @callback
+    def _update_offgrid_state(self) -> None:
+        """Przelicz stan off-grid; powiadom encje tylko przy zmianie."""
+        state = grid_guard.evaluate_offgrid(
+            grid_guard.OffGridInputs(
+                sensor_state=(
+                    self.get_state(self.offgrid_sensor)
+                    if self.offgrid_sensor
+                    else None
+                ),
+                sensor_invert=self.offgrid_invert,
+                grid_voltages=[
+                    self.get_state(self.raw_entity(RAW_GRID_VOLTAGE_L1)),
+                    self.get_state(self.raw_entity(RAW_GRID_VOLTAGE_L2)),
+                    self.get_state(self.raw_entity(RAW_GRID_VOLTAGE_L3)),
+                ],
+                work_status=self.get_state(
+                    self.raw_entity(RAW_INVERTER_WORK_STATUS)
+                ),
+                dsp_faults=self.get_state(self.raw_entity(RAW_DSP_SAFETY_FAULTS)),
+                hardware_mode=self.hardware_mode_state(),
+                voltage_threshold=GRID_LOSS_VOLTAGE_THRESHOLD_V,
+            ),
+            now=time.time(),
+            previous=self._offgrid_state,
+            clear_after_s=grid_guard.OFFGRID_CLEAR_AFTER_S,
+        )
+        if state != self._offgrid_state:
+            self._offgrid_state = state
+            self.notify()
+
     def grid_loss_state(self) -> str | None:
-        """Wykryj realny zanik sieci niezależnie od rejestru 4300."""
-        return logic.grid_loss_state(
+        """Wykryj realny zanik sieci niezależnie od rejestru 4300.
+
+        Uwzględnia też detekcję zdarzeniową (zewnętrzny sensor off-grid).
+        """
+        marker = grid_guard.grid_loss_state(
             [
                 self.get_state(self.raw_entity(RAW_GRID_VOLTAGE_L1)),
                 self.get_state(self.raw_entity(RAW_GRID_VOLTAGE_L2)),
@@ -976,6 +1085,16 @@ class BridgeHub:
             self.get_state(self.raw_entity(RAW_DSP_SAFETY_FAULTS)),
             voltage_threshold=GRID_LOSS_VOLTAGE_THRESHOLD_V,
         )
+        if marker:
+            return marker
+        state = self._offgrid_state
+        if (
+            state is not None
+            and state.is_offgrid
+            and state.source not in (None, grid_guard.SOURCE_MODE)
+        ):
+            return state.source
+        return None
 
     def actual_load_power(self) -> int | None:
         """Moc AC oddawana do domu.
@@ -2180,6 +2299,11 @@ class BridgeHub:
 
     # ------------------------------------------------------------ uzbrojenie
     @property
+    def write_lock(self) -> asyncio.Lock:
+        """Blokada sekcji zapisu do falownika."""
+        return self._write_lock
+
+    @property
     def armed_on(self) -> bool:
         """Uzbrojenie mostu (switch; przed startem platform = False)."""
         return bool(self.armed_switch is not None and self.armed_switch.is_on)
@@ -2291,11 +2415,13 @@ class BridgeHub:
         # Ustaw bramkę SOC jeszcze przed pierwszą transakcją — restart nie
         # może zostawić 30-sekundowego okna z niskim SOC i uzbrojonym mostem.
         self.update_soc_guard()
+        self._update_offgrid_state()
         watch = [
             *self.contract_entities,
             self.soc_now_entity,
             self.p_load_forecast_entity,
             *self.raw_watch_entities,
+            *sorted(self.offgrid_watch_entities()),
             BALANCING_ACTIVE_ENTITY,
         ]
         self._unsubs.append(
@@ -2349,6 +2475,9 @@ class BridgeHub:
     @callback
     def _handle_change(self, event: Event) -> None:
         """Zmiana surowca — odśwież most, ale nie częściej niż co 5 s."""
+        if event.data.get("entity_id") in self.offgrid_watch_entities():
+            # Off-grid oceniamy natychmiast, bez throttlingu.
+            self._update_offgrid_state()
         now = time.monotonic()
         elapsed = now - self._last_notify_mono
         if elapsed >= NOTIFY_MIN_INTERVAL_S:
@@ -2390,7 +2519,15 @@ class BridgeHub:
         await self._async_run_mpc("schedule")
 
     async def _async_run_mpc(self, reason: str) -> None:
-        if self._mpc_running or self.emhass_client is None:
+        if self.emhass_client is None:
+            return
+        # Watchdog nie dokłada rerunu (mógłby łańcuchować przebiegi),
+        # ale tick harmonogramu i restore tak.
+        run_now, self._mpc_pending = mpc_rerun_decision(
+            self._mpc_running, self._mpc_pending, queue=reason != "watchdog"
+        )
+        if not run_now:
+            _LOGGER.debug("MPC (%s): przebieg trwa — zakolejkowano rerun", reason)
             return
         self._mpc_running = True
         self._last_optim_attempt_at = dt_util.utcnow()
@@ -2403,6 +2540,9 @@ class BridgeHub:
                 self._last_optim_success_at = dt_util.utcnow()
         finally:
             self._mpc_running = False
+            if self._mpc_pending:
+                self._mpc_pending = False
+                self.hass.async_create_task(self._async_run_mpc("pending"))
 
     @property
     def last_optim_success_at(self) -> datetime | None:
@@ -2416,6 +2556,7 @@ class BridgeHub:
         await self._async_run_mpc("restore")
 
     def _handle_tick(self, now: datetime) -> None:
+        self._update_offgrid_state()
         self.notify()
         # Migawka prognozy LOAD: zmiana doby albo ponowienie po błędzie.
         self.hass.loop.call_soon_threadsafe(

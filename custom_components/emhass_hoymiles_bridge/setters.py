@@ -125,10 +125,32 @@ class SetterRunner:
         self._registered = False
 
     # ------------------------------------------------------------ rejestracja
+    def _locked(self, handler):
+        """Owiń usługę w blokadę zapisu (reentrantnie w transakcji mostu)."""
+
+        async def _run(call: ServiceCall):
+            async with logic.write_slot(self.hub.write_lock) as acquired:
+                if not acquired:
+                    return {"result": "busy", "reason": "write_lock_timeout"}
+                return await handler(call)
+
+        return _run
+
     def async_register(self) -> None:
         """Zarejestruj 8 usług domeny (idempotentnie)."""
         if self._registered:
             return
+        for attribute in (
+            "_async_set_ems_mode",
+            "_async_set_ems_maximum_charge_power",
+            "_async_set_ems_force_charge_soc",
+            "_async_set_ems_maximum_discharge_power",
+            "_async_set_ems_force_discharge_soc",
+            "_async_set_battery_max_charge_power",
+            "_async_set_gcf_export_limit",
+            "_async_verify_parallel_aggregate_discharge_response",
+        ):
+            setattr(self, attribute, self._locked(getattr(self, attribute)))
         hass = self.hass
         hass.services.async_register(
             DOMAIN,

@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import (
     DOMAIN,
     ENTITY_CONTROL_CONFLICT,
+    ENTITY_OFFGRID,
     ENTITY_PRICE_GUARD,
     ENTITY_PLAN_LIMIT,
     ENTITY_WRITE_ACTIVE,
@@ -23,10 +24,50 @@ from .entity import BridgeEntity
 from .hub import BridgeHub
 
 
-class BridgeWriteActiveBinarySensor(BridgeEntity, BinarySensorEntity):
+class BridgeBinarySensorBase(BridgeEntity, BinarySensorEntity):
+    """Baza binary_sensorów: nazwy tłumaczone, entity_id ustawiane jawnie."""
+
+    _attr_has_entity_name = True
+
+
+class BridgeOffGridBinarySensor(BridgeBinarySensorBase):
+    """'EMHASS HM Bridge Off-Grid' — potwierdzona awaria sieci / praca wyspowa."""
+
+    _attr_translation_key = "offgrid"
+    _attr_unique_id = "emhass_hm_bridge_offgrid"
+    entity_id = ENTITY_OFFGRID
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:transmission-tower-off"
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.offgrid_emergency
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        state = self.hub.offgrid_state
+        decision = self.hub.eps_decision
+        base = {
+            "eps_polityka": self.hub.eps_safety_mode,
+            "eps_akcja": decision.action,
+            "eps_powod": decision.reason,
+        }
+        if state is None:
+            return {"zrodlo": None, "od": None, "sygnaly": [], "waga": 0, **base}
+        return {
+            "zrodlo": state.source,
+            "od": state.since,
+            "ostatni_sygnal": state.last_marker_at,
+            "sygnaly": list(state.markers),
+            "waga": state.severity,
+            **base,
+        }
+
+
+class BridgeWriteActiveBinarySensor(BridgeBinarySensorBase):
     """'EMHASS HM Bridge Write Active' — read-only podgląd znacznika transakcji."""
 
-    _attr_name = "EMHASS HM Bridge Write Active"
+    _attr_translation_key = "write_active"
     _attr_unique_id = "emhass_hm_bridge_write_active"
     entity_id = ENTITY_WRITE_ACTIVE
     _attr_icon = "mdi:pencil-lock-outline"
@@ -36,10 +77,10 @@ class BridgeWriteActiveBinarySensor(BridgeEntity, BinarySensorEntity):
         return self.hub.write_active
 
 
-class BridgeControlConflictBinarySensor(BridgeEntity, BinarySensorEntity):
+class BridgeControlConflictBinarySensor(BridgeBinarySensorBase):
     """'Hoymiles EMS Control Conflict' — id bez zmian (plik 2)."""
 
-    _attr_name = "Hoymiles EMS Control Conflict"
+    _attr_translation_key = "control_conflict"
     _attr_unique_id = "hoymiles_ems_control_conflict"
     entity_id = ENTITY_CONTROL_CONFLICT
     _attr_icon = "mdi:alert-octagon-outline"
@@ -56,14 +97,14 @@ class BridgeControlConflictBinarySensor(BridgeEntity, BinarySensorEntity):
         }
 
 
-class BridgePlanLimitBinarySensor(BridgeEntity, BinarySensorEntity):
+class BridgePlanLimitBinarySensor(BridgeBinarySensorBase):
     """'EMHASS HM Bridge Plan Limit' — plan przekracza dobowy budżet zapisów.
 
     Stan `on` = prognoza zapisów na dobę jest większa niż bezpiecznik G.
     Atrybuty pokazują plan, budżet, nadwyżkę i to, czy powiadomienie poszło.
     """
 
-    _attr_name = "EMHASS HM Bridge Plan Limit"
+    _attr_translation_key = "plan_limit"
     _attr_unique_id = "emhass_hm_bridge_plan_limit"
     entity_id = ENTITY_PLAN_LIMIT
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
@@ -99,7 +140,7 @@ class BridgePlanLimitBinarySensor(BridgeEntity, BinarySensorEntity):
         }
 
 
-class BridgeWriteBlockedBinarySensor(BridgeEntity, BinarySensorEntity):
+class BridgeWriteBlockedBinarySensor(BridgeBinarySensorBase):
     """'EMHASS HM Bridge Zapis Zablokowany' — powody braku zapisu do EMS.
 
     Stan `on` = most **nie zapisuje** i wiadomo dlaczego (bramka A–G albo
@@ -107,7 +148,7 @@ class BridgeWriteBlockedBinarySensor(BridgeEntity, BinarySensorEntity):
     tryb docelowy, dane budżetu i kadencji.
     """
 
-    _attr_name = "EMHASS HM Bridge Zapis Zablokowany"
+    _attr_translation_key = "write_blocked"
     _attr_unique_id = "emhass_hm_bridge_write_blocked"
     entity_id = ENTITY_WRITE_BLOCKED
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
@@ -145,10 +186,10 @@ class BridgeWriteBlockedBinarySensor(BridgeEntity, BinarySensorEntity):
         )
 
 
-class BridgePriceGuardBinarySensor(BridgeEntity, BinarySensorEntity):
+class BridgePriceGuardBinarySensor(BridgeBinarySensorBase):
     """'Price Guard' — aktywna blokada epizodu po cenie."""
 
-    _attr_name = "EMHASS HM Bridge Price Guard"
+    _attr_translation_key = "price_guard"
     _attr_unique_id = "emhass_hm_bridge_price_guard"
     entity_id = ENTITY_PRICE_GUARD
     _attr_icon = "mdi:cash"
@@ -186,6 +227,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             BridgeWriteActiveBinarySensor(hub),
+            BridgeOffGridBinarySensor(hub),
             BridgeControlConflictBinarySensor(hub),
             BridgePlanLimitBinarySensor(hub),
             BridgeWriteBlockedBinarySensor(hub),

@@ -49,7 +49,13 @@ from .entity import BridgeEntity
 from .hub import BridgeHub
 
 
-class BridgeNumber(BridgeEntity, NumberEntity, RestoreEntity):
+class BridgeNumberBase(BridgeEntity, NumberEntity):
+    """Baza pól liczbowych: nazwy tłumaczone (has_entity_name)."""
+
+    _attr_has_entity_name = True
+
+
+class BridgeNumber(BridgeNumberBase, RestoreEntity):
     """Pole liczbowe mostu (tryb box, stan przywracany)."""
 
     _attr_mode = NumberMode.BOX
@@ -58,7 +64,7 @@ class BridgeNumber(BridgeEntity, NumberEntity, RestoreEntity):
         self,
         hub: BridgeHub,
         *,
-        name: str,
+        translation_key: str,
         unique_id: str,
         icon: str,
         minimum: float,
@@ -69,7 +75,7 @@ class BridgeNumber(BridgeEntity, NumberEntity, RestoreEntity):
         entity_id: str,
     ) -> None:
         super().__init__(hub)
-        self._attr_name = name
+        self._attr_translation_key = translation_key
         self._attr_unique_id = unique_id
         self.entity_id = entity_id
         self._attr_icon = icon
@@ -100,7 +106,7 @@ class BridgeNumber(BridgeEntity, NumberEntity, RestoreEntity):
         self.hub.notify()
 
 
-class BridgeTuningNumber(BridgeEntity, NumberEntity):
+class BridgeTuningNumber(BridgeNumberBase):
     """Parametr zapisu EEPROM mostu, edytowalny w każdej chwili.
 
     Wartość jest opcją wpisu integracji: ta sama, którą ustawia config flow.
@@ -113,7 +119,7 @@ class BridgeTuningNumber(BridgeEntity, NumberEntity):
         self,
         hub: BridgeHub,
         *,
-        name: str,
+        translation_key: str,
         unique_id: str,
         icon: str,
         minimum: float,
@@ -125,7 +131,7 @@ class BridgeTuningNumber(BridgeEntity, NumberEntity):
         entity_id: str,
     ) -> None:
         super().__init__(hub)
-        self._attr_name = name
+        self._attr_translation_key = translation_key
         self._attr_unique_id = unique_id
         self.entity_id = entity_id
         self._attr_icon = icon
@@ -159,7 +165,7 @@ async def async_setup_entry(
     hub: BridgeHub = hass.data[DOMAIN][entry.entry_id]
     floor = BridgeNumber(
         hub,
-        name="EMHASS HM Bridge SOC Floor Percent",
+        translation_key="soc_floor",
         unique_id="emhass_hm_bridge_soc_floor_percent",
         icon="mdi:battery-lock",
         minimum=SOC_FLOOR_MIN,
@@ -172,7 +178,7 @@ async def async_setup_entry(
     hub.soc_floor_number = floor
     deadband = BridgeTuningNumber(
         hub,
-        name="EMHASS HM Bridge Power Deadband",
+        translation_key="power_deadband",
         unique_id="emhass_hm_bridge_power_deadband",
         icon="mdi:speedometer",
         minimum=POWER_DEADBAND_MIN,
@@ -185,7 +191,7 @@ async def async_setup_entry(
     )
     cadence = BridgeTuningNumber(
         hub,
-        name="EMHASS HM Bridge Fuse Cadence",
+        translation_key="fuse_cadence",
         unique_id="emhass_hm_bridge_fuse_cadence",
         icon="mdi:timer-lock-outline",
         minimum=FUSE_CADENCE_MIN,
@@ -198,7 +204,7 @@ async def async_setup_entry(
     )
     budget = BridgeTuningNumber(
         hub,
-        name="EMHASS HM Bridge Daily Budget",
+        translation_key="daily_budget",
         unique_id="emhass_hm_bridge_daily_budget",
         icon="mdi:counter",
         minimum=DAILY_BUDGET_MIN,
@@ -211,7 +217,7 @@ async def async_setup_entry(
     )
     min_sell = BridgeTuningNumber(
         hub,
-        name="EMHASS HM Bridge Price Guard Min Sell",
+        translation_key="price_guard_min_sell",
         unique_id="emhass_hm_bridge_price_guard_min_sell",
         icon="mdi:cash-minus",
         minimum=PRICE_GUARD_MIN_SELL_MIN,
@@ -224,7 +230,7 @@ async def async_setup_entry(
     )
     max_buy = BridgeTuningNumber(
         hub,
-        name="EMHASS HM Bridge Price Guard Max Buy",
+        translation_key="price_guard_max_buy",
         unique_id="emhass_hm_bridge_price_guard_max_buy",
         icon="mdi:cash-plus",
         minimum=PRICE_GUARD_MAX_BUY_MIN,

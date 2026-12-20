@@ -90,7 +90,8 @@ def _as_float(value: Any) -> float | None:
 class BridgePlanSensor(BridgeEntity, SensorEntity):
     """'EMHASS HM Bridge Plan' — stan + pełny zestaw atrybutów (plik 3)."""
 
-    _attr_name = "EMHASS HM Bridge Plan"
+    _attr_translation_key = "plan"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_plan"
     entity_id = ENTITY_PLAN
     _attr_icon = "mdi:brain"
@@ -133,7 +134,8 @@ class BridgePlanTimelineSensor(BridgeEntity, SensorEntity):
     (lista bloków: starts_at, ends_at, selected_action, selected_policy).
     """
 
-    _attr_name = "EMHASS HM Bridge Plan Timeline"
+    _attr_translation_key = "plan_timeline"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_plan_timeline"
     entity_id = ENTITY_PLAN_TIMELINE
     _attr_icon = "mdi:timeline-clock-outline"
@@ -160,7 +162,8 @@ class BridgePlanTimelineSensor(BridgeEntity, SensorEntity):
 class BridgeStatusSensor(BridgeEntity, SensorEntity):
     """'EMHASS HM Bridge Status' — 'ready' / 'degraded:<powody>' (decyzja 4)."""
 
-    _attr_name = "EMHASS HM Bridge Status"
+    _attr_translation_key = "status"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_status"
     entity_id = ENTITY_STATUS
     _attr_icon = "mdi:heart-pulse"
@@ -186,7 +189,8 @@ class BridgeLastWriteSensor(BridgeEntity, SensorEntity, RestoreEntity):
     `sensor.emhass_hm_bridge_last_write_confirmed`.
     """
 
-    _attr_name = "EMHASS HM Bridge Ostatnia Próba Transakcji"
+    _attr_translation_key = "last_write"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_last_write"
     entity_id = ENTITY_LAST_WRITE
     _attr_icon = "mdi:clock-check-outline"
@@ -212,7 +216,8 @@ class BridgeLastWriteConfirmedSensor(BridgeEntity, SensorEntity, RestoreEntity):
     zwrócił `verified`). Przetrwa restart HA (RestoreEntity).
     """
 
-    _attr_name = "EMHASS HM Bridge Ostatni Potwierdzony Zapis"
+    _attr_translation_key = "last_write_confirmed"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_last_write_confirmed"
     entity_id = ENTITY_LAST_WRITE_CONFIRMED
     _attr_icon = "mdi:check-decagram-outline"
@@ -234,7 +239,8 @@ class BridgeLastWriteConfirmedSensor(BridgeEntity, SensorEntity, RestoreEntity):
 class BridgeWritesTodaySensor(BridgeEntity, SensorEntity, RestoreEntity):
     """'EMHASS HM Bridge Writes Today' — licznik transakcji dobowej (G)."""
 
-    _attr_name = "EMHASS HM Bridge Writes Today"
+    _attr_translation_key = "writes_today"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_writes_today"
     entity_id = ENTITY_WRITES_TODAY
     _attr_icon = "mdi:counter"
@@ -245,7 +251,12 @@ class BridgeWritesTodaySensor(BridgeEntity, SensorEntity, RestoreEntity):
         if last is not None and last.state not in logic.INVALID_STATES:
             parsed = logic.to_float(last.state, None)
             if parsed is not None:
-                self.hub.writes_today = int(parsed)
+                # Licznik dobowy: po restarcie nie dziedzicz wczorajszej
+                # wartości (reset o 00:05 mógł się nie wykonać).
+                if dt_util.as_local(last.last_updated).date() == dt_util.now().date():
+                    self.hub.writes_today = int(parsed)
+                else:
+                    self.hub.writes_today = 0
 
     @property
     def native_value(self) -> int:
@@ -255,7 +266,8 @@ class BridgeWritesTodaySensor(BridgeEntity, SensorEntity, RestoreEntity):
 class BridgeWritesTotalSensor(BridgeEntity, SensorEntity, RestoreEntity):
     """'EMHASS HM Bridge Writes Total' — licznik całkowity transakcji (G)."""
 
-    _attr_name = "EMHASS HM Bridge Writes Total"
+    _attr_translation_key = "writes_total"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_writes_total"
     entity_id = ENTITY_WRITES_TOTAL
     _attr_icon = "mdi:counter"
@@ -283,7 +295,8 @@ class BridgeEspWritesTotalSensor(BridgeEntity, SensorEntity, RestoreEntity):
     pokazuje ostatnią znaną wartość.
     """
 
-    _attr_name = "EMHASS HM Bridge ESP Writes Total"
+    _attr_translation_key = "esp_writes_total"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_esp_writes_total"
     entity_id = ENTITY_ESP_WRITES_TOTAL
     _attr_icon = "mdi:counter"
@@ -315,7 +328,8 @@ class BridgePlannedWritesSensor(BridgeEntity, SensorEntity):
     z budżetem dobowym.
     """
 
-    _attr_name = "EMHASS HM Bridge Planowane zapisy EEPROM (24h)"
+    _attr_translation_key = "planned_writes"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_planned_writes"
     entity_id = ENTITY_PLANNED_WRITES
     _attr_icon = "mdi:counter"
@@ -394,7 +408,8 @@ class BridgePlannedBatteryEnergySensor(BridgeEntity, SensorEntity):
     Dane z hub.battery_plan_24h() — spójne z sensorem cykli.
     """
 
-    _attr_name = "EMHASS HM Bridge Planowana energia baterii (24h)"
+    _attr_translation_key = "planned_battery_energy"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_planned_battery_energy"
     entity_id = ENTITY_PLANNED_BATTERY_ENERGY
     _attr_icon = "mdi:battery"
@@ -424,7 +439,8 @@ class BridgePlannedBatteryCyclesSensor(BridgeEntity, SensorEntity):
     Dane z hub.battery_plan_24h() — spójne z sensorem energii.
     """
 
-    _attr_name = "EMHASS HM Bridge Planowane cykle baterii (24h)"
+    _attr_translation_key = "planned_battery_cycles"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_planned_battery_cycles"
     entity_id = ENTITY_PLANNED_BATTERY_CYCLES
     _attr_icon = "mdi:battery-sync"
@@ -458,7 +474,8 @@ class BridgeBatteryCyclesSensor(BridgeEntity, SensorEntity):
     instalacji. Falownik liczy energię od zera, BMS od fabryki — bez
     offsetu wynik byłby zaniżony o naładowanie magazynu przy zakupie.
     """
-    _attr_name = "EMHASS HM Bridge Cykle baterii (skumulowane)"
+    _attr_translation_key = "battery_cycles"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_battery_cycles"
     entity_id = ENTITY_BATTERY_CYCLES
     _attr_icon = "mdi:battery-sync"
@@ -491,7 +508,8 @@ class BridgeForecastLoadTodaySensor(BridgeEntity, SensorEntity):
     (rejestrator), reszta z bieżącej prognozy. Licznik nie jest używany.
     """
 
-    _attr_name = "EMHASS HM Bridge Prognoza zużycia domu (dziś)"
+    _attr_translation_key = "forecast_load_today"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_forecast_load_today"
     entity_id = ENTITY_FORECAST_LOAD_TODAY
     _attr_icon = "mdi:home-lightning-bolt-outline"
@@ -534,7 +552,8 @@ class BridgeForecastLoadTomorrowSensor(BridgeEntity, SensorEntity):
     Pełny kolejny dzień z bieżącego horyzontu prognozy EMHASS (48 slotów).
     """
 
-    _attr_name = "EMHASS HM Bridge Prognoza zużycia domu (jutro)"
+    _attr_translation_key = "forecast_load_tomorrow"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_forecast_load_tomorrow"
     entity_id = ENTITY_FORECAST_LOAD_TOMORROW
     _attr_icon = "mdi:home-lightning-bolt-outline"
@@ -572,7 +591,8 @@ class BridgeContractValidationSensor(BridgeEntity, SensorEntity):
     Błędy krytyczne wstrzymują zapisy przez bramkę `h:contract_invalid`.
     """
 
-    _attr_name = "EMHASS HM Bridge Walidacja kontraktu"
+    _attr_translation_key = "contract_validation"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_contract_validation"
     entity_id = ENTITY_CONTRACT_VALIDATION
     _attr_icon = "mdi:shield-check"
@@ -620,7 +640,8 @@ class BridgeContractValidationSensor(BridgeEntity, SensorEntity):
 class BridgeDecisionsSensor(BridgeEntity, SensorEntity):
     """Historia decyzji EMS i podsumowanie ostatniego przeliczenia EMHASS."""
 
-    _attr_name = "EMHASS HM Bridge Decyzje EMS"
+    _attr_translation_key = "decisions"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_decisions"
     entity_id = ENTITY_DECISIONS
     _attr_icon = "mdi:history"
@@ -676,7 +697,8 @@ class BridgePlannedProfitCurrentSlotSensor(BridgeEntity, SensorEntity):
     Dane z API EMHASS (/api/v1/plan) przez hub.plan_profit_slots.
     """
 
-    _attr_name = "EMHASS HM Bridge Planowany zysk bieżącego slotu"
+    _attr_translation_key = "planned_profit_current_slot"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_planned_profit_current_slot"
     entity_id = ENTITY_PLAN_CURRENT_SLOT_PROFIT
     _attr_icon = "mdi:cash"
@@ -739,7 +761,8 @@ class BridgePlannedProfitHorizonSensor(BridgeEntity, SensorEntity):
     Dane z API EMHASS (/api/v1/plan) przez hub.plan_profit_slots.
     """
 
-    _attr_name = "EMHASS HM Bridge Planowany zysk horyzontu"
+    _attr_translation_key = "planned_profit_horizon"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_planned_profit_horizon"
     entity_id = ENTITY_PLAN_HORIZON_PROFIT
     _attr_icon = "mdi:cash-multiple"
@@ -787,7 +810,8 @@ class BridgePlannedProfit24hSensor(BridgeEntity, SensorEntity):
     (/api/v1/plan) przez hub.plan_profit_slots.
     """
 
-    _attr_name = "EMHASS HM Bridge Planowany zysk (24 h)"
+    _attr_translation_key = "planned_profit_24h"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_planned_profit_24h"
     entity_id = ENTITY_PLAN_24H_PROFIT
     _attr_icon = "mdi:cash-clock"
@@ -845,7 +869,8 @@ class BridgePlannedProfit24hSensor(BridgeEntity, SensorEntity):
 class BridgeHardwareModeSensor(BridgeEntity, SensorEntity):
     """'Hoymiles EMS Hardware Mode' — id bez zmian; availability z readbacków."""
 
-    _attr_name = "Hoymiles EMS Hardware Mode"
+    _attr_translation_key = "hardware_mode"
+    _attr_has_entity_name = True
     _attr_unique_id = "hoymiles_ems_hardware_mode"
     entity_id = ENTITY_EMS_HARDWARE_MODE
     _attr_icon = "mdi:state-machine"
@@ -879,7 +904,8 @@ class BridgeHardwareModeSensor(BridgeEntity, SensorEntity):
 class BridgeActualLoadPowerSensor(BridgeEntity, SensorEntity):
     """'Hoymiles Actual Load Power' — id bez zmian; suma dodatnich faz."""
 
-    _attr_name = "Hoymiles Actual Load Power"
+    _attr_translation_key = "actual_load_power"
+    _attr_has_entity_name = True
     _attr_unique_id = "hoymiles_actual_load_power"
     entity_id = ENTITY_ACTUAL_LOAD_POWER
     _attr_icon = "mdi:home-lightning-bolt-outline"
@@ -907,7 +933,8 @@ class BridgeActualLoadPowerSensor(BridgeEntity, SensorEntity):
 class BridgeControlOwnerSensor(BridgeEntity, SensorEntity):
     """'Hoymiles EMS Control Owner' — id bez zmian; atrybut owner_code."""
 
-    _attr_name = "Hoymiles EMS Control Owner"
+    _attr_translation_key = "control_owner"
+    _attr_has_entity_name = True
     _attr_unique_id = "hoymiles_ems_control_owner"
     entity_id = ENTITY_CONTROL_OWNER
     _attr_icon = "mdi:account-cog-outline"
@@ -932,7 +959,8 @@ class BridgeControlOwnerSensor(BridgeEntity, SensorEntity):
 class BridgePhysicalResponseSensor(BridgeEntity, SensorEntity):
     """Odpowiedź fizyczna weryfikatora — karmiona zdarzeniem (nazwa bez zmian)."""
 
-    _attr_name = "Hoymiles Parallel Aggregate Physical Response"
+    _attr_translation_key = "physical_response"
+    _attr_has_entity_name = True
     _attr_unique_id = "hoymiles_parallel_aggregate_physical_response"
     entity_id = ENTITY_PHYSICAL_RESPONSE
     _attr_icon = "mdi:transmission-tower-export"
@@ -1067,7 +1095,8 @@ class BridgePepPriceMixin:
 class BridgePepPriceForecastSensor(BridgePepPriceMixin, BridgeEntity, SensorEntity):
     """Syntetyczny sensor cenowy zgodny z kontraktem ``forecast`` mostu."""
 
-    _attr_name = "EMHASS HM Bridge Price Forecast (PEP)"
+    _attr_translation_key = "pep_price_forecast"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_pep_price_forecast"
     entity_id = ENTITY_PEP_PRICE_FORECAST
     _attr_icon = "mdi:cash-clock"
@@ -1108,7 +1137,8 @@ class BridgePepPriceForecastSensor(BridgePepPriceMixin, BridgeEntity, SensorEnti
 class BridgePepSellPriceSensor(BridgePepPriceMixin, BridgeEntity, SensorEntity):
     """Syntetyczny sensor ceny sprzedaży z atrybutem ``sale_mode``."""
 
-    _attr_name = "EMHASS HM Bridge Sell Price (PEP)"
+    _attr_translation_key = "pep_sell_price"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_pep_sell_price"
     entity_id = ENTITY_PEP_SELL_PRICE
     _attr_icon = "mdi:cash-plus"
@@ -1147,7 +1177,8 @@ class BridgePepSellPriceSensor(BridgePepPriceMixin, BridgeEntity, SensorEntity):
 class BridgePriceStatusSensor(BridgeEntity, SensorEntity):
     """'EMHASS HM Bridge Price Status' — stan warstwy cen (E10)."""
 
-    _attr_name = "EMHASS HM Bridge Price Status"
+    _attr_translation_key = "price_status"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_price_status"
     entity_id = ENTITY_PRICE_STATUS
     _attr_icon = "mdi:cash-multiple"
@@ -1328,7 +1359,8 @@ class BridgeEvPowerSensor(BridgeEntity, SensorEntity):
     znaczy to, co pokazuje urządzenie.
     """
 
-    _attr_name = "EMHASS HM Bridge EV Power"
+    _attr_translation_key = "ev_power"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_ev_power"
     entity_id = ENTITY_EV_POWER
     _attr_icon = "mdi:ev-station"
@@ -1363,7 +1395,8 @@ class BridgePowerLoadNoVarLoadsSensor(BridgeEntity, SensorEntity):
     są normalizowane do watów.
     """
 
-    _attr_name = "EMHASS HM Bridge Power Load No Var Loads"
+    _attr_translation_key = "power_load_no_var_loads"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_power_load_no_var_loads"
     entity_id = ENTITY_POWER_LOAD_NO_VAR_LOADS
     _attr_icon = "mdi:home-lightning-bolt-outline"
@@ -1396,7 +1429,8 @@ class BridgeDynamicFloorSensor(BridgeEntity, SensorEntity):
     zmieni się treść decyzji — tick 60 s nie zapisuje wiersza w recorderze.
     """
 
-    _attr_name = "EMHASS HM Bridge Soc Floor Dynamic"
+    _attr_translation_key = "soc_floor_dynamic"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_soc_floor_dynamic"
     entity_id = ENTITY_DYNAMIC_FLOOR
     _attr_icon = "mdi:battery-arrow-down-outline"
@@ -1438,7 +1472,8 @@ class BridgeBalancingShadowSensor(BridgeEntity, SensorEntity):
     dashboardu ani recordera, dopóki użytkownik jej nie włączy.
     """
 
-    _attr_name = "EMHASS HM Bridge Balancing Shadow"
+    _attr_translation_key = "balancing_shadow"
+    _attr_has_entity_name = True
     _attr_unique_id = "emhass_hm_bridge_balancing_shadow"
     entity_id = "sensor.emhass_hm_bridge_balancing_shadow"
     _attr_icon = "mdi:shadow"

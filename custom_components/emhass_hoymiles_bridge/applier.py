@@ -280,7 +280,10 @@ class TransactionApplier:
             return {"result": "busy", "reason": "already_running"}
         self._running = True
         try:
-            return await self._transaction()
+            async with logic_write.write_slot(self.hub.write_lock) as acquired:
+                if not acquired:
+                    return {"result": "busy", "reason": "write_lock_timeout"}
+                return await self._transaction()
         finally:
             self._running = False
 
@@ -309,6 +312,7 @@ class TransactionApplier:
             hw_mode=hub.hardware_mode_state(),
             armed=hub.armed_on,
             balancing=hub.balancing_active,
+            offgrid_emergency=hub.offgrid_emergency,
             write_active=hub.write_active,
             charge_pp_rb=to_float(
                 hub.get_state(

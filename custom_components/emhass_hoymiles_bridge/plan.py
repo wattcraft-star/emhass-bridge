@@ -182,17 +182,18 @@ def grid_loss_state(
     fazy poniżej progu). ``None`` = brak sygnału zaniku.
     Precedencja: island > fault > voltage.
     """
-    status = _norm(work_status)
-    if status == "Praca wyspowa":
-        return "island"
-    faults = "" if dsp_faults is None else str(dsp_faults)
-    if "Zanik sieci" in faults:
-        return "fault"
-    voltages = list(grid_voltages or [])
-    if voltages and all(is_number(v) for v in voltages):
-        if all(to_float(v, 9999.0) < voltage_threshold for v in voltages):
-            return "voltage"
-    return None
+    # Kanoniczna implementacja jest w grid_guard.py; lazy import utrzymuje
+    # plan.py ładowalny samodzielnie w testach offline.
+    try:
+        from . import grid_guard
+    except ImportError:  # testy offline
+        import grid_guard  # type: ignore[no-redef]
+    return grid_guard.grid_loss_state(
+        grid_voltages,
+        work_status,
+        dsp_faults,
+        voltage_threshold=voltage_threshold,
+    )
 
 
 # --------------------------------------------------------------------------

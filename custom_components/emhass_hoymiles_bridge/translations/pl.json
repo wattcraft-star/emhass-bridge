@@ -66,7 +66,15 @@
           "inverter_rated_power_kw": "Moc znamionowa falownika (kW)",
           "power_deadband_pp": "Histereza mocy (% znamionowej)",
           "fuse_cadence_s": "Bramka E (minimalny odstęp między zapisami [s])",
-          "safe_mode_on_disarm": "Tryb bezpieczny przy rozbrojeniu (ustaw self-use przy przekroczeniu budżetu)"
+          "safe_mode_on_disarm": "Tryb bezpieczny przy rozbrojeniu (ustaw self-use przy przekroczeniu budżetu)",
+          "offgrid_sensor": "Zewnętrzny sensor zaniku sieci (opcjonalnie)",
+          "offgrid_invert": "Odwróć sens sensora off-grid",
+          "eps_safety_mode": "Akcja EPS w awarii"
+        },
+        "data_description": {
+          "offgrid_sensor": "Opcjonalny binarny sensor zaniku sieci (np. przekaźnik OSD). Puste = detekcja tylko z rejestrów falownika.",
+          "offgrid_invert": "Włącz, jeśli sensor przyjmuje off/false przy braku sieci.",
+          "eps_safety_mode": "none = tylko diagnostyka (nic nie zapisuje); limit = zdejmij limit rozładowania; full = limit + tryb self-use. W tej wersji akcja jest tylko wyliczana i pokazywana w diagnostyce."
         }
       },
       "pricing": {
@@ -186,8 +194,7 @@
     },
     "error": {
       "pv_source_invalid": "Przełącznik wysyłki prognozy PV został wyłączony: {problem}. Wskaż sensor, który publikuje atrybut `detailedForecast`, albo zostaw przełącznik wyłączony — wtedy prognozę PV liczy sam EMHASS.",
-      "pv_kwp_missing": "forecast.solar wymaga mocy szczytowej instalacji PV (kWp). Ustaw wartość większą od 0 w polu `Moc szczytowa PV (kWp)`."
-      ,
+      "pv_kwp_missing": "forecast.solar wymaga mocy szczytowej instalacji PV (kWp). Ustaw wartość większą od 0 w polu `Moc szczytowa PV (kWp)`.",
       "pep_buy_missing": "Tryb polish_energy_prices wymaga sensora cen zakupu (encji z atrybutem `forecast`).",
       "pep_sell_missing": "Tryb polish_energy_prices wymaga sensora cen sprzedaży, chyba że `sell_price_mode = none`."
     }
@@ -200,6 +207,173 @@
     "packages_modified": {
       "title": "Zmodyfikowano zarządzane paczki mostu",
       "description": "Te pliki różnią się od wersji instalowanej przez integrację: {files}. Scal zmiany ręcznie albo usuń pliki, żeby integracja mogła je odtworzyć."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "offgrid": {
+        "name": "Praca wyspowa / brak sieci"
+      },
+      "write_active": {
+        "name": "Trwa zapis"
+      },
+      "control_conflict": {
+        "name": "Konflikt sterowania"
+      },
+      "plan_limit": {
+        "name": "Limit planu zapisów"
+      },
+      "write_blocked": {
+        "name": "Zapis zablokowany"
+      },
+      "price_guard": {
+        "name": "Ochrona cenowa"
+      }
+    },
+    "switch": {
+      "armed": {
+        "name": "Most uzbrojony"
+      },
+      "auto_arm": {
+        "name": "Auto-uzbrojenie"
+      },
+      "ev_auto": {
+        "name": "Automatyka EV"
+      },
+      "pv_forecast": {
+        "name": "Prognoza PV"
+      },
+      "dynamic_floor_send": {
+        "name": "Wysyłaj dynamiczną podłogę SOC"
+      },
+      "lear_price_forecast": {
+        "name": "Prognoza cen LEAR"
+      },
+      "price_guard": {
+        "name": "Ochrona cenowa"
+      }
+    },
+    "number": {
+      "soc_floor": {
+        "name": "Podłoga SOC"
+      },
+      "power_deadband": {
+        "name": "Martwa strefa mocy"
+      },
+      "fuse_cadence": {
+        "name": "Kadencja zapisów"
+      },
+      "daily_budget": {
+        "name": "Budżet dobowy zapisów"
+      },
+      "price_guard_min_sell": {
+        "name": "Min. cena sprzedaży (guard)"
+      },
+      "price_guard_max_buy": {
+        "name": "Maks. cena zakupu (guard)"
+      }
+    },
+    "select": {
+      "cost_function": {
+        "name": "Funkcja celu EMHASS"
+      }
+    },
+    "button": {
+      "recalculate_mpc": {
+        "name": "Przelicz MPC"
+      }
+    },
+    "sensor": {
+      "plan": {
+        "name": "Plan"
+      },
+      "plan_timeline": {
+        "name": "Os czasu planu"
+      },
+      "status": {
+        "name": "Status"
+      },
+      "last_write": {
+        "name": "Ostatnia próba transakcji"
+      },
+      "last_write_confirmed": {
+        "name": "Ostatni potwierdzony zapis"
+      },
+      "writes_today": {
+        "name": "Zapisy dzisiaj"
+      },
+      "writes_total": {
+        "name": "Zapisy łącznie"
+      },
+      "esp_writes_total": {
+        "name": "Zapisy ESP łącznie"
+      },
+      "planned_writes": {
+        "name": "Planowane zapisy EEPROM (24h)"
+      },
+      "planned_battery_energy": {
+        "name": "Planowana energia baterii (24h)"
+      },
+      "planned_battery_cycles": {
+        "name": "Planowane cykle baterii (24h)"
+      },
+      "battery_cycles": {
+        "name": "Skumulowane cykle baterii"
+      },
+      "forecast_load_today": {
+        "name": "Prognoza zużycia domu (dziś)"
+      },
+      "forecast_load_tomorrow": {
+        "name": "Prognoza zużycia domu (jutro)"
+      },
+      "contract_validation": {
+        "name": "Walidacja kontraktu"
+      },
+      "decisions": {
+        "name": "Decyzje EMS"
+      },
+      "planned_profit_current_slot": {
+        "name": "Planowany zysk bieżącego slotu"
+      },
+      "planned_profit_horizon": {
+        "name": "Planowany zysk horyzontu"
+      },
+      "planned_profit_24h": {
+        "name": "Planowany zysk (24h)"
+      },
+      "hardware_mode": {
+        "name": "Tryb sprzętowy EMS"
+      },
+      "actual_load_power": {
+        "name": "Rzeczywista moc obciążenia"
+      },
+      "control_owner": {
+        "name": "Właściciel sterowania"
+      },
+      "physical_response": {
+        "name": "Odpowiedź fizyczna układu równoległego"
+      },
+      "pep_price_forecast": {
+        "name": "Prognoza cen (PEP)"
+      },
+      "pep_sell_price": {
+        "name": "Cena sprzedaży (PEP)"
+      },
+      "price_status": {
+        "name": "Stan warstwy cen"
+      },
+      "ev_power": {
+        "name": "Moc ładowarki EV"
+      },
+      "power_load_no_var_loads": {
+        "name": "Obciążenie domu bez odbiorów"
+      },
+      "soc_floor_dynamic": {
+        "name": "Dynamiczna podłoga SOC"
+      },
+      "balancing_shadow": {
+        "name": "Cień balansowania"
+      }
     }
   },
   "services": {

@@ -354,6 +354,19 @@ MPC_RESTORE_DELAY_S = 180
 MPC_WATCHDOG_MIN = {15: 20, 30: 35}
 
 
+def mpc_rerun_decision(
+    running: bool, pending: bool, *, queue: bool = True
+) -> tuple[bool, bool]:
+    """(uruchom teraz, nowa wartość pending) dla wywołania MPC.
+
+    Gdy przebieg trwa, kolejkujemy dokładnie jeden rerun po jego zakończeniu.
+    `queue=False` (np. watchdog) nie dokłada kolejnego żądania.
+    """
+    if not running:
+        return True, False
+    return False, pending or queue
+
+
 def mpc_minutes(step_min: int) -> tuple[int, ...]:
     """Minuty zegara, w których most wywołuje MPC dla danego kroku.
 
@@ -515,6 +528,15 @@ ENTITY_PHYSICAL_RESPONSE = "sensor.hoymiles_parallel_aggregate_physical_response
 
 # Konsumenci zewnętrzni (E5: balansowanie; przed E5 encja nie istnieje = "off").
 BALANCING_ACTIVE_ENTITY = "binary_sensor.hoymiles_battery_balancing_active"
+# Opcjonalny zewnętrzny sensor zaniku sieci (np. przekaźnik OSD) + inwersja.
+CONF_OFFGRID_SENSOR = "offgrid_sensor"
+DEFAULT_OFFGRID_SENSOR = ""
+CONF_OFFGRID_INVERT = "offgrid_invert"
+DEFAULT_OFFGRID_INVERT = False
+# Polityka akcji EPS w awarii: none / limit / full (3a: tylko diagnostyka).
+CONF_EPS_SAFETY_MODE = "eps_safety_mode"
+DEFAULT_EPS_SAFETY_MODE = "none"
+ENTITY_OFFGRID = "binary_sensor.emhass_hm_bridge_offgrid"
 # Rekord b2 transakcji balansowania: przedłuża własność EMS poza czas
 # działania skryptów (hold nie jest skryptem).
 BALANCING_TX_ENTITY = "sensor.hoymiles_battery_balancing_transaction"

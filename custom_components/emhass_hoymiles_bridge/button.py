@@ -37,7 +37,8 @@ class BridgeRecalculateMpcButton(BridgeEntity, ButtonEntity):
     gdy optymalizacja jest w toku albo w backoffie, wynik to pokaże.
     """
 
-    _attr_name = "EMHASS HM Bridge Przelicz MPC"
+    _attr_has_entity_name = True
+    _attr_translation_key = "recalculate_mpc"
     _attr_unique_id = "emhass_hm_bridge_recalculate_mpc"
     entity_id = ENTITY_RECALCULATE_MPC
     _attr_icon = "mdi:calculator-variant"
