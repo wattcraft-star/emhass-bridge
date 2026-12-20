@@ -158,4 +158,8 @@ pruned = el.prune(records, datetime(2027, 1, 5), months=13)
 check("prune zostawia 13 miesięcy", "2026-11-01T10" in pruned)
 check("prune usuwa stare", "2025-11-01T10" not in pruned)
 
+check("oszczędność baterii dodatnia", el.battery_savings(2.0, 3.0, 1.0, 0.5) == 2.0)
+check("oszczędność baterii ujemna", el.battery_savings(3.0, 1.0, 0.2, 1.0) == -2.8)
+check("oszczędność baterii: brak danych", el.battery_savings(None, None, None, None) == 0.0)
+
 print(f"\nPASSED {PASSED} assertions")

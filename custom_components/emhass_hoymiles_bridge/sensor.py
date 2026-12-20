@@ -1580,6 +1580,10 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             "bateria_rozladowanie_miesiac": month.get(
                 "bateria_rozladowanie_kwh", 0.0
             ),
+            "szacowana_oszczednosc_miesiac": month.get(
+                "szacowana_oszczednosc", 0.0
+            ),
+            "metoda_oszczednosci": month.get("metoda_oszczednosci"),
             "miesiace": summary["miesiace"],
         }
 

@@ -245,6 +245,24 @@ def sum_records(records: dict, prefix: str) -> LedgerDelta:
     return total
 
 
+def battery_savings(
+    charge_kwh: object,
+    discharge_kwh: object,
+    average_buy: object,
+    average_sell: object,
+) -> float:
+    """Szacunek wartości pracy baterii: uniknięty zakup − utracona sprzedaż.
+
+    To nie jest pełna symulacja SOC: wyceniamy przepustowość baterii średnimi
+    cenami okresu. Wynik może być ujemny (ładowanie drożej niż oddawanie).
+    """
+    charged = max(_number(charge_kwh) or 0.0, 0.0)
+    discharged = max(_number(discharge_kwh) or 0.0, 0.0)
+    buy = _price(average_buy)
+    sell = _price(average_sell)
+    return round(discharged * buy - charged * sell, 2)
+
+
 def month_prefix(moment: object) -> str:
     return str(moment.strftime("%Y-%m"))
 

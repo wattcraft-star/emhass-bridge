@@ -1259,6 +1259,17 @@ class BridgeHub:
                 ),
                 "bateria_ladowanie_kwh": round(month.battery_charge_kwh, 2),
                 "bateria_rozladowanie_kwh": round(month.battery_discharge_kwh, 2),
+                "szacowana_oszczednosc": energy_ledger.battery_savings(
+                    month.battery_charge_kwh,
+                    month.battery_discharge_kwh,
+                    (month.cost / month.import_kwh)
+                    if month.import_kwh > 0
+                    else 0.0,
+                    (month.revenue / month.export_kwh)
+                    if month.export_kwh > 0
+                    else 0.0,
+                ),
+                "metoda_oszczednosci": "battery_throughput_valued_at_month_averages",
                 **self._ledger_quality(energy_ledger.month_prefix(moment)),
             },
             "miesiace": months,
