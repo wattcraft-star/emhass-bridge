@@ -251,12 +251,22 @@ class BridgeWritesTodaySensor(BridgeEntity, SensorEntity, RestoreEntity):
         if last is not None and last.state not in logic.INVALID_STATES:
             parsed = logic.to_float(last.state, None)
             if parsed is not None:
-                # Licznik dobowy: po restarcie nie dziedzicz wczorajszej
-                # wartości (reset o 00:05 mógł się nie wykonać).
-                if dt_util.as_local(last.last_updated).date() == dt_util.now().date():
-                    self.hub.writes_today = int(parsed)
-                else:
-                    self.hub.writes_today = 0
+                # Licznik dobowy: nie dziedzicz wczorajszej wartości po
+                # restarcie (reset o 00:05 mógł się nie wykonać). Dzień
+                # licznika jest zapisany w atrybutach; starsze stany bez
+                # atrybutu oceniamy po dacie ostatniej aktualizacji.
+                today = dt_util.now().date().isoformat()
+                last_day = last.attributes.get("writes_day")
+                # Stany sprzed migracji nie niosą dnia licznika: zerujemy
+                # jednorazowo, żeby nie dziedziczyć wczorajszej wartości.
+                same_day = last_day == today
+                self.hub.writes_today = int(parsed) if same_day else 0
+                self.hub.writes_day = today
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Dzień, którego dotyczy licznik (do odtworzenia po restarcie)."""
+        return {"writes_day": self.hub.writes_day}
 
     @property
     def native_value(self) -> int:
