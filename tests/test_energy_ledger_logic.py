@@ -162,4 +162,28 @@ check("oszczędność baterii dodatnia", el.battery_savings(2.0, 3.0, 1.0, 0.5) 
 check("oszczędność baterii ujemna", el.battery_savings(3.0, 1.0, 0.2, 1.0) == -2.8)
 check("oszczędność baterii: brak danych", el.battery_savings(None, None, None, None) == 0.0)
 
+coverage = el.add_flow(
+    el.empty_record("2026-12-20T20"), el.settle(1.0, 0.0, 1.0, 0.0), 1.0, 0.0, now_epoch=1000
+)
+coverage = el.add_flow(
+    coverage, el.settle(1.0, 0.0, 1.0, 0.0), 1.0, 0.0, now_epoch=1060
+)
+check("pokrycie: 60 s", coverage["coverage_s"] == 60.0)
+check("pokrycie: bez off-gridu", coverage["offgrid_s"] == 0.0)
+gap = el.add_flow(
+    el.empty_record("2026-12-20T21"), el.settle(1.0, 0.0, 1.0, 0.0), 1.0, 0.0,
+    grid_connected=False, now_epoch=1000,
+)
+gap = el.add_flow(
+    gap, el.settle(1.0, 0.0, 1.0, 0.0), 1.0, 0.0,
+    grid_connected=False, now_epoch=1030,
+)
+check("off-grid: 30 s", gap["offgrid_s"] == 30.0)
+check("off-grid: status offline", gap["status"] == "offline")
+no_price = el.add_flow(
+    el.empty_record("2026-12-20T22"), el.settle(1.0, 0.0, 0.0, 0.0), 0.0, 0.0
+)
+check("brak ceny: licznik", no_price["missing_price_samples"] == 1)
+check("brak ceny: status partial", no_price["status"] == "partial")
+
 print(f"\nPASSED {PASSED} assertions")

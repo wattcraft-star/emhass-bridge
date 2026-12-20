@@ -1197,6 +1197,7 @@ class BridgeHub:
             battery_charge_kwh=battery_charge_kwh,
             battery_discharge_kwh=battery_discharge_kwh,
             cheap_threshold=cheap_threshold,
+            now_epoch=moment.timestamp(),
         )
         self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
@@ -1213,10 +1214,18 @@ class BridgeHub:
         ]
         hours = len(items)
         ok = sum(1 for item in items if item.get("status") == "ok")
+        offline = sum(1 for item in items if item.get("status") == "offline")
+        coverage = sum(float(item.get("coverage_s") or 0) for item in items)
         return {
             "godziny": hours,
             "godziny_ok": ok,
+            "godziny_offline": offline,
             "jakosc": round(ok / hours * 100, 0) if hours else 0.0,
+            "pokrycie": (
+                round(min(coverage / (hours * 3600) * 100, 100), 0)
+                if hours
+                else 0.0
+            ),
         }
 
     def ledger_summary(self, now: datetime | None = None) -> dict[str, Any]:

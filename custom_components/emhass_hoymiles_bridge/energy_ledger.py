@@ -104,6 +104,10 @@ def empty_record(key: str) -> dict:
         "battery_discharge_kwh": 0.0,
         "cheap_import_kwh": 0.0,
         "peak_import_kwh": 0.0,
+        "coverage_s": 0.0,
+        "offgrid_s": 0.0,
+        "missing_price_samples": 0,
+        "last_epoch": None,
         "final": False,
     }
 
@@ -120,14 +124,20 @@ def _priced(record: dict) -> dict:
     imported = _number(record.get("import_kwh")) or 0.0
     exported = _number(record.get("export_kwh")) or 0.0
     samples = int(record.get("samples") or 0)
-    offgrid = int(record.get("offgrid_samples") or 0)
-    status = (
-        "partial"
-        if samples <= 0 or 0 < offgrid < samples
-        else "offline"
-        if offgrid > 0
-        else "ok"
-    )
+    offgrid_samples = int(record.get("offgrid_samples") or 0)
+    coverage = _number(record.get("coverage_s")) or 0.0
+    offgrid_s = _number(record.get("offgrid_s")) or 0.0
+    missing_price = int(record.get("missing_price_samples") or 0)
+    if samples <= 0:
+        status = "partial"
+    elif offgrid_samples >= samples or (
+        coverage > 0 and offgrid_s > 0 and offgrid_s >= coverage * 0.999
+    ):
+        status = "offline"
+    elif offgrid_samples > 0 or offgrid_s > 0 or missing_price > 0:
+        status = "partial"
+    else:
+        status = "ok"
     return {
         **record,
         "cost": round(imported * buy, 4),
@@ -145,8 +155,14 @@ def add_flow(
     battery_charge_kwh: object = 0.0,
     battery_discharge_kwh: object = 0.0,
     cheap_threshold: object = None,
+    now_epoch: object = None,
 ) -> dict:
     """Dodaj przyrost energii i próbkę ceny do rekordu godzinowego."""
+    last_epoch = _number(record.get("last_epoch"))
+    now = _number(now_epoch)
+    elapsed = 0.0
+    if last_epoch is not None and now is not None and now > last_epoch:
+        elapsed = min(now - last_epoch, 600.0)
     imported = delta.import_kwh
     threshold = _number(cheap_threshold)
     cheap = (
@@ -191,6 +207,17 @@ def add_flow(
             + max(imported - cheap, 0.0),
             4,
         ),
+        "coverage_s": round(
+            (_number(record.get("coverage_s")) or 0.0) + elapsed, 1
+        ),
+        "offgrid_s": round(
+            (_number(record.get("offgrid_s")) or 0.0)
+            + (0.0 if grid_connected else elapsed),
+            1,
+        ),
+        "missing_price_samples": int(record.get("missing_price_samples") or 0)
+        + (0 if _price(buy_price) > 0 else 1),
+        "last_epoch": now if now is not None else record.get("last_epoch"),
         # Nowa próbka otwiera godzinę ponownie (późny przyrost).
         "final": False,
     }
@@ -212,6 +239,10 @@ def upgrade_record(record: dict) -> dict:
         upgraded.setdefault("battery_discharge_kwh", 0.0)
         upgraded.setdefault("cheap_import_kwh", 0.0)
         upgraded.setdefault("peak_import_kwh", 0.0)
+        upgraded.setdefault("coverage_s", 0.0)
+        upgraded.setdefault("offgrid_s", 0.0)
+        upgraded.setdefault("missing_price_samples", 0)
+        upgraded.setdefault("last_epoch", None)
         return _priced(upgraded)
     upgraded = {**empty_record(str(record.get("hour") or "")), **record}
     imported = _number(record.get("import_kwh")) or 0.0
