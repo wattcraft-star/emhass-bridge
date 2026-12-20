@@ -46,7 +46,6 @@ from .const import (
     ENTITY_CONTROL_OWNER,
     ENTITY_EMS_HARDWARE_MODE,
     ENTITY_EV_POWER,
-    ENTITY_IMPORT_GUARD_HEADROOM,
     ENTITY_POWER_LOAD_NO_VAR_LOADS,
     ENTITY_FORECAST_LOAD_TODAY,
     ENTITY_FORECAST_LOAD_TOMORROW,
@@ -1686,27 +1685,6 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
         )
 
 
-class BridgeImportGuardHeadroomSensor(BridgeEntity, SensorEntity):
-    """Zapas mocy przyłącza: próg ImportGuard minus bieżący import [W]."""
-
-    _attr_translation_key = "import_guard_headroom"
-    _attr_has_entity_name = True
-    _attr_unique_id = "emhass_hm_bridge_import_guard_headroom"
-    entity_id = ENTITY_IMPORT_GUARD_HEADROOM
-    _attr_icon = "mdi:transmission-tower"
-    _attr_device_class = SensorDeviceClass.POWER
-    _attr_native_unit_of_measurement = "W"
-    _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def native_value(self) -> float | None:
-        threshold = self.hub.import_guard_threshold_w
-        imported = self.hub.import_now_w()
-        if threshold <= 0 or imported is None:
-            return None
-        return round(threshold - imported, 1)
-
-
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -1744,7 +1722,6 @@ async def async_setup_entry(
             BridgeEvPowerSensor(hub),
             BridgePowerLoadNoVarLoadsSensor(hub),
             BridgeEnergyLedgerRevenueSensor(hub),
-            BridgeImportGuardHeadroomSensor(hub),
             BridgePlannedProfitCurrentSlotSensor(hub),
             BridgePlannedProfitHorizonSensor(hub),
             BridgePlannedProfit24hSensor(hub),

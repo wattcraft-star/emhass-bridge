@@ -39,6 +39,19 @@ class BridgeOffGridBinarySensor(BridgeBinarySensorBase):
     entity_id = ENTITY_OFFGRID
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_icon = "mdi:transmission-tower-off"
+    # Zmienne atrybuty nie trafiają do recordera (tylko stan zmienia się rzadko).
+    _unrecorded_attributes = frozenset(
+        {
+            "zrodlo",
+            "od",
+            "ostatni_sygnal",
+            "sygnaly",
+            "waga",
+            "eps_polityka",
+            "eps_akcja",
+            "eps_powod",
+        }
+    )
 
     @property
     def is_on(self) -> bool:
@@ -73,6 +86,18 @@ class BridgeImportGuardBinarySensor(BridgeBinarySensorBase):
     entity_id = ENTITY_IMPORT_GUARD
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_icon = "mdi:transmission-tower-import"
+    _unrecorded_attributes = frozenset(
+        {
+            "import_w",
+            "prog_w",
+            "zapas_w",
+            "akcja",
+            "powod",
+            "powrot",
+            "wyzwolenia",
+            "akcja_wykonana",
+        }
+    )
 
     @property
     def is_on(self) -> bool:

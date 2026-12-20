@@ -26,7 +26,7 @@ PLATFORMS = {
     "button": 1,
     "switch": 8,
     "number": 6,
-    "sensor": 32,
+    "sensor": 31,
 }
 
 PASSED = 0

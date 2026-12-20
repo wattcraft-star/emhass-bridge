@@ -409,9 +409,6 @@
       },
       "energy_ledger_revenue_today": {
         "name": "Energy ledger revenue today"
-      },
-      "import_guard_headroom": {
-        "name": "Grid headroom"
       }
     }
   },

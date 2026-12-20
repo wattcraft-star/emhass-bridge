@@ -560,7 +560,6 @@ CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S = "import_guard_sensor_timeout_s"
 DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S = 300.0
 ENTITY_IMPORT_GUARD_SWITCH = "switch.emhass_hm_bridge_import_guard"
 ENTITY_IMPORT_GUARD = "binary_sensor.emhass_hm_bridge_import_guard"
-ENTITY_IMPORT_GUARD_HEADROOM = "sensor.emhass_hm_bridge_import_guard_headroom"
 # Moc sieci i PV czytane przez guard (encje firmware'u).
 ENTITY_GRID_TOTAL_POWER = "sensor.hoymiles_inverter_overview_grid_total_active_power"
 # Rekord b2 transakcji balansowania: przedłuża własność EMS poza czas

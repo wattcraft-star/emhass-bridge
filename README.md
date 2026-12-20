@@ -20,7 +20,7 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 - **ImportGuard**: ochrona przyłącza (próg W) — po utrzymanym przekroczeniu
   blokuje plan (bramka `k:import_guard`) i raz wymusza self-use; powrót po
   nadwyżce PV, niskim imporcie albo maksymalnym czasie. Konfiguracja w sekcji
-  *ImportGuard*, encje: switch, binary_sensor i sensor zapasu.
+  *ImportGuard*, encje: switch i binary_sensor.
 
 **Planowanie z EMHASS**
 - most buduje wejścia cenowe, PV i obciążenia oraz wysyła je do EMHASS,

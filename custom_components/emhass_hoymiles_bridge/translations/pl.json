@@ -409,9 +409,6 @@
       },
       "energy_ledger_revenue_today": {
         "name": "Przychód RCE dzisiaj"
-      },
-      "import_guard_headroom": {
-        "name": "Zapas mocy przyłącza"
       }
     }
   },

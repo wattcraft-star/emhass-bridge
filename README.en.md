@@ -21,7 +21,7 @@ write ownership and never lets two mechanisms write at the same time.
 - **ImportGuard**: grid-connection protection (W threshold) — after a sustained
   breach it blocks the plan (`k:import_guard` gate) and forces self-use once;
   it recovers on PV surplus, low import or maximum time. Configured in the
-  *ImportGuard* section; entities: switch, binary sensor and headroom sensor.
+  *ImportGuard* section; entities: switch and binary sensor.
 
 **Planning with EMHASS**
 - the bridge builds price, PV and load inputs and sends them to EMHASS,
