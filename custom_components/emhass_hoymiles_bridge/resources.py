@@ -63,8 +63,14 @@ async def async_sync_frontend_resource(hass: "HomeAssistant", url: str) -> bool:
     for item in items:
         if not isinstance(item, dict):
             continue
-        if not is_legacy_resource(
-            item.get("url"), _LEGACY_RESOURCE_PATHS, url
+        item_url = str(item.get("url") or "")
+        canonical_base = url.partition("?")[0]
+        # Stare adresy modułu oraz duplikaty tego samego adresu bez ?v=.
+        duplicate = (
+            item_url != url and item_url.partition("?")[0] == canonical_base
+        )
+        if not duplicate and not is_legacy_resource(
+            item_url, _LEGACY_RESOURCE_PATHS, url
         ):
             continue
         resource_id = item.get("id")

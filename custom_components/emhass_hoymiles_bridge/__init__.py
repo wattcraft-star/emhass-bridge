@@ -1,6 +1,7 @@
 """EMHASS Hoymiles Bridge — konfiguracja wpisu (E2: odczyt; E3: setery; E4: transakcja; E10: ceny)."""
 from __future__ import annotations
 
+import json
 import logging
 from datetime import timedelta
 from pathlib import Path
@@ -76,7 +77,18 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
     folder = Path(__file__).parent / "frontend"
     if not folder.is_dir():
         return
-    url = f"{_FRONTEND_URL}/{_FRONTEND_JS}"
+    # Wersja w URL wymusza świeży bundle po każdej aktualizacji.
+    try:
+        version = await hass.async_add_executor_job(
+            lambda: json.loads(
+                (Path(__file__).with_name("manifest.json")).read_text(
+                    encoding="utf-8"
+                )
+            ).get("version", "")
+        )
+    except Exception:  # noqa: BLE001 - frontend nie może zepsuć setupu
+        version = ""
+    url = f"{_FRONTEND_URL}/{_FRONTEND_JS}" + (f"?v={version}" if version else "")
     try:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(_FRONTEND_URL, str(folder), False)]

@@ -8284,6 +8284,13 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
       this._brushStartRatio = ratio;
       this._brushRatio = ratio;
       this._dragging = true;
+      // Pin od razu przy wciśnięciu: DOM karty bywa podmieniony przed pointerup.
+      const pressed = this._historySelectionAtClientPoint(event, target);
+      if (pressed) {
+        this._hoverHistoryTime = pressed.time;
+        this._selectedHistoryTime = pressed.time;
+        this._patchHistoryInspection(pressed, true);
+      }
     });
     svg.addEventListener("pointermove", (event) => {
       if (event.pointerType === "touch") return; // dotyk: osobne handlery touch*
@@ -8318,6 +8325,13 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
         this._renderKey = "";
         this._ensureHistory(true);
       } else {
+        // Klik bez przeciągania przypina próbkę (mysz i palec).
+        const tapSelection = this._historySelectionAtClientPoint(event, target);
+        if (tapSelection) {
+          this._hoverHistoryTime = tapSelection.time;
+          this._selectedHistoryTime = tapSelection.time;
+          this._patchHistoryInspection(tapSelection, true);
+        }
         // Krótkie kliknięcia wykrywamy sami — natywny dblclick bywa gubiony.
         const nowTs = Date.now();
         if (this._zoomRange && nowTs - this._lastTapTime < 350) {
@@ -8742,7 +8756,7 @@ class HoymilesAuroraHistoryCard extends HTMLElement {
     const graph = mixedLayout ? mixedGraph : lineGraph;
     // Podgląd próbki jest domyślnie wyłączony w widokach mieszanych; opcja
     // history_inspect włącza go dla battery_soc (z poprawną osią SOC).
-    const showInspection = !mixedLayout || (this._config.history_inspect === true && batterySocLayout);
+    const showInspection = !mixedLayout || (this._config.history_inspect === true && (batterySocLayout || energyMixLayout));
     const selection = Number.isFinite(this._selectedHistoryTime)
       ? this._nearestHistorySelection(this._selectedHistoryTime, seriesData)
       : null;
@@ -25099,6 +25113,7 @@ class HoymilesAuroraCompactPageCard extends HTMLElement {
       groups: this._normalizeGroups(
         Array.isArray(config?.groups) ? config.groups : defaults.groups
       ),
+      history_inspect: config?.history_inspect === true,
       history_entities: Array.isArray(config?.history_entities)
         ? config.history_entities.map((item) => typeof item === "string" ? item : { ...item })
         : defaults.history_entities,
@@ -32152,7 +32167,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
       const height = Math.max(2, (Math.abs(value) / max) * 64);
       return `<div class="bar${value < 0 ? " neg" : ""}" title="${key}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${key.slice(5)}</small></div>`;
     }).join("");
-    const tile = (label, value, unit = "zł") => `<div class="tile"><small>${label}</small><strong>${value}</strong><em>${unit}</em></div>`;
+    const tile = (label, value, unit = "zł") => `<button class="tile" type="button" data-entity="${this._config.entity}"><small>${label}</small><strong>${value}</strong><em>${unit}</em></button>`;
     const title = this._config.title || (pl ? "Bilans energii" : "Energy ledger");
     const quality = this._num(attrs.jakosc_miesiac);
     const badgeClass = quality >= 90 ? "good" : quality >= 70 ? "warn" : "bad";
@@ -32172,7 +32187,8 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         .badge.bad { border-color:rgba(255,97,125,.45); color:#ff617d; }
         .top { align-items:center; display:flex; gap:10px; justify-content:space-between; }
         .tiles { display:grid; gap:8px; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); margin-top:14px; }
-        .tile { background:rgba(88,181,210,.07); border:1px solid rgba(136,181,210,.16); border-radius:12px; padding:8px 10px; }
+        .tile { background:rgba(88,181,210,.07); border:1px solid rgba(136,181,210,.16); border-radius:12px; color:inherit; cursor:pointer; font:inherit; padding:8px 10px; text-align:left; }
+        .tile:hover { border-color: rgba(88,214,255,.4); }
         .tile small { color: var(--hoymiles-aurora-muted); display:block; font-size:9px; }
         .tile strong { font-size:15px; }
         .tile em { color: var(--hoymiles-aurora-muted); font-size:9px; font-style:normal; margin-left:3px; }
@@ -32183,6 +32199,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         .bar small { color: var(--hoymiles-aurora-muted); font-size:8px; margin-top:3px; }
         .empty { color: var(--hoymiles-aurora-muted); font-size:12px; margin-top:14px; }
         .note { color: var(--hoymiles-aurora-muted); font-size:10px; line-height:1.4; margin-top:10px; }
+        .tools { align-items:center; display:inline-flex; gap:6px; }
         .ranges { display:inline-flex; gap:4px; }
         .ranges button { background:transparent; border:1px solid rgba(136,181,210,.22); border-radius:999px; color:var(--hoymiles-aurora-muted); cursor:pointer; font:inherit; font-size:9px; padding:2px 7px; }
         .ranges button[aria-pressed="true"] { border-color:rgba(88,214,255,.5); color:#58d6ff; }
@@ -32190,8 +32207,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
       <ha-card>
         <div class="top">
           <div><h2>${title}</h2><div class="sub">${pl ? "Koszt, przychód i praca baterii" : "Cost, revenue and battery work"}</div></div>
-          <span class="badge ${badgeClass}">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span>
-          <span class="ranges"><button type="button" data-range="months" aria-pressed="${this._range === "months"}">13 ${pl ? "mies." : "mo"}</button><button type="button" data-range="days" aria-pressed="${this._range === "days"}">30 ${pl ? "dni" : "days"}</button></span>
+          <span class="tools"><span class="badge ${badgeClass}">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span><span class="ranges"><button type="button" data-range="months" aria-pressed="${this._range === "months"}">13 ${pl ? "mies." : "mo"}</button><button type="button" data-range="days" aria-pressed="${this._range === "days"}">30 ${pl ? "dni" : "days"}</button></span></span>
         </div>
         <div class="tiles">
           ${tile(pl ? "Import miesiąc" : "Import month", this._num(attrs.import_miesiac).toFixed(1), "kWh")}
@@ -32206,8 +32222,13 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         ${keys.length ? `<div class="chart">${bars}</div>` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
         <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}<br>${pl ? "Ostatnia aktualizacja" : "Last update"}: ${updated}</div>
       </ha-card>`;
+    this.shadowRoot.querySelectorAll("[data-entity]").forEach((button) => {
+      button.addEventListener("pointerdown", () => {
+        hoymilesDispatchMoreInfo(this, button.dataset.entity);
+      });
+    });
     this.shadowRoot.querySelectorAll("[data-range]").forEach((button) => {
-      button.addEventListener("click", () => {
+      button.addEventListener("pointerdown", () => {
         this._range = button.dataset.range;
         this._render();
       });
