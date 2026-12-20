@@ -1562,6 +1562,8 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             "koszt_miesiac": month["koszt"],
             "przychod_miesiac": month["przychod"],
             "netto_miesiac": month["netto"],
+            "jakosc_miesiac": month["jakosc"],
+            "godziny_miesiac": month["godziny"],
             "miesiace": summary["miesiace"],
         }
 

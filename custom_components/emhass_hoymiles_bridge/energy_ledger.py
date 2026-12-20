@@ -89,6 +89,9 @@ def empty_record(key: str) -> dict:
         "buy_sum": 0.0,
         "sell_sum": 0.0,
         "samples": 0,
+        "grid_samples": 0,
+        "offgrid_samples": 0,
+        "status": "ok",
         "final": False,
     }
 
@@ -104,10 +107,20 @@ def _priced(record: dict) -> dict:
     sell = _average(record.get("sell_sum") or 0.0, samples)
     imported = _number(record.get("import_kwh")) or 0.0
     exported = _number(record.get("export_kwh")) or 0.0
+    samples = int(record.get("samples") or 0)
+    offgrid = int(record.get("offgrid_samples") or 0)
+    status = (
+        "partial"
+        if samples <= 0 or 0 < offgrid < samples
+        else "offline"
+        if offgrid > 0
+        else "ok"
+    )
     return {
         **record,
         "cost": round(imported * buy, 4),
         "revenue": round(exported * sell, 4),
+        "status": status,
     }
 
 
@@ -116,6 +129,7 @@ def add_flow(
     delta: LedgerDelta,
     buy_price: object = 0.0,
     sell_price: object = 0.0,
+    grid_connected: bool = True,
 ) -> dict:
     """Dodaj przyrost energii i próbkę ceny do rekordu godzinowego."""
     updated = {
@@ -133,6 +147,10 @@ def add_flow(
             (_number(record.get("sell_sum")) or 0.0) + _price(sell_price), 4
         ),
         "samples": int(record.get("samples") or 0) + 1,
+        "grid_samples": int(record.get("grid_samples") or 0)
+        + (1 if grid_connected else 0),
+        "offgrid_samples": int(record.get("offgrid_samples") or 0)
+        + (0 if grid_connected else 1),
         # Nowa próbka otwiera godzinę ponownie (późny przyrost).
         "final": False,
     }
@@ -145,9 +163,12 @@ def settle_hour(record: dict) -> dict:
 
 
 def upgrade_record(record: dict) -> dict:
-    """Migracja rekordu v1 (bez sum cen) do v2."""
+    """Migracja starszych rekordów (v1 bez sum cen, v2 bez jakości)."""
     if "samples" in record:
-        return dict(record)
+        upgraded = dict(record)
+        upgraded.setdefault("grid_samples", int(upgraded.get("samples") or 0))
+        upgraded.setdefault("offgrid_samples", 0)
+        return _priced(upgraded)
     upgraded = {**empty_record(str(record.get("hour") or "")), **record}
     imported = _number(record.get("import_kwh")) or 0.0
     exported = _number(record.get("export_kwh")) or 0.0

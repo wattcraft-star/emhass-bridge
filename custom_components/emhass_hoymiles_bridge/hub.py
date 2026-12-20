@@ -1186,13 +1186,32 @@ class BridgeHub:
             self._ledger_hour = key
         record = self._ledger_records.get(key) or energy_ledger.empty_record(key)
         self._ledger_records[key] = energy_ledger.add_flow(
-            record, delta, buy_price, sell_price
+            record,
+            delta,
+            buy_price,
+            sell_price,
+            grid_connected=not self.offgrid_emergency,
         )
         self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
 
     def _ledger_payload(self) -> dict[str, Any]:
         return {"hours": self._ledger_records}
+
+    def _ledger_quality(self, prefix: str) -> dict[str, Any]:
+        """Jakość godzin w okresie: ile rekordów i ile bez off-gridu."""
+        items = [
+            value
+            for key, value in self._ledger_records.items()
+            if str(key).startswith(str(prefix))
+        ]
+        hours = len(items)
+        ok = sum(1 for item in items if item.get("status") == "ok")
+        return {
+            "godziny": hours,
+            "godziny_ok": ok,
+            "jakosc": round(ok / hours * 100, 0) if hours else 0.0,
+        }
 
     def ledger_summary(self, now: datetime | None = None) -> dict[str, Any]:
         """Podsumowanie bilansu: dzień, miesiąc i lista miesięcy."""
@@ -1210,6 +1229,7 @@ class BridgeHub:
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
                 "netto": round(total.net, 2),
+                **self._ledger_quality(prefix),
             }
         return {
             "dzien": {
@@ -1221,6 +1241,7 @@ class BridgeHub:
                 "koszt": round(month.cost, 2),
                 "przychod": round(month.revenue, 2),
                 "netto": round(month.net, 2),
+                **self._ledger_quality(energy_ledger.month_prefix(moment)),
             },
             "miesiace": months,
         }

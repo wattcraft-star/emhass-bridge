@@ -75,6 +75,34 @@ reopened = el.add_flow(settled, el.settle(0.0, 0.0, 3.0, 0.0), 3.0, 0.0)
 check("późny przyrost otwiera godzinę", reopened["final"] is False)
 check("późny przyrost zmienia średnią", reopened["cost"] > settled["cost"])
 
+offline = el.add_flow(
+    el.empty_record("2026-12-20T16"),
+    el.settle(1.0, 0.0, 1.0, 0.0),
+    1.0,
+    0.0,
+    grid_connected=False,
+)
+check("status: offline bez sieci", offline["status"] == "offline")
+mixed = el.add_flow(
+    offline, el.settle(1.0, 0.0, 1.0, 0.0), 1.0, 0.0, grid_connected=True
+)
+check("status: partial po powrocie sieci", mixed["status"] == "partial")
+check("settle zachowuje status", el.settle_hour(mixed)["status"] == "partial")
+legacy = el.upgrade_record(
+    {
+        "hour": "2026-12-01T10",
+        "import_kwh": 1.0,
+        "export_kwh": 0.0,
+        "cost": 1.0,
+        "revenue": 0.0,
+        "samples": 2,
+        "buy_sum": 2.0,
+        "sell_sum": 0.0,
+        "final": True,
+    }
+)
+check("migracja v2: status ok", legacy["status"] == "ok")
+
 records = {
     "2026-12-20T14": record,
     "2026-12-20T15": el.add_flow(
