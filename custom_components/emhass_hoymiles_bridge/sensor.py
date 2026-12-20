@@ -1574,6 +1574,12 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             "netto_miesiac": month["netto"],
             "jakosc_miesiac": month["jakosc"],
             "godziny_miesiac": month["godziny"],
+            "srednia_zakup_miesiac": month.get("srednia_zakup", 0.0),
+            "srednia_sprzedaz_miesiac": month.get("srednia_sprzedaz", 0.0),
+            "bateria_ladowanie_miesiac": month.get("bateria_ladowanie_kwh", 0.0),
+            "bateria_rozladowanie_miesiac": month.get(
+                "bateria_rozladowanie_kwh", 0.0
+            ),
             "miesiace": summary["miesiace"],
         }
 
