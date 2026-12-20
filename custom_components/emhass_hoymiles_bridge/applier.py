@@ -259,6 +259,7 @@ class TransactionApplier:
     def _handle_fuse_reset(self, now: datetime) -> None:
         """Parytet `g_fuse_reset`: licznik dobowy = 0 + zdjęcie powiadomienia."""
         self.hub.writes_today = 0
+        self.hub.writes_day = dt_util.now().date().isoformat()
         self.hub.notify()
         self.hass.async_create_task(
             self.hass.services.async_call(
@@ -570,6 +571,7 @@ class TransactionApplier:
             write_ok = confirmed > 0
             if confirmed:
                 hub.writes_today += confirmed
+                hub.writes_day = dt_util.now().date().isoformat()
                 hub.writes_total += confirmed
                 # Ostatni POTWIERDZONY zapis (po odczycie zwrotnym) — odrębny
                 # od kotwicy kadencji `last_write`, która startuje transakcję.

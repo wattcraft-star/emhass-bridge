@@ -232,6 +232,9 @@ class BridgeHub:
         # seter nie potwierdził zapisu.
         self.last_write_confirmed: datetime | None = None
         self.writes_today = 0
+        # Dzień, którego dotyczy writes_today (ISO, strefa lokalna) — do
+        # poprawnego odtworzenia licznika po restarcie.
+        self.writes_day: str | None = None
         self.writes_total = 0
         # Kumulatywny licznik zapisów ESP (wszystkie dispatchy: EMS + balansowanie
         # + ręczne). Przeżywa restart HA (RestoreEntity na sensorze). Reset ESP
