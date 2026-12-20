@@ -4,6 +4,29 @@ All notable changes to this repository are documented here.
 
 ## [Unreleased]
 
+## [2026.12.20] - 2026-12-20
+
+### Added
+- Widok **EEPROM** (budżet, plan 24 h, firmware `ems_guard`, balansowanie).
+- **Energy Ledger**: bilans godzinowy z uśrednianiem cen, podsuma dnia/miesiąca,
+  jakość danych, średnie ceny, energia baterii i szacowana oszczędność;
+  karta dashboardu z przełącznikiem 13 miesięcy / 30 dni i szczegółami słupka.
+- Detekcja **off-grid** zdarzeniowa (opcjonalny sensor zewnętrzny, histereza,
+  encja diagnostyczna, bramka zapisu).
+- Diagnostyka akcji **EPS** w awarii (bez zapisów).
+- **i18n** nazw encji (51 encji, PL/EN).
+- **Blokada zapisu** (`asyncio.Lock`) dla transakcji i usług seterów.
+- **MPC pending rerun** po zakończeniu trwającego przebiegu.
+
+### Fixed
+- Thread-safety callbacku ponownej próby ogona ceny.
+- Puste domyślne selektory encji w formularzu.
+- Blokujące I/O instalatora paczek.
+- Guardy szablonów balansowania przy brakujących encjach.
+- `"plan": null` z EMHASS.
+- Migracja kluczy Energy Wallet.
+- Wykresy: encja serii z atrybutu, normalizacja historii, etykiety.
+
 ## [2026.12.19] - 2026-12-19
 
 ### Changed
