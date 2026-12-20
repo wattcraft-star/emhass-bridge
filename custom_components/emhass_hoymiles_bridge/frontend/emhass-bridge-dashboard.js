@@ -32162,10 +32162,14 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
     const series = this._range === "days" ? days : months;
     const keys = Object.keys(series).sort().slice(-Math.max(1, this._range === "days" ? 30 : Number(this._config.months) || 13));
     const max = Math.max(1, ...keys.map((key) => Math.abs(this._num(series[key]?.netto))));
+    const picked = this._picked && series[this._picked]
+      ? { key: this._picked, value: series[this._picked] }
+      : null;
     const bars = keys.map((key) => {
       const value = this._num(series[key]?.netto);
       const height = Math.max(2, (Math.abs(value) / max) * 64);
-      return `<div class="bar${value < 0 ? " neg" : ""}" title="${key}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${key.slice(5)}</small></div>`;
+      const label = this._range === "days" ? key.slice(8) : key.slice(5);
+      return `<button type="button" class="bar${value < 0 ? " neg" : ""}" data-key="${key}" title="${key}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${label}</small></button>`;
     }).join("");
     const tile = (label, value, unit = "zł") => `<button class="tile" type="button" data-entity="${this._config.entity}"><small>${label}</small><strong>${value}</strong><em>${unit}</em></button>`;
     const title = this._config.title || (pl ? "Bilans energii" : "Energy ledger");
@@ -32192,8 +32196,8 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         .tile small { color: var(--hoymiles-aurora-muted); display:block; font-size:9px; }
         .tile strong { font-size:15px; }
         .tile em { color: var(--hoymiles-aurora-muted); font-size:9px; font-style:normal; margin-left:3px; }
-        .chart { align-items:flex-end; display:flex; gap:5px; height:92px; margin-top:14px; overflow-x:auto; }
-        .bar { align-items:center; display:flex; flex:1 1 22px; flex-direction:column; justify-content:flex-end; min-width:18px; }
+        .chart { align-items:flex-end; display:flex; gap:5px; height:92px; justify-content:center; margin-top:14px; overflow-x:auto; }
+        .bar { align-items:center; display:flex; flex:1 1 22px; flex-direction:column; justify-content:flex-end; max-width:44px; min-width:18px; }
         .bar span { background: linear-gradient(180deg,#58d6ff,#2b7fa8); border-radius:3px 3px 0 0; display:block; width:100%; }
         .bar.neg span { background: linear-gradient(180deg,#ff617d,#a83348); }
         .bar small { color: var(--hoymiles-aurora-muted); font-size:8px; margin-top:3px; }
