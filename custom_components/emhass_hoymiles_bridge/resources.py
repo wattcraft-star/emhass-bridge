@@ -66,8 +66,12 @@ async def async_sync_frontend_resource(hass: "HomeAssistant", url: str) -> bool:
         item_url = str(item.get("url") or "")
         canonical_base = url.partition("?")[0]
         # Stare adresy modułu oraz duplikaty tego samego adresu bez ?v=.
+        # `plan.update_id` to wpis, który właśnie zaktualizowaliśmy do
+        # kanonicznego URL-a — nie wolno go usuwać na podstawie starej listy.
         duplicate = (
-            item_url != url and item_url.partition("?")[0] == canonical_base
+            item.get("id") != plan.update_id
+            and item_url != url
+            and item_url.partition("?")[0] == canonical_base
         )
         if not duplicate and not is_legacy_resource(
             item_url, _LEGACY_RESOURCE_PATHS, url
