@@ -69,12 +69,20 @@
           "safe_mode_on_disarm": "Safe mode on disarm (set inverter to self-use when budget exceeded)",
           "offgrid_sensor": "External off-grid sensor (optional)",
           "offgrid_invert": "Invert the off-grid sensor logic",
-          "eps_safety_mode": "EPS action during an outage"
+          "eps_safety_mode": "EPS action during an outage",
+          "import_guard_threshold_w": "ImportGuard threshold [W]",
+          "import_guard_duration_s": "Breach duration before action [s]",
+          "import_guard_cooldown_s": "Cooldown after action [s]",
+          "import_guard_max_override_s": "Maximum override time [s]"
         },
         "data_description": {
           "offgrid_sensor": "Optional binary grid-loss sensor (e.g. an OSD relay). Empty = detect from inverter registers only.",
           "offgrid_invert": "Enable if the sensor reports off/false when the grid is lost.",
-          "eps_safety_mode": "none = diagnostics only (no writes); limit = release the discharge limit; full = limit + self-use mode. In this version the action is only computed and shown in diagnostics."
+          "eps_safety_mode": "none = diagnostics only (no writes); limit = release the discharge limit; full = limit + self-use mode. In this version the action is only computed and shown in diagnostics.",
+          "import_guard_threshold_w": "0 = guard off. Set it slightly below the connection limit (e.g. 90%).",
+          "import_guard_duration_s": "How long import must exceed the threshold before the guard acts.",
+          "import_guard_cooldown_s": "Minimum time between guard episodes.",
+          "import_guard_max_override_s": "After this time the guard hands control back to the plan even without recovery."
         }
       },
       "pricing": {
@@ -228,6 +236,9 @@
       },
       "price_guard": {
         "name": "Price Guard"
+      },
+      "import_guard": {
+        "name": "Import guard"
       }
     },
     "switch": {
@@ -251,6 +262,9 @@
       },
       "price_guard": {
         "name": "Price guard"
+      },
+      "import_guard": {
+        "name": "Import guard"
       }
     },
     "number": {
@@ -376,6 +390,9 @@
       },
       "energy_ledger_revenue_today": {
         "name": "Energy ledger revenue today"
+      },
+      "import_guard_headroom": {
+        "name": "Grid headroom"
       }
     }
   },

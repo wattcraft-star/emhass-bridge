@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import (
     DOMAIN,
     ENTITY_CONTROL_CONFLICT,
+    ENTITY_IMPORT_GUARD,
     ENTITY_OFFGRID,
     ENTITY_PRICE_GUARD,
     ENTITY_PLAN_LIMIT,
@@ -61,6 +62,40 @@ class BridgeOffGridBinarySensor(BridgeBinarySensorBase):
             "sygnaly": list(state.markers),
             "waga": state.severity,
             **base,
+        }
+
+
+class BridgeImportGuardBinarySensor(BridgeBinarySensorBase):
+    """'ImportGuard' — epizod pilnowania poboru z sieci (diagnostyka)."""
+
+    _attr_translation_key = "import_guard"
+    _attr_unique_id = "emhass_hm_bridge_import_guard"
+    entity_id = ENTITY_IMPORT_GUARD
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:transmission-tower-import"
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.import_guard_active
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        state = self.hub.import_guard_state
+        threshold = self.hub.import_guard_threshold_w
+        imported = self.hub.import_now_w()
+        return {
+            "import_w": imported,
+            "prog_w": threshold,
+            "zapas_w": (
+                round(threshold - imported, 1)
+                if imported is not None and threshold > 0
+                else None
+            ),
+            "akcja": state.last_action,
+            "powod": state.last_reason,
+            "powrot": state.last_restore,
+            "wyzwolenia": state.trigger_count,
+            "akcja_wykonana": self.hub.import_guard_action,
         }
 
 
@@ -228,6 +263,7 @@ async def async_setup_entry(
         [
             BridgeWriteActiveBinarySensor(hub),
             BridgeOffGridBinarySensor(hub),
+            BridgeImportGuardBinarySensor(hub),
             BridgeControlConflictBinarySensor(hub),
             BridgePlanLimitBinarySensor(hub),
             BridgeWriteBlockedBinarySensor(hub),

@@ -89,6 +89,7 @@ class TransactionView:
     price_guard_block: str | None = None
     price_guard_reason: str | None = None
     offgrid_emergency: bool = False
+    import_guard_active: bool = False
 
     @property
     def blocked(self) -> bool:
@@ -326,6 +327,8 @@ def gate_reasons(
         reasons.append("a:balancing_active")
     if view.offgrid_emergency:
         reasons.append("a:offgrid_emergency")
+    if view.import_guard_active:
+        reasons.append("k:import_guard")
     if view.write_active:
         reasons.append("a:write_active")
     if view.blocked:

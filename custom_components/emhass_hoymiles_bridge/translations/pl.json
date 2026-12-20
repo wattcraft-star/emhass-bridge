@@ -69,12 +69,20 @@
           "safe_mode_on_disarm": "Tryb bezpieczny przy rozbrojeniu (ustaw self-use przy przekroczeniu budżetu)",
           "offgrid_sensor": "Zewnętrzny sensor zaniku sieci (opcjonalnie)",
           "offgrid_invert": "Odwróć sens sensora off-grid",
-          "eps_safety_mode": "Akcja EPS w awarii"
+          "eps_safety_mode": "Akcja EPS w awarii",
+          "import_guard_threshold_w": "Próg ImportGuard [W]",
+          "import_guard_duration_s": "Czas przekroczenia przed akcją [s]",
+          "import_guard_cooldown_s": "Cooldown po akcji [s]",
+          "import_guard_max_override_s": "Maksymalny czas przejęcia [s]"
         },
         "data_description": {
           "offgrid_sensor": "Opcjonalny binarny sensor zaniku sieci (np. przekaźnik OSD). Puste = detekcja tylko z rejestrów falownika.",
           "offgrid_invert": "Włącz, jeśli sensor przyjmuje off/false przy braku sieci.",
-          "eps_safety_mode": "none = tylko diagnostyka (nic nie zapisuje); limit = zdejmij limit rozładowania; full = limit + tryb self-use. W tej wersji akcja jest tylko wyliczana i pokazywana w diagnostyce."
+          "eps_safety_mode": "none = tylko diagnostyka (nic nie zapisuje); limit = zdejmij limit rozładowania; full = limit + tryb self-use. W tej wersji akcja jest tylko wyliczana i pokazywana w diagnostyce.",
+          "import_guard_threshold_w": "0 = guard wyłączony. Ustaw nieco poniżej mocy przyłącza (np. 90%).",
+          "import_guard_duration_s": "Jak długo import musi przekraczać próg, zanim guard zadziała.",
+          "import_guard_cooldown_s": "Minimalny odstęp między epizodami guardu.",
+          "import_guard_max_override_s": "Po tym czasie guard oddaje sterowanie planowi, nawet bez powrotu warunków."
         }
       },
       "pricing": {
@@ -228,6 +236,9 @@
       },
       "price_guard": {
         "name": "Ochrona cenowa"
+      },
+      "import_guard": {
+        "name": "Import guard"
       }
     },
     "switch": {
@@ -251,6 +262,9 @@
       },
       "price_guard": {
         "name": "Ochrona cenowa"
+      },
+      "import_guard": {
+        "name": "Import guard"
       }
     },
     "number": {
@@ -376,6 +390,9 @@
       },
       "energy_ledger_revenue_today": {
         "name": "Przychód RCE dzisiaj"
+      },
+      "import_guard_headroom": {
+        "name": "Zapas mocy przyłącza"
       }
     }
   },

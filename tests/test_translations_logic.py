@@ -21,12 +21,12 @@ _ROOT = _HERE.parent / "custom_components" / "emhass_hoymiles_bridge"
 
 # Platformy już zmigrowane: platforma -> liczba unikalnych kluczy.
 PLATFORMS = {
-    "binary_sensor": 6,
+    "binary_sensor": 7,
     "select": 1,
     "button": 1,
-    "switch": 7,
+    "switch": 8,
     "number": 6,
-    "sensor": 31,
+    "sensor": 32,
 }
 
 PASSED = 0

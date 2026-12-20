@@ -314,6 +314,7 @@ class TransactionApplier:
             armed=hub.armed_on,
             balancing=hub.balancing_active,
             offgrid_emergency=hub.offgrid_emergency,
+            import_guard_active=hub.import_guard_active,
             write_active=hub.write_active,
             charge_pp_rb=to_float(
                 hub.get_state(

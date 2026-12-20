@@ -25,6 +25,7 @@ from .const import (
     ENTITY_AUTO_ARM,
     ENTITY_DYNAMIC_FLOOR_SEND,
     ENTITY_EV_AUTO,
+    ENTITY_IMPORT_GUARD_SWITCH,
     ENTITY_PRICE_GUARD_ENABLED,
     ENTITY_PV_FORECAST_ENABLED,
 )
@@ -78,6 +79,27 @@ class BridgeSwitch(BridgeSwitchBase, RestoreEntity):
             self._is_on = False
             self.async_write_ha_state()
             self.hub.notify()
+
+
+class BridgeImportGuardSwitch(BridgeSwitchBase):
+    """Przełącznik ImportGuard (opcja wpisu; zawsze dostępny)."""
+
+    _attr_translation_key = "import_guard"
+    _attr_unique_id = "emhass_hm_bridge_import_guard_enabled"
+    entity_id = ENTITY_IMPORT_GUARD_SWITCH
+    _attr_icon = "mdi:transmission-tower-import"
+
+    @property
+    def is_on(self) -> bool:
+        return self.hub.import_guard_enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.hub.async_set_import_guard_enabled(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.hub.async_set_import_guard_enabled(False)
+        self.async_write_ha_state()
 
 
 class BridgeEvAutoSwitch(BridgeSwitchBase):
@@ -233,6 +255,7 @@ async def async_setup_entry(
         [
             armed,
             auto_arm,
+            BridgeImportGuardSwitch(hub),
             BridgeEvAutoSwitch(hub),
             BridgePvForecastSwitch(hub),
             dynamic_floor_send,

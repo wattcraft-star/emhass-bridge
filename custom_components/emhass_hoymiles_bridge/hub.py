@@ -44,6 +44,7 @@ from . import engine
 from . import ev
 from . import energy_ledger
 from . import grid_guard
+from . import import_guard
 from . import load_forecast as load_forecast_logic
 from . import load_power as load_power_logic
 from . import pep_price_source
@@ -57,15 +58,26 @@ from .const import (
     BALANCING_ACTIVE_ENTITY,
     BALANCING_TX_ENTITY,
     BLOCKED_HW_MODES,
+    ENTITY_GRID_TOTAL_POWER,
     BMS_DATA_MAX_AGE_S,
     CONF_FIRMWARE_DEVICE,
     CONF_EMHASS_URL,
+    CONF_IMPORT_GUARD_COOLDOWN_S,
+    CONF_IMPORT_GUARD_DURATION_S,
+    CONF_IMPORT_GUARD_ENABLED,
+    CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+    CONF_IMPORT_GUARD_THRESHOLD_W,
     CONF_LOAD_EXCLUDE_ENTITIES,
     CONF_EPS_SAFETY_MODE,
     CONF_OFFGRID_INVERT,
     CONF_OFFGRID_SENSOR,
     CONF_OPTIMIZE_ACTION,
     CONF_OPTIMIZATION_STEP_MIN,
+    DEFAULT_IMPORT_GUARD_COOLDOWN_S,
+    DEFAULT_IMPORT_GUARD_DURATION_S,
+    DEFAULT_IMPORT_GUARD_ENABLED,
+    DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+    DEFAULT_IMPORT_GUARD_THRESHOLD_W,
     DEFAULT_LOAD_EXCLUDE_ENTITIES,
     DEFAULT_EPS_SAFETY_MODE,
     DEFAULT_OFFGRID_INVERT,
@@ -323,6 +335,9 @@ class BridgeHub:
         self._sell_tail_built_at: datetime | None = None
         # Off-grid: stan z detekcji zdarzeniowej (grid_guard + opcjonalny sensor).
         self._offgrid_state: grid_guard.OffGridState | None = None
+        # ImportGuard: stan maszyny i wynik ostatniej akcji.
+        self._import_guard_state = import_guard.ImportGuardState()
+        self._import_guard_action: str | None = None
         # Bilans godzinowy (Energy Ledger) trwały w Store.
         self._ledger_records: dict[str, dict] = {}
         self._ledger_hour: str | None = None
@@ -1034,6 +1049,121 @@ class BridgeHub:
                 snapshot_ok=self.hardware_mode_available(),
             )
         )
+
+    @property
+    def import_guard_threshold_w(self) -> float:
+        """Próg importu z sieci [W] z opcji (0 = guard wyłączony)."""
+        value = logic.to_float(
+            self.conf(CONF_IMPORT_GUARD_THRESHOLD_W, DEFAULT_IMPORT_GUARD_THRESHOLD_W),
+            0.0,
+        )
+        return max(value or 0.0, 0.0)
+
+    @property
+    def import_guard_enabled(self) -> bool:
+        """Czy guard jest włączony przełącznikiem (o ile próg > 0)."""
+        return bool(
+            self.conf(CONF_IMPORT_GUARD_ENABLED, DEFAULT_IMPORT_GUARD_ENABLED)
+        )
+
+    async def async_set_import_guard_enabled(self, value: bool) -> None:
+        """Zapisz włączenie guardu w opcjach (bez przeładowania)."""
+        entry = self.entry
+        options = {**entry.options, CONF_IMPORT_GUARD_ENABLED: bool(value)}
+        self.hass.config_entries.async_update_entry(entry, options=options)
+        self._cfg = {**entry.data, **options}
+        self._update_import_guard()
+        self.notify()
+
+    @property
+    def import_guard_config(self) -> import_guard.ImportGuardConfig:
+        """Parametry guardu z opcji wpisu (z bezpiecznymi domyślnymi)."""
+        threshold = self.import_guard_threshold_w
+        return import_guard.ImportGuardConfig(
+            threshold_w=threshold if threshold > 0 else 1.0,
+            duration_s=logic.to_float(
+                self.conf(CONF_IMPORT_GUARD_DURATION_S, DEFAULT_IMPORT_GUARD_DURATION_S),
+                DEFAULT_IMPORT_GUARD_DURATION_S,
+            ),
+            cooldown_s=logic.to_float(
+                self.conf(CONF_IMPORT_GUARD_COOLDOWN_S, DEFAULT_IMPORT_GUARD_COOLDOWN_S),
+                DEFAULT_IMPORT_GUARD_COOLDOWN_S,
+            ),
+            max_override_s=logic.to_float(
+                self.conf(
+                    CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+                    DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+                ),
+                DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+            ),
+        )
+
+    @property
+    def import_guard_state(self):
+        """Stan maszyny ImportGuard."""
+        return self._import_guard_state
+
+    @property
+    def import_guard_active(self) -> bool:
+        """Czy trwa epizod przejęty przez guard."""
+        return bool(self._import_guard_state.active)
+
+    def import_now_w(self) -> float | None:
+        """Bieżący pobór z sieci [W] (None = brak danych)."""
+        return logic.to_float(self.get_state(ENTITY_GRID_TOTAL_POWER), None)
+
+    @callback
+    def _update_import_guard(self) -> None:
+        """Ocena guardu. W tej fazie bez zapisów do falownika."""
+        threshold = self.import_guard_threshold_w
+        decision = import_guard.evaluate(
+            self._import_guard_state,
+            import_guard.ImportGuardSample(
+                import_w=self.import_now_w(),
+                pv_w=logic.to_float(
+                    self.get_state(
+                        "sensor.hoymiles_inverter_overview_pv_total_power"
+                    ),
+                    0.0,
+                )
+                or 0.0,
+                load_w=float(self.actual_load_power() or 0.0),
+                enabled=self.import_guard_enabled and threshold > 0,
+                offgrid=self.offgrid_emergency,
+            ),
+            time.time(),
+            self.import_guard_config,
+        )
+        self._import_guard_state = decision.state
+        if decision.action == import_guard.ACTION_TRIGGER:
+            self.hass.async_create_task(self._async_import_guard_action())
+
+    @property
+    def import_guard_action(self) -> str | None:
+        """Wynik ostatniej akcji guardu (self_use / skipped:… / failed:…)."""
+        return self._import_guard_action
+
+    async def _async_import_guard_action(self) -> None:
+        """Jedna akcja na epizod: przełącz falownik na self-use."""
+        if self.offgrid_emergency:
+            self._import_guard_action = "skipped:offgrid"
+            return
+        if self.balancing_active:
+            self._import_guard_action = "skipped:balancing"
+            return
+        if not self.armed_on:
+            self._import_guard_action = "skipped:disarmed"
+            return
+        try:
+            await self.hass.services.async_call(
+                DOMAIN,
+                "set_ems_mode",
+                {"option": "self_use"},
+                blocking=True,
+            )
+            self._import_guard_action = "self_use"
+        except Exception as err:  # noqa: BLE001 - guard nie może zepsuć mostu
+            self._import_guard_action = f"failed:{type(err).__name__}"
 
     def offgrid_watch_entities(self) -> frozenset[str]:
         """Encje, których zmiana wymaga natychmiastowej oceny off-grid."""
@@ -2567,6 +2697,7 @@ class BridgeHub:
             self.p_load_forecast_entity,
             *self.raw_watch_entities,
             *sorted(self.offgrid_watch_entities()),
+            ENTITY_GRID_TOTAL_POWER,
             BALANCING_ACTIVE_ENTITY,
         ]
         self._unsubs.append(
@@ -2623,6 +2754,8 @@ class BridgeHub:
         if event.data.get("entity_id") in self.offgrid_watch_entities():
             # Off-grid oceniamy natychmiast, bez throttlingu.
             self._update_offgrid_state()
+        if event.data.get("entity_id") == ENTITY_GRID_TOTAL_POWER:
+            self._update_import_guard()
         now = time.monotonic()
         elapsed = now - self._last_notify_mono
         if elapsed >= NOTIFY_MIN_INTERVAL_S:
@@ -2702,6 +2835,7 @@ class BridgeHub:
 
     def _handle_tick(self, now: datetime) -> None:
         self._update_offgrid_state()
+        self._update_import_guard()
         self.notify()
         # Migawka prognozy LOAD: zmiana doby albo ponowienie po błędzie.
         self.hass.loop.call_soon_threadsafe(

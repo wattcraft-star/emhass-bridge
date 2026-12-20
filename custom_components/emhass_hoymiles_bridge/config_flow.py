@@ -36,6 +36,10 @@ from .const import (
     CONF_OFFGRID_SENSOR,
     CONF_FIRMWARE_DEVICE,
     CONF_FIRMWARE_PREFIX,
+    CONF_IMPORT_GUARD_COOLDOWN_S,
+    CONF_IMPORT_GUARD_DURATION_S,
+    CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+    CONF_IMPORT_GUARD_THRESHOLD_W,
     CONF_INVERTER_RATED_POWER_KW,
     CONF_OPTIMIZE_ACTION,
     CONF_OPTIMIZE_HORIZON_H,
@@ -97,6 +101,10 @@ from .const import (
     DEFAULT_EMHASS_API_TOKEN,
     DEFAULT_EMHASS_URL,
     DEFAULT_FIRMWARE_PREFIX,
+    DEFAULT_IMPORT_GUARD_COOLDOWN_S,
+    DEFAULT_IMPORT_GUARD_DURATION_S,
+    DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+    DEFAULT_IMPORT_GUARD_THRESHOLD_W,
     DEFAULT_INVERTER_RATED_POWER_KW,
     DEFAULT_OPTIMIZE_ACTION,
     DEFAULT_POWER_DEADBAND_PP,
@@ -468,6 +476,22 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                     CONF_OFFGRID_INVERT: bool(
                         user_input.get(CONF_OFFGRID_INVERT, False)
                     ),
+                    CONF_IMPORT_GUARD_THRESHOLD_W: float(
+                        user_input.get(CONF_IMPORT_GUARD_THRESHOLD_W)
+                        or DEFAULT_IMPORT_GUARD_THRESHOLD_W
+                    ),
+                    CONF_IMPORT_GUARD_DURATION_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_DURATION_S)
+                        or DEFAULT_IMPORT_GUARD_DURATION_S
+                    ),
+                    CONF_IMPORT_GUARD_COOLDOWN_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_COOLDOWN_S)
+                        or DEFAULT_IMPORT_GUARD_COOLDOWN_S
+                    ),
+                    CONF_IMPORT_GUARD_MAX_OVERRIDE_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_MAX_OVERRIDE_S)
+                        or DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S
+                    ),
                     CONF_EPS_SAFETY_MODE: str(
                         user_input.get(CONF_EPS_SAFETY_MODE) or "none"
                     ),
@@ -584,6 +608,74 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                                 },
                             ],
                             mode="dropdown",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_THRESHOLD_W,
+                        default=float(
+                            current.get(
+                                CONF_IMPORT_GUARD_THRESHOLD_W,
+                                DEFAULT_IMPORT_GUARD_THRESHOLD_W,
+                            )
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=100000,
+                            step=100,
+                            mode="box",
+                            unit_of_measurement="W",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_DURATION_S,
+                        default=float(
+                            current.get(
+                                CONF_IMPORT_GUARD_DURATION_S,
+                                DEFAULT_IMPORT_GUARD_DURATION_S,
+                            )
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=600,
+                            step=1,
+                            mode="box",
+                            unit_of_measurement="s",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_COOLDOWN_S,
+                        default=float(
+                            current.get(
+                                CONF_IMPORT_GUARD_COOLDOWN_S,
+                                DEFAULT_IMPORT_GUARD_COOLDOWN_S,
+                            )
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=3600,
+                            step=30,
+                            mode="box",
+                            unit_of_measurement="s",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+                        default=float(
+                            current.get(
+                                CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+                                DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+                            )
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=60,
+                            max=86400,
+                            step=60,
+                            mode="box",
+                            unit_of_measurement="s",
                         )
                     ),
                 }

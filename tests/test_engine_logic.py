@@ -1065,6 +1065,12 @@ def test_mode_latch() -> None:
     )
 
 
+def test_import_guard_gate() -> None:
+    """ImportGuard blokuje transakcję planu własną bramką."""
+    reasons = gates(make_view(import_guard_active=True))
+    ok("k:import_guard" in reasons, "bramka import guard")
+
+
 def test_view_blocked_property() -> None:
     ok(make_view(hw_mode="unknown").blocked, "blocked: unknown")
     ok(make_view(hw_mode="off_grid").blocked, "blocked: off_grid")
@@ -1092,6 +1098,7 @@ def main() -> None:
     test_confirmed_writes()
     test_mode_latch()
     test_view_blocked_property()
+    test_import_guard_gate()
     print(f"OK — {PASS} asercji (E4: engine.py)")
 
 

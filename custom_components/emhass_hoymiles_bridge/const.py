@@ -537,6 +537,22 @@ DEFAULT_OFFGRID_INVERT = False
 CONF_EPS_SAFETY_MODE = "eps_safety_mode"
 DEFAULT_EPS_SAFETY_MODE = "none"
 ENTITY_OFFGRID = "binary_sensor.emhass_hm_bridge_offgrid"
+# ImportGuard: próg poboru z sieci [W] (0 = wyłączony) i encje diagnostyczne.
+CONF_IMPORT_GUARD_ENABLED = "import_guard_enabled"
+DEFAULT_IMPORT_GUARD_ENABLED = True
+CONF_IMPORT_GUARD_THRESHOLD_W = "import_guard_threshold_w"
+DEFAULT_IMPORT_GUARD_THRESHOLD_W = 0.0
+CONF_IMPORT_GUARD_DURATION_S = "import_guard_duration_s"
+DEFAULT_IMPORT_GUARD_DURATION_S = 15.0
+CONF_IMPORT_GUARD_COOLDOWN_S = "import_guard_cooldown_s"
+DEFAULT_IMPORT_GUARD_COOLDOWN_S = 300.0
+CONF_IMPORT_GUARD_MAX_OVERRIDE_S = "import_guard_max_override_s"
+DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S = 1800.0
+ENTITY_IMPORT_GUARD_SWITCH = "switch.emhass_hm_bridge_import_guard"
+ENTITY_IMPORT_GUARD = "binary_sensor.emhass_hm_bridge_import_guard"
+ENTITY_IMPORT_GUARD_HEADROOM = "sensor.emhass_hm_bridge_import_guard_headroom"
+# Moc sieci i PV czytane przez guard (encje firmware'u).
+ENTITY_GRID_TOTAL_POWER = "sensor.hoymiles_inverter_overview_grid_total_active_power"
 # Rekord b2 transakcji balansowania: przedłuża własność EMS poza czas
 # działania skryptów (hold nie jest skryptem).
 BALANCING_TX_ENTITY = "sensor.hoymiles_battery_balancing_transaction"
@@ -768,6 +784,8 @@ LIVE_OPTION_KEYS = (
     CONF_PRICE_GUARD_MIN_SELL,
     CONF_PRICE_GUARD_MAX_BUY,
     CONF_LOAD_EXCLUDE_ENTITIES,
+    CONF_IMPORT_GUARD_THRESHOLD_W,
+    CONF_IMPORT_GUARD_ENABLED,
 )
 
 # Uspokojenie oceny transakcji po publikacji nowego planu EMHASS (sekundy).
