@@ -32142,10 +32142,13 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
     const state = this._state();
     const attrs = state?.attributes || {};
     const months = attrs.miesiace && typeof attrs.miesiace === "object" ? attrs.miesiace : {};
-    const keys = Object.keys(months).sort().slice(-Math.max(1, Number(this._config.months) || 13));
-    const max = Math.max(1, ...keys.map((key) => Math.abs(this._num(months[key]?.netto))));
+    const days = attrs.dni && typeof attrs.dni === "object" ? attrs.dni : {};
+    if (!this._range) this._range = "months";
+    const series = this._range === "days" ? days : months;
+    const keys = Object.keys(series).sort().slice(-Math.max(1, this._range === "days" ? 30 : Number(this._config.months) || 13));
+    const max = Math.max(1, ...keys.map((key) => Math.abs(this._num(series[key]?.netto))));
     const bars = keys.map((key) => {
-      const value = this._num(months[key]?.netto);
+      const value = this._num(series[key]?.netto);
       const height = Math.max(2, (Math.abs(value) / max) * 64);
       return `<div class="bar${value < 0 ? " neg" : ""}" title="${key}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${key.slice(5)}</small></div>`;
     }).join("");
@@ -32180,13 +32183,19 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         .bar small { color: var(--hoymiles-aurora-muted); font-size:8px; margin-top:3px; }
         .empty { color: var(--hoymiles-aurora-muted); font-size:12px; margin-top:14px; }
         .note { color: var(--hoymiles-aurora-muted); font-size:10px; line-height:1.4; margin-top:10px; }
+        .ranges { display:inline-flex; gap:4px; }
+        .ranges button { background:transparent; border:1px solid rgba(136,181,210,.22); border-radius:999px; color:var(--hoymiles-aurora-muted); cursor:pointer; font:inherit; font-size:9px; padding:2px 7px; }
+        .ranges button[aria-pressed="true"] { border-color:rgba(88,214,255,.5); color:#58d6ff; }
       </style>
       <ha-card>
         <div class="top">
           <div><h2>${title}</h2><div class="sub">${pl ? "Koszt, przychód i praca baterii" : "Cost, revenue and battery work"}</div></div>
           <span class="badge ${badgeClass}">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span>
+          <span class="ranges"><button type="button" data-range="months" aria-pressed="${this._range === "months"}">13 ${pl ? "mies." : "mo"}</button><button type="button" data-range="days" aria-pressed="${this._range === "days"}">30 ${pl ? "dni" : "days"}</button></span>
         </div>
         <div class="tiles">
+          ${tile(pl ? "Import miesiąc" : "Import month", this._num(attrs.import_miesiac).toFixed(1), "kWh")}
+          ${tile(pl ? "Eksport miesiąc" : "Export month", this._num(attrs.eksport_miesiac).toFixed(1), "kWh")}
           ${tile(pl ? "Koszt dziś" : "Cost today", this._money(attrs.koszt))}
           ${tile(pl ? "Przychód dziś" : "Revenue today", this._money(state?.state))}
           ${tile(pl ? "Netto miesiąc" : "Month net", this._money(attrs.netto_miesiac))}
@@ -32197,6 +32206,12 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         ${keys.length ? `<div class="chart">${bars}</div>` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
         <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}<br>${pl ? "Ostatnia aktualizacja" : "Last update"}: ${updated}</div>
       </ha-card>`;
+    this.shadowRoot.querySelectorAll("[data-range]").forEach((button) => {
+      button.addEventListener("click", () => {
+        this._range = button.dataset.range;
+        this._render();
+      });
+    });
   }
 
   getCardSize() { return 4; }

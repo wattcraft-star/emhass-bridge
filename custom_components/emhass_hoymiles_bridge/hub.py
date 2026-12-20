@@ -1237,6 +1237,14 @@ class BridgeHub:
         month = energy_ledger.sum_records(
             self._ledger_records, energy_ledger.month_prefix(moment)
         )
+        days: dict[str, dict[str, float]] = {}
+        for prefix in sorted({key[:10] for key in self._ledger_records})[-30:]:
+            total = energy_ledger.sum_records(self._ledger_records, prefix)
+            days[prefix] = {
+                "koszt": round(total.cost, 2),
+                "przychod": round(total.revenue, 2),
+                "netto": round(total.net, 2),
+            }
         months: dict[str, dict[str, float]] = {}
         for prefix in sorted({key[:7] for key in self._ledger_records}):
             total = energy_ledger.sum_records(self._ledger_records, prefix)
@@ -1266,6 +1274,8 @@ class BridgeHub:
                     if month.export_kwh > 0
                     else 0.0
                 ),
+                "import_kwh": round(month.import_kwh, 2),
+                "eksport_kwh": round(month.export_kwh, 2),
                 "bateria_ladowanie_kwh": round(month.battery_charge_kwh, 2),
                 "bateria_rozladowanie_kwh": round(month.battery_discharge_kwh, 2),
                 "szacowana_oszczednosc": energy_ledger.battery_savings(
@@ -1282,6 +1292,7 @@ class BridgeHub:
                 **self._ledger_quality(energy_ledger.month_prefix(moment)),
             },
             "miesiace": months,
+            "dni": days,
         }
 
     def floor_soc_base(self) -> float:

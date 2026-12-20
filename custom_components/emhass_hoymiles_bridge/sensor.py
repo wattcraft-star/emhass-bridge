@@ -1586,7 +1586,10 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
                 "szacowana_oszczednosc", 0.0
             ),
             "metoda_oszczednosci": month.get("metoda_oszczednosci"),
+            "import_miesiac": month.get("import_kwh", 0.0),
+            "eksport_miesiac": month.get("eksport_kwh", 0.0),
             "miesiace": summary["miesiace"],
+            "dni": summary.get("dni", {}),
         }
 
     @callback
