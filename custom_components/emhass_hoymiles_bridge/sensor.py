@@ -75,6 +75,7 @@ from .const import (
     RAW_EMS_MAXIMUM_DISCHARGE_POWER_READBACK,
     RAW_EMS_MODE_READBACK_CODE,
 )
+from . import energy_ledger
 from .entity import BridgeEntity
 from .hub import BridgeHub
 
@@ -1509,6 +1510,96 @@ class BridgeBalancingShadowSensor(BridgeEntity, SensorEntity):
         )
 
 
+class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity):
+    """Dzienny przychód ze sprzedaży; koszt i netto w atrybutach."""
+
+    _attr_translation_key = "energy_ledger_revenue_today"
+    _attr_has_entity_name = True
+    _attr_unique_id = "emhass_hm_bridge_energy_ledger_revenue_today"
+    entity_id = "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
+    _attr_icon = "mdi:cash-plus"
+    _attr_native_unit_of_measurement = "PLN"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+
+    def __init__(self, hub: BridgeHub) -> None:
+        super().__init__(hub)
+        self._revenue = 0.0
+        self._cost = 0.0
+        self._day: str | None = None
+        self._import_base: float | None = None
+        self._export_base: float | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last is not None:
+            self._revenue = logic.to_float(last.state, 0.0) or 0.0
+            self._cost = logic.to_float(last.attributes.get("koszt"), 0.0) or 0.0
+            self._day = last.attributes.get("dzien")
+            self._import_base = logic.to_float(
+                last.attributes.get("import_baza_kwh"), None
+            )
+            self._export_base = logic.to_float(
+                last.attributes.get("eksport_baza_kwh"), None
+            )
+        self._advance()
+
+    @property
+    def native_value(self) -> float:
+        return round(self._revenue, 2)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "dzien": self._day,
+            "koszt": round(self._cost, 2),
+            "netto": round(self._revenue - self._cost, 2),
+            "import_baza_kwh": self._import_base,
+            "eksport_baza_kwh": self._export_base,
+        }
+
+    @callback
+    def _handle_update(self) -> None:
+        self._advance()
+        self.async_write_ha_state()
+
+    def _price(self, entity_id: str) -> float:
+        return logic.to_float(self.hub.get_state(entity_id), 0.0)
+
+    def _advance(self) -> None:
+        today = dt_util.now().date().isoformat()
+        imported = logic.to_float(
+            self.hub.get_state("sensor.hoymiles_inverter_grid_energy_buy_today"), None
+        )
+        exported = logic.to_float(
+            self.hub.get_state("sensor.hoymiles_inverter_grid_energy_sell_today"), None
+        )
+        if imported is None or exported is None:
+            return
+        if energy_ledger.day_changed(self._day, today):
+            self._day = today
+            self._cost = 0.0
+            self._revenue = 0.0
+            self._import_base = imported
+            self._export_base = exported
+            return
+        if self._import_base is None or self._export_base is None:
+            self._import_base = imported
+            self._export_base = exported
+            return
+        delta = energy_ledger.settle(
+            energy_ledger.counter_delta(self._import_base, imported),
+            energy_ledger.counter_delta(self._export_base, exported),
+            self._price("sensor.emhass_hm_bridge_price_forecast"),
+            self._price("sensor.emhass_hm_bridge_sell_price"),
+        )
+        self._cost += delta.cost
+        self._revenue += delta.revenue
+        self._import_base = imported
+        self._export_base = exported
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -1545,6 +1636,7 @@ async def async_setup_entry(
             BridgePepSellPriceSensor(hub),
             BridgeEvPowerSensor(hub),
             BridgePowerLoadNoVarLoadsSensor(hub),
+            BridgeEnergyLedgerRevenueSensor(hub),
             BridgePlannedProfitCurrentSlotSensor(hub),
             BridgePlannedProfitHorizonSensor(hub),
             BridgePlannedProfit24hSensor(hub),

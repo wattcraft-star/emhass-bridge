@@ -373,6 +373,9 @@
       },
       "balancing_shadow": {
         "name": "Balancing shadow"
+      },
+      "energy_ledger_revenue_today": {
+        "name": "Energy ledger revenue today"
       }
     }
   },

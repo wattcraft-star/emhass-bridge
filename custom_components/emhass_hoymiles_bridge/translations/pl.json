@@ -373,6 +373,9 @@
       },
       "balancing_shadow": {
         "name": "Cień balansowania"
+      },
+      "energy_ledger_revenue_today": {
+        "name": "Przychód RCE dzisiaj"
       }
     }
   },

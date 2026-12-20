@@ -467,7 +467,8 @@
                   "name": "Planowana",
                   "color": "#FFD44A"
                 }
-              ]
+              ],
+              "history_inspect": true
             },
             {
               "type": "custom:hoymiles-zebra-entities-card",
@@ -1377,7 +1378,8 @@
                         "name": "Minimum",
                         "color": "#00B0FF"
                       }
-                    ]
+                    ],
+                    "history_inspect": true
                   }
                 ]
               }
@@ -1511,7 +1513,8 @@
               "rows": [
                 {
                   "label_pl": "Przychód RCE dzisiaj",
-                  "label_en": "RCE revenue today"
+                  "label_en": "RCE revenue today",
+                  "entity": "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
                 },
                 {
                   "label_pl": "Autokonsumpcja PV",
@@ -1706,7 +1709,8 @@
                         "name": "L3",
                         "color": "#00B0FF"
                       }
-                    ]
+                    ],
+                    "history_inspect": true
                   }
                 ]
               }
@@ -1974,7 +1978,8 @@
               "name": "L3",
               "color": "#00B0FF"
             }
-          ]
+          ],
+          "history_inspect": true
         },
         {
           "type": "custom:hoymiles-zebra-entities-card",
@@ -2251,7 +2256,8 @@
               "name": "Złącze generatora",
               "color": "#D500F9"
             }
-          ]
+          ],
+          "history_inspect": true
         },
         {
           "type": "custom:hoymiles-zebra-entities-card",
@@ -3346,7 +3352,8 @@
                         "name": "Wnętrze falownika (CAV)",
                         "color": "#D500F9"
                       }
-                    ]
+                    ],
+                    "history_inspect": true
                   }
                 ]
               }
