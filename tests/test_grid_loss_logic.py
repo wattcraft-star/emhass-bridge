@@ -270,6 +270,12 @@ def main() -> None:
         "EPS: raz na epizod",
     )
 
+    # --- znak mocy sieci (firmware: + eksport, − import) ---
+    ok(grid_guard.import_power_w(-2000) == 2000, "import: znak dodatni")
+    ok(grid_guard.import_power_w(1500) == -1500, "eksport: ujemny import")
+    ok(grid_guard.import_power_w(None) is None, "brak danych -> None")
+    ok(grid_guard.import_power_w("unknown") is None, "unknown -> None")
+
     print(f"OK  ({PASS} asercji)")
 
 

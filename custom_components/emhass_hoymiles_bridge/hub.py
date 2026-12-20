@@ -1153,8 +1153,8 @@ class BridgeHub:
         return bool(self._import_guard_state.active)
 
     def import_now_w(self) -> float | None:
-        """Bieżący pobór z sieci [W] (None = brak danych)."""
-        return logic.to_float(self.get_state(ENTITY_GRID_TOTAL_POWER), None)
+        """Bieżący pobór z sieci [W], dodatni przy imporcie (None = brak)."""
+        return grid_guard.import_power_w(self.get_state(ENTITY_GRID_TOTAL_POWER))
 
     @callback
     def _update_import_guard(self) -> None:

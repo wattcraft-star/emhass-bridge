@@ -16,6 +16,17 @@ from dataclasses import dataclass, field
 from typing import Any, Sequence
 
 GRID_LOSS_VOLTAGE_THRESHOLD_V = 50.0
+
+
+def import_power_w(grid_power_w: Any) -> float | None:
+    """Moc pobierana z sieci [W], dodatnia przy imporcie.
+
+    Firmware Hoymiles raportuje moc sieci dodatnią przy eksporcie, a ujemną
+    przy imporcie (parytet ``power_balance.py``), więc odwracamy znak.
+    Zwraca None przy braku danych.
+    """
+    value = _to_float(grid_power_w, None)
+    return None if value is None else -value
 GRID_LOSS_WORK_STATUS_ISLAND = "Praca wyspowa"
 GRID_LOSS_DSP_FAULT_MARKER = "Zanik sieci"
 OFFGRID_CLEAR_AFTER_S = 60.0

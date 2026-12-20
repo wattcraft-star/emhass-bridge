@@ -112,9 +112,14 @@ class BridgeImportGuardBinarySensor(BridgeBinarySensorBase):
             "import_w": imported,
             "prog_w": threshold,
             "zapas_w": (
-                round(threshold - imported, 1)
+                round(min(max(threshold - imported, 0.0), threshold), 1)
                 if imported is not None and threshold > 0
                 else None
+            ),
+            "eksport_w": (
+                round(-imported, 1)
+                if imported is not None and imported < 0
+                else 0.0
             ),
             "akcja": state.last_action,
             "powod": state.last_reason,
