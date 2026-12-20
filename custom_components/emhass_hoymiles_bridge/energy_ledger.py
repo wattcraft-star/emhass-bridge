@@ -12,6 +12,8 @@ class LedgerDelta:
     export_kwh: float = 0.0
     cost: float = 0.0
     revenue: float = 0.0
+    battery_charge_kwh: float = 0.0
+    battery_discharge_kwh: float = 0.0
 
     @property
     def net(self) -> float:
@@ -64,6 +66,12 @@ def add(left: LedgerDelta, right: LedgerDelta) -> LedgerDelta:
         export_kwh=round(left.export_kwh + right.export_kwh, 4),
         cost=round(left.cost + right.cost, 4),
         revenue=round(left.revenue + right.revenue, 4),
+        battery_charge_kwh=round(
+            left.battery_charge_kwh + right.battery_charge_kwh, 4
+        ),
+        battery_discharge_kwh=round(
+            left.battery_discharge_kwh + right.battery_discharge_kwh, 4
+        ),
     )
 
 
@@ -92,6 +100,10 @@ def empty_record(key: str) -> dict:
         "grid_samples": 0,
         "offgrid_samples": 0,
         "status": "ok",
+        "battery_charge_kwh": 0.0,
+        "battery_discharge_kwh": 0.0,
+        "cheap_import_kwh": 0.0,
+        "peak_import_kwh": 0.0,
         "final": False,
     }
 
@@ -130,8 +142,18 @@ def add_flow(
     buy_price: object = 0.0,
     sell_price: object = 0.0,
     grid_connected: bool = True,
+    battery_charge_kwh: object = 0.0,
+    battery_discharge_kwh: object = 0.0,
+    cheap_threshold: object = None,
 ) -> dict:
     """Dodaj przyrost energii i próbkę ceny do rekordu godzinowego."""
+    imported = delta.import_kwh
+    threshold = _number(cheap_threshold)
+    cheap = (
+        imported
+        if threshold is not None and _price(buy_price) <= threshold
+        else 0.0
+    )
     updated = {
         **record,
         "import_kwh": round(
@@ -151,6 +173,24 @@ def add_flow(
         + (1 if grid_connected else 0),
         "offgrid_samples": int(record.get("offgrid_samples") or 0)
         + (0 if grid_connected else 1),
+        "battery_charge_kwh": round(
+            (_number(record.get("battery_charge_kwh")) or 0.0)
+            + max(_number(battery_charge_kwh) or 0.0, 0.0),
+            4,
+        ),
+        "battery_discharge_kwh": round(
+            (_number(record.get("battery_discharge_kwh")) or 0.0)
+            + max(_number(battery_discharge_kwh) or 0.0, 0.0),
+            4,
+        ),
+        "cheap_import_kwh": round(
+            (_number(record.get("cheap_import_kwh")) or 0.0) + cheap, 4
+        ),
+        "peak_import_kwh": round(
+            (_number(record.get("peak_import_kwh")) or 0.0)
+            + max(imported - cheap, 0.0),
+            4,
+        ),
         # Nowa próbka otwiera godzinę ponownie (późny przyrost).
         "final": False,
     }
@@ -168,6 +208,10 @@ def upgrade_record(record: dict) -> dict:
         upgraded = dict(record)
         upgraded.setdefault("grid_samples", int(upgraded.get("samples") or 0))
         upgraded.setdefault("offgrid_samples", 0)
+        upgraded.setdefault("battery_charge_kwh", 0.0)
+        upgraded.setdefault("battery_discharge_kwh", 0.0)
+        upgraded.setdefault("cheap_import_kwh", 0.0)
+        upgraded.setdefault("peak_import_kwh", 0.0)
         return _priced(upgraded)
     upgraded = {**empty_record(str(record.get("hour") or "")), **record}
     imported = _number(record.get("import_kwh")) or 0.0

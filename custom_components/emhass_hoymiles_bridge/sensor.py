@@ -1529,6 +1529,8 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
         self._day: str | None = None
         self._import_base: float | None = None
         self._export_base: float | None = None
+        self._charge_base: float | None = None
+        self._discharge_base: float | None = None
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -1542,6 +1544,12 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             )
             self._export_base = logic.to_float(
                 last.attributes.get("eksport_baza_kwh"), None
+            )
+            self._charge_base = logic.to_float(
+                last.attributes.get("ladowanie_baza_kwh"), None
+            )
+            self._discharge_base = logic.to_float(
+                last.attributes.get("rozladowanie_baza_kwh"), None
             )
         self._advance()
 
@@ -1559,6 +1567,8 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             "netto": round(self._revenue - self._cost, 2),
             "import_baza_kwh": self._import_base,
             "eksport_baza_kwh": self._export_base,
+            "ladowanie_baza_kwh": self._charge_base,
+            "rozladowanie_baza_kwh": self._discharge_base,
             "koszt_miesiac": month["koszt"],
             "przychod_miesiac": month["przychod"],
             "netto_miesiac": month["netto"],
@@ -1585,17 +1595,59 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
         )
         if imported is None or exported is None:
             return
+        charged = logic.to_float(
+            self.hub.get_state("sensor.hoymiles_inverter_battery_charge_energy_today"),
+            None,
+        )
+        discharged = logic.to_float(
+            self.hub.get_state(
+                "sensor.hoymiles_inverter_battery_discharge_energy_today"
+            ),
+            None,
+        )
         if energy_ledger.day_changed(self._day, today):
             self._day = today
             self._cost = 0.0
             self._revenue = 0.0
             self._import_base = imported
             self._export_base = exported
+            self._charge_base = charged
+            self._discharge_base = discharged
             return
         if self._import_base is None or self._export_base is None:
             self._import_base = imported
             self._export_base = exported
+            self._charge_base = charged
+            self._discharge_base = discharged
             return
+        charge_delta = (
+            energy_ledger.counter_delta(self._charge_base, charged)
+            if charged is not None and self._charge_base is not None
+            else 0.0
+        )
+        discharge_delta = (
+            energy_ledger.counter_delta(self._discharge_base, discharged)
+            if discharged is not None and self._discharge_base is not None
+            else 0.0
+        )
+        if charged is not None:
+            self._charge_base = charged
+        if discharged is not None:
+            self._discharge_base = discharged
+        metadata = (
+            self.hass.states.get("sensor.emhass_hm_bridge_price_forecast").attributes.get(
+                "metadata"
+            )
+            if self.hass.states.get("sensor.emhass_hm_bridge_price_forecast")
+            else None
+        ) or {}
+        buy_min = logic.to_float(metadata.get("buy_min"), None)
+        buy_max = logic.to_float(metadata.get("buy_max"), None)
+        cheap_threshold = (
+            (buy_min + buy_max) / 2
+            if buy_min is not None and buy_max is not None and buy_max > buy_min
+            else None
+        )
         buy_price = self._price("sensor.emhass_hm_bridge_price_forecast")
         sell_price = self._price("sensor.emhass_hm_bridge_sell_price")
         delta = energy_ledger.settle(
@@ -1608,7 +1660,14 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
         self._revenue += delta.revenue
         self._import_base = imported
         self._export_base = exported
-        self.hub.record_ledger_delta(delta, buy_price, sell_price)
+        self.hub.record_ledger_delta(
+            delta,
+            buy_price,
+            sell_price,
+            battery_charge_kwh=charge_delta,
+            battery_discharge_kwh=discharge_delta,
+            cheap_threshold=cheap_threshold,
+        )
 
 
 async def async_setup_entry(

@@ -1171,6 +1171,9 @@ class BridgeHub:
         buy_price: float = 0.0,
         sell_price: float = 0.0,
         now: datetime | None = None,
+        battery_charge_kwh: float = 0.0,
+        battery_discharge_kwh: float = 0.0,
+        cheap_threshold: float | None = None,
     ) -> None:
         """Dopisz przyrost energii i próbkę ceny do rekordu bieżącej godziny."""
         moment = now or dt_util.now()
@@ -1191,6 +1194,9 @@ class BridgeHub:
             buy_price,
             sell_price,
             grid_connected=not self.offgrid_emergency,
+            battery_charge_kwh=battery_charge_kwh,
+            battery_discharge_kwh=battery_discharge_kwh,
+            cheap_threshold=cheap_threshold,
         )
         self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
@@ -1241,6 +1247,18 @@ class BridgeHub:
                 "koszt": round(month.cost, 2),
                 "przychod": round(month.revenue, 2),
                 "netto": round(month.net, 2),
+                "srednia_zakup": (
+                    round(month.cost / month.import_kwh, 3)
+                    if month.import_kwh > 0
+                    else 0.0
+                ),
+                "srednia_sprzedaz": (
+                    round(month.revenue / month.export_kwh, 3)
+                    if month.export_kwh > 0
+                    else 0.0
+                ),
+                "bateria_ladowanie_kwh": round(month.battery_charge_kwh, 2),
+                "bateria_rozladowanie_kwh": round(month.battery_discharge_kwh, 2),
                 **self._ledger_quality(energy_ledger.month_prefix(moment)),
             },
             "miesiace": months,

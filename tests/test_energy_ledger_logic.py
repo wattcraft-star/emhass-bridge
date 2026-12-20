@@ -103,6 +103,42 @@ legacy = el.upgrade_record(
 )
 check("migracja v2: status ok", legacy["status"] == "ok")
 
+cheap = el.add_flow(
+    el.empty_record("2026-12-20T17"),
+    el.settle(2.0, 0.0, 0.5, 0.0),
+    0.5,
+    0.0,
+    cheap_threshold=1.0,
+)
+check(
+    "tania strefa: cały import tani",
+    cheap["cheap_import_kwh"] == 2.0 and cheap["peak_import_kwh"] == 0.0,
+)
+peak = el.add_flow(
+    el.empty_record("2026-12-20T18"),
+    el.settle(2.0, 0.0, 1.5, 0.0),
+    1.5,
+    0.0,
+    cheap_threshold=1.0,
+)
+check(
+    "droga strefa: cały import drogi",
+    peak["peak_import_kwh"] == 2.0 and peak["cheap_import_kwh"] == 0.0,
+)
+battery = el.add_flow(
+    el.empty_record("2026-12-20T19"),
+    el.settle(0.0, 0.0, 0.0, 0.0),
+    0.0,
+    0.0,
+    battery_charge_kwh=1.5,
+    battery_discharge_kwh=2.5,
+)
+check(
+    "bateria w rekordzie",
+    battery["battery_charge_kwh"] == 1.5
+    and battery["battery_discharge_kwh"] == 2.5,
+)
+
 records = {
     "2026-12-20T14": record,
     "2026-12-20T15": el.add_flow(
