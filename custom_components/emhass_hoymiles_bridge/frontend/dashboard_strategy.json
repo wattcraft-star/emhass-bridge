@@ -1896,9 +1896,8 @@
               ]
             },
             {
-              "type": "markdown",
-              "title": "Bilans miesięczny (Energy Ledger)",
-              "content": "{% set s = state_attr('sensor.emhass_hm_bridge_energy_ledger_revenue_today', 'miesiace') or {} %}\n**Bilans miesięczny**\n{% for m, v in s.items() %}- **{{ m }}:** koszt {{ v.koszt }} zł · przychód {{ v.przychod }} zł · netto {{ v.netto }} zł\n{% endfor %}{% if not s %}Brak danych miesięcznych — bilans zbiera się od wdrożenia.{% endif %}"
+              "type": "custom:hoymiles-energy-ledger-card",
+              "entity": "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
             }
           ]
         }

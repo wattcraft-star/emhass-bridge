@@ -32072,3 +32072,105 @@ class HoymilesAuroraProfitCard extends HTMLElement {
 }
 if(!customElements.get("hoymiles-aurora-profit-card"))customElements.define("hoymiles-aurora-profit-card",HoymilesAuroraProfitCard);
 if (!window.customCards.some(card => card.type === "hoymiles-aurora-profit-card")) window.customCards.push({type:"hoymiles-aurora-profit-card",name:"Hoymiles Aurora Earnings",description:"Archived net energy economics",preview:false});
+
+class HoymilesEnergyLedgerCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._config = null;
+    this._hass = null;
+  }
+
+  setConfig(config) {
+    this._config = {
+      entity: "sensor.emhass_hm_bridge_energy_ledger_revenue_today",
+      months: 13,
+      title: "",
+      ...(config || {}),
+    };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+  }
+
+  _pl() {
+    return String(this._hass?.locale?.language ?? this._hass?.language ?? "en")
+      .toLowerCase().startsWith("pl");
+  }
+
+  _num(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+  }
+
+  _money(value) {
+    return `${this._num(value).toFixed(2).replace(".", ",")} zł`;
+  }
+
+  _state() {
+    return this._hass?.states?.[this._config?.entity];
+  }
+
+  _render() {
+    if (!this._config || !this.shadowRoot) return;
+    const pl = this._pl();
+    const state = this._state();
+    const attrs = state?.attributes || {};
+    const months = attrs.miesiace && typeof attrs.miesiace === "object" ? attrs.miesiace : {};
+    const keys = Object.keys(months).sort().slice(-Math.max(1, Number(this._config.months) || 13));
+    const max = Math.max(1, ...keys.map((key) => Math.abs(this._num(months[key]?.netto))));
+    const bars = keys.map((key) => {
+      const value = this._num(months[key]?.netto);
+      const height = Math.max(2, (Math.abs(value) / max) * 64);
+      return `<div class="bar${value < 0 ? " neg" : ""}" title="${key}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${key.slice(5)}</small></div>`;
+    }).join("");
+    const tile = (label, value, unit = "zł") => `<div class="tile"><small>${label}</small><strong>${value}</strong><em>${unit}</em></div>`;
+    const title = this._config.title || (pl ? "Bilans energii" : "Energy ledger");
+    const quality = this._num(attrs.jakosc_miesiac);
+    this.shadowRoot.innerHTML = `
+      <style>
+        ${HOYMILES_AURORA_THEME_CSS}
+        :host { display:block; --hoymiles-aurora-surface: ${HOYMILES_AURORA_BLUE_SURFACE}; }
+        ha-card { background: var(--hoymiles-aurora-surface); border:1px solid var(--hoymiles-aurora-border); border-radius: var(--ha-card-border-radius); box-shadow: var(--hoymiles-aurora-shadow); color: var(--hoymiles-aurora-text); padding:16px; }
+        h2 { font-size:16px; margin:0 0 2px; }
+        .sub { color: var(--hoymiles-aurora-muted); font-size:11px; }
+        .badge { border:1px solid rgba(88,214,255,.35); border-radius:999px; color:#58d6ff; font-size:10px; padding:2px 8px; }
+        .top { align-items:center; display:flex; gap:10px; justify-content:space-between; }
+        .tiles { display:grid; gap:8px; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); margin-top:14px; }
+        .tile { background:rgba(88,181,210,.07); border:1px solid rgba(136,181,210,.16); border-radius:12px; padding:8px 10px; }
+        .tile small { color: var(--hoymiles-aurora-muted); display:block; font-size:9px; }
+        .tile strong { font-size:15px; }
+        .tile em { color: var(--hoymiles-aurora-muted); font-size:9px; font-style:normal; margin-left:3px; }
+        .chart { align-items:flex-end; display:flex; gap:5px; height:92px; margin-top:14px; overflow-x:auto; }
+        .bar { align-items:center; display:flex; flex:1 1 22px; flex-direction:column; justify-content:flex-end; min-width:18px; }
+        .bar span { background: linear-gradient(180deg,#58d6ff,#2b7fa8); border-radius:3px 3px 0 0; display:block; width:100%; }
+        .bar.neg span { background: linear-gradient(180deg,#ff617d,#a83348); }
+        .bar small { color: var(--hoymiles-aurora-muted); font-size:8px; margin-top:3px; }
+        .empty { color: var(--hoymiles-aurora-muted); font-size:12px; margin-top:14px; }
+        .note { color: var(--hoymiles-aurora-muted); font-size:10px; line-height:1.4; margin-top:10px; }
+      </style>
+      <ha-card>
+        <div class="top">
+          <div><h2>${title}</h2><div class="sub">${pl ? "Koszt, przychód i praca baterii" : "Cost, revenue and battery work"}</div></div>
+          <span class="badge">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span>
+        </div>
+        <div class="tiles">
+          ${tile(pl ? "Koszt dziś" : "Cost today", this._money(attrs.koszt))}
+          ${tile(pl ? "Przychód dziś" : "Revenue today", this._money(state?.state))}
+          ${tile(pl ? "Netto miesiąc" : "Month net", this._money(attrs.netto_miesiac))}
+          ${tile(pl ? "Średnia zakupu" : "Avg buy", this._num(attrs.srednia_zakup_miesiac).toFixed(3), "zł/kWh")}
+          ${tile(pl ? "Średnia sprzedaży" : "Avg sell", this._num(attrs.srednia_sprzedaz_miesiac).toFixed(3), "zł/kWh")}
+          ${tile(pl ? "Oszczędność baterii" : "Battery savings", this._money(attrs.szacowana_oszczednosc_miesiac))}
+        </div>
+        ${keys.length ? `<div class="chart">${bars}</div>` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
+        <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}</div>
+      </ha-card>`;
+  }
+
+  getCardSize() { return 4; }
+}
+if (!customElements.get("hoymiles-energy-ledger-card")) customElements.define("hoymiles-energy-ledger-card", HoymilesEnergyLedgerCard);
+if (!window.customCards.some((card) => card.type === "hoymiles-energy-ledger-card")) window.customCards.push({ type: "hoymiles-energy-ledger-card", name: "Hoymiles Energy Ledger", description: "Daily and monthly energy cost ledger", preview: false });
