@@ -1893,11 +1893,11 @@
                     ]
                   }
                 }
-              ]
-            },
-            {
-              "type": "custom:hoymiles-energy-ledger-card",
-              "entity": "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
+              ],
+              "footer_card": {
+                "type": "custom:hoymiles-energy-ledger-card",
+                "entity": "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
+              }
             }
           ]
         }

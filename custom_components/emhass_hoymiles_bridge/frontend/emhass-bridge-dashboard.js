@@ -25059,6 +25059,7 @@ class HoymilesAuroraCompactPageCard extends HTMLElement {
     this._periodKey = "power24h";
     this._historyChild = null;
     this._historyRenderVersion = 0;
+    this._footerMounting = false;
     this._configSignature = "";
   }
 
@@ -25893,6 +25894,26 @@ class HoymilesAuroraCompactPageCard extends HTMLElement {
     if (this._hass) child.hass = this._hass;
     host.append(child);
     this._children.push(child);
+    void this._mountFooterCard(host);
+  }
+
+  async _mountFooterCard(host) {
+    const config = this._config?.footer_card;
+    if (!config || this._footerMounting) return;
+    if (host.querySelector("[data-footer-card]")) return;
+    this._footerMounting = true;
+    try {
+      const helpers = await window.loadCardHelpers();
+      if (!this.isConnected || !this._config?.footer_card) return;
+      if (host.querySelector("[data-footer-card]")) return;
+      const card = helpers.createCardElement(config);
+      card.setAttribute("data-footer-card", "");
+      if (this._hass) card.hass = this._hass;
+      host.append(card);
+      this._children.push(card);
+    } finally {
+      this._footerMounting = false;
+    }
   }
 
   _mountPrimaryHistory() {
@@ -32133,7 +32154,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${HOYMILES_AURORA_THEME_CSS}
-        :host { display:block; --hoymiles-aurora-surface: ${HOYMILES_AURORA_BLUE_SURFACE}; }
+        :host { display:block; margin-inline:auto; width:100%; max-width:${Number(this._config.max_width) > 0 ? Math.max(320, Number(this._config.max_width)) + "px" : "none"}; --hoymiles-aurora-surface: ${HOYMILES_AURORA_BLUE_SURFACE}; }
         ha-card { background: var(--hoymiles-aurora-surface); border:1px solid var(--hoymiles-aurora-border); border-radius: var(--ha-card-border-radius); box-shadow: var(--hoymiles-aurora-shadow); color: var(--hoymiles-aurora-text); padding:16px; }
         h2 { font-size:16px; margin:0 0 2px; }
         .sub { color: var(--hoymiles-aurora-muted); font-size:11px; }
