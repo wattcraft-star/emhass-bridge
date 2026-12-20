@@ -54,8 +54,8 @@ psram:
   mode: octal
   speed: 80MHz
 
-# Waveshare ESP32-S3-RS485-CAN: built-in SP3485 transceiver with DE and /RE
-# tied to GPIO21. HIGH = transmit, LOW = receive.
+# Waveshare ESP32-S3-RS485-CAN: wbudowany transceiver SP3485 z DE i /RE
+# złączonymi na GPIO21. HIGH = nadawanie, LOW = odbiór.
 uart:
   id: modbus_uart
   flow_control_pin:

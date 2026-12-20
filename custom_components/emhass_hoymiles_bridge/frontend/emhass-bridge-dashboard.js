@@ -25908,6 +25908,7 @@ class HoymilesAuroraCompactPageCard extends HTMLElement {
       if (host.querySelector("[data-footer-card]")) return;
       const card = helpers.createCardElement(config);
       card.setAttribute("data-footer-card", "");
+      card.style.marginTop = "16px";
       if (this._hass) card.hass = this._hass;
       host.append(card);
       this._children.push(card);
@@ -32151,6 +32152,10 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
     const tile = (label, value, unit = "zł") => `<div class="tile"><small>${label}</small><strong>${value}</strong><em>${unit}</em></div>`;
     const title = this._config.title || (pl ? "Bilans energii" : "Energy ledger");
     const quality = this._num(attrs.jakosc_miesiac);
+    const badgeClass = quality >= 90 ? "good" : quality >= 70 ? "warn" : "bad";
+    const updated = state?.last_updated
+      ? new Date(state.last_updated).toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit" })
+      : "—";
     this.shadowRoot.innerHTML = `
       <style>
         ${HOYMILES_AURORA_THEME_CSS}
@@ -32159,6 +32164,9 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         h2 { font-size:16px; margin:0 0 2px; }
         .sub { color: var(--hoymiles-aurora-muted); font-size:11px; }
         .badge { border:1px solid rgba(88,214,255,.35); border-radius:999px; color:#58d6ff; font-size:10px; padding:2px 8px; }
+        .badge.good { border-color:rgba(45,224,131,.45); color:#2de083; }
+        .badge.warn { border-color:rgba(255,200,87,.45); color:#ffc857; }
+        .badge.bad { border-color:rgba(255,97,125,.45); color:#ff617d; }
         .top { align-items:center; display:flex; gap:10px; justify-content:space-between; }
         .tiles { display:grid; gap:8px; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); margin-top:14px; }
         .tile { background:rgba(88,181,210,.07); border:1px solid rgba(136,181,210,.16); border-radius:12px; padding:8px 10px; }
@@ -32176,7 +32184,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
       <ha-card>
         <div class="top">
           <div><h2>${title}</h2><div class="sub">${pl ? "Koszt, przychód i praca baterii" : "Cost, revenue and battery work"}</div></div>
-          <span class="badge">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span>
+          <span class="badge ${badgeClass}">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span>
         </div>
         <div class="tiles">
           ${tile(pl ? "Koszt dziś" : "Cost today", this._money(attrs.koszt))}
@@ -32187,7 +32195,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
           ${tile(pl ? "Oszczędność baterii" : "Battery savings", this._money(attrs.szacowana_oszczednosc_miesiac))}
         </div>
         ${keys.length ? `<div class="chart">${bars}</div>` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
-        <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}</div>
+        <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}<br>${pl ? "Ostatnia aktualizacja" : "Last update"}: ${updated}</div>
       </ha-card>`;
   }
 
