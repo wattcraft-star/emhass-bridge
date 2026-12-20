@@ -285,13 +285,13 @@
     },
     "sensor": {
       "plan": {
-        "name": "Plan"
+        "name": "EMHASS plan"
       },
       "plan_timeline": {
         "name": "Plan timeline"
       },
       "status": {
-        "name": "Status"
+        "name": "Bridge status"
       },
       "last_write": {
         "name": "Last transaction attempt"
@@ -300,10 +300,10 @@
         "name": "Last confirmed write"
       },
       "writes_today": {
-        "name": "Writes today"
+        "name": "Bridge writes today"
       },
       "writes_total": {
-        "name": "Writes total"
+        "name": "Bridge writes total"
       },
       "esp_writes_total": {
         "name": "ESP writes total"
@@ -342,7 +342,7 @@
         "name": "Planned profit (24h)"
       },
       "hardware_mode": {
-        "name": "Hardware mode"
+        "name": "Inverter hardware mode"
       },
       "actual_load_power": {
         "name": "Actual load power"

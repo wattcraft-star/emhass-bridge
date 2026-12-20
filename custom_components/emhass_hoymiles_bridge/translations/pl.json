@@ -285,13 +285,13 @@
     },
     "sensor": {
       "plan": {
-        "name": "Plan"
+        "name": "Plan EMHASS"
       },
       "plan_timeline": {
         "name": "Os czasu planu"
       },
       "status": {
-        "name": "Status"
+        "name": "Status mostu"
       },
       "last_write": {
         "name": "Ostatnia próba transakcji"
@@ -300,10 +300,10 @@
         "name": "Ostatni potwierdzony zapis"
       },
       "writes_today": {
-        "name": "Zapisy dzisiaj"
+        "name": "Zapisy mostu dzisiaj"
       },
       "writes_total": {
-        "name": "Zapisy łącznie"
+        "name": "Zapisy mostu łącznie"
       },
       "esp_writes_total": {
         "name": "Zapisy ESP łącznie"
@@ -342,7 +342,7 @@
         "name": "Planowany zysk (24h)"
       },
       "hardware_mode": {
-        "name": "Tryb sprzętowy EMS"
+        "name": "Tryb sprzętowy falownika"
       },
       "actual_load_power": {
         "name": "Rzeczywista moc obciążenia"
