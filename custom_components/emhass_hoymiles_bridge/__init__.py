@@ -24,6 +24,7 @@ from .balancing_shadow_runtime import BalancingShadowRuntime
 from .const import (
     DOMAIN,
     LEGACY_OPTION_KEYS,
+    SERVICE_BACKFILL_LEDGER,
     SERVICE_INSTALL_ASSETS,
     SERVICE_PUBLISH_DATA,
     SERVICE_RUN_OPTIMIZATION,
@@ -50,6 +51,13 @@ _SCHEMA_PUBLISH = vol.Schema({})
 _SCHEMA_INSTALL_ASSETS = vol.Schema(
     {
         vol.Optional("overwrite", default=False): selector.BooleanSelector()
+    }
+)
+_SCHEMA_BACKFILL = vol.Schema(
+    {
+        vol.Optional("days", default=14): vol.All(
+            int, vol.Range(min=1, max=60)
+        )
     }
 )
 
@@ -228,6 +236,21 @@ def _async_register_services(hass: HomeAssistant, client: EmhassClient):
         except Exception as e:
             return {"result": "error", "reason": str(e)}
 
+    async def _async_backfill_ledger(call: ServiceCall) -> ServiceResponse:
+        """Uzupełnij bilans energii ze statystyk recordera."""
+        domain_data = hass.data.get(DOMAIN, {})
+        hub = next(
+            (
+                item
+                for item in domain_data.values()
+                if hasattr(item, "async_backfill_ledger")
+            ),
+            None,
+        )
+        if hub is None:
+            return {"result": "error", "reason": "hub not found"}
+        return await hub.async_backfill_ledger(days=call.data.get("days", 14))
+
     async def _async_install_assets(call: ServiceCall) -> ServiceResponse:
         """Ręczna instalacja/aktualizacja pakietów YAML mostu."""
         return await async_install_assets(
@@ -239,6 +262,7 @@ def _async_register_services(hass: HomeAssistant, client: EmhassClient):
         hass.services.async_remove(DOMAIN, SERVICE_RUN_OPTIMIZATION)
         hass.services.async_remove(DOMAIN, SERVICE_PUBLISH_DATA)
         hass.services.async_remove(DOMAIN, SERVICE_INSTALL_ASSETS)
+        hass.services.async_remove(DOMAIN, SERVICE_BACKFILL_LEDGER)
 
     hass.services.async_register(
         DOMAIN,
@@ -265,6 +289,13 @@ def _async_register_services(hass: HomeAssistant, client: EmhassClient):
         SERVICE_INSTALL_ASSETS,
         _async_install_assets,
         schema=_SCHEMA_INSTALL_ASSETS,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_BACKFILL_LEDGER,
+        _async_backfill_ledger,
+        schema=_SCHEMA_BACKFILL,
         supports_response=SupportsResponse.ONLY,
     )
     return _async_unload

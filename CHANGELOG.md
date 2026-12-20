@@ -5,6 +5,10 @@ All notable changes to this repository are documented here.
 ## [Unreleased]
 
 ### Added
+- **Backfill Energy Ledgera ze statystyk recordera.** Usługa
+  `emhass_hoymiles_bridge.backfill_energy_ledger` (opcjonalnie `days`, 1–60)
+  odtwarza zamknięte godziny: przyrosty liczników energii oraz średnie ceny
+  zakupu/sprzedaży, i scala je do `Store` (statystyka wygrywa z live).
 - **ImportGuard.** Ochrona przyłącza przed przeciążeniem: po utrzymanym
   przekroczeniu progu importu most blokuje plan (bramka `k:import_guard`)
   i jednorazowo wymusza self-use. Powrót po stabilnej nadwyżce PV, niskim

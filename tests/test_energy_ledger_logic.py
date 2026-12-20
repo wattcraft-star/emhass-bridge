@@ -186,4 +186,25 @@ no_price = el.add_flow(
 check("brak ceny: licznik", no_price["missing_price_samples"] == 1)
 check("brak ceny: status partial", no_price["status"] == "partial")
 
+stats = el.statistics_record("2026-12-20T10", 2.0, 1.0, 1.0, 0.5, 1.0, 0.5)
+check("statystyki: koszt", stats["cost"] == 2.0)
+check("statystyki: przychód", stats["revenue"] == 0.5)
+check(
+    "statystyki: bateria",
+    stats["battery_charge_kwh"] == 1.0 and stats["battery_discharge_kwh"] == 0.5,
+)
+check(
+    "statystyki: zamknięta godzina",
+    stats["final"] is True and stats["coverage_s"] == 3600.0,
+)
+merged = el.merge_statistics(
+    {"2026-12-20T10": el.empty_record("2026-12-20T10")},
+    {"2026-12-20T10": stats},
+)
+check("scalanie: statystyka wygrywa", merged["2026-12-20T10"]["cost"] == 2.0)
+check(
+    "scalanie: pomija niezamknięte",
+    el.merge_statistics({}, {"2026-12-20T10": el.empty_record("2026-12-20T10")}) == {},
+)
+
 print(f"\nPASSED {PASSED} assertions")

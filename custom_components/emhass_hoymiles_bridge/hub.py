@@ -1376,6 +1376,106 @@ class BridgeHub:
         self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
 
+    async def async_backfill_ledger(self, days: int = 14) -> dict[str, Any]:
+        """Uzupełnij rekordy godzinowe ze statystyk recordera."""
+        span = max(1, min(int(days or 14), 60))
+        end = dt_util.now().replace(minute=0, second=0, microsecond=0)
+        start = end - timedelta(days=span)
+        energy_ids = [
+            "sensor.hoymiles_inverter_grid_energy_buy_today",
+            "sensor.hoymiles_inverter_grid_energy_sell_today",
+            "sensor.hoymiles_inverter_battery_charge_energy_today",
+            "sensor.hoymiles_inverter_battery_discharge_energy_today",
+        ]
+        price_ids = [
+            "sensor.emhass_hm_bridge_price_forecast",
+            "sensor.emhass_hm_bridge_sell_price",
+        ]
+        query = {
+            "start_time": (start - timedelta(hours=1)).isoformat(),
+            "end_time": end.isoformat(),
+            "period": "hour",
+        }
+        try:
+            energy = await self.hass.services.async_call(
+                "recorder",
+                "get_statistics",
+                {**query, "statistic_ids": energy_ids, "types": ["sum"]},
+                blocking=True,
+                return_response=True,
+            )
+            prices = await self.hass.services.async_call(
+                "recorder",
+                "get_statistics",
+                {**query, "statistic_ids": price_ids, "types": ["mean"]},
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001 - backfill nie może zepsuć mostu
+            _LOGGER.warning("Backfill bilansu nieudany: %s", err)
+            return {"result": "error", "reason": str(err)}
+
+        def series(response: Any, entity_id: str, field: str) -> dict[str, float]:
+            out: dict[str, float] = {}
+            for item in ((response or {}).get("statistics") or {}).get(
+                entity_id
+            ) or []:
+                stamp = dt_util.parse_datetime(str(item.get("start") or ""))
+                value = item.get(field)
+                if stamp is None or value is None:
+                    continue
+                out[energy_ledger.hour_key(dt_util.as_local(stamp))] = float(
+                    value
+                )
+            return out
+
+        buy = series(energy, energy_ids[0], "sum")
+        sell = series(energy, energy_ids[1], "sum")
+        charge = series(energy, energy_ids[2], "sum")
+        discharge = series(energy, energy_ids[3], "sum")
+        buy_price = series(prices, price_ids[0], "mean")
+        sell_price = series(prices, price_ids[1], "mean")
+
+        def deltas(cumulative: dict[str, float]) -> dict[str, float]:
+            out: dict[str, float] = {}
+            previous: float | None = None
+            for key in sorted(cumulative):
+                value = cumulative[key]
+                out[key] = (
+                    0.0 if previous is None else max(value - previous, 0.0)
+                )
+                previous = value
+            return out
+
+        buy_d = deltas(buy)
+        sell_d = deltas(sell)
+        charge_d = deltas(charge)
+        discharge_d = deltas(discharge)
+        current_hour = energy_ledger.hour_key(end)
+        incoming: dict[str, dict] = {}
+        for key in sorted(set(buy_d) | set(sell_d)):
+            if key >= current_hour:
+                continue
+            incoming[key] = energy_ledger.statistics_record(
+                key,
+                buy_d.get(key, 0.0),
+                sell_d.get(key, 0.0),
+                buy_price.get(key, 0.0),
+                sell_price.get(key, 0.0),
+                charge_d.get(key, 0.0),
+                discharge_d.get(key, 0.0),
+            )
+        if incoming:
+            self._ledger_records = energy_ledger.merge_statistics(
+                self._ledger_records, incoming
+            )
+            self._ledger_records = energy_ledger.prune(
+                self._ledger_records, dt_util.now()
+            )
+            await self._ledger_store.async_save(self._ledger_payload())
+            self.notify()
+        return {"result": "ok", "hours": len(incoming), "days": span}
+
     def _ledger_payload(self) -> dict[str, Any]:
         return {"hours": self._ledger_records}
 

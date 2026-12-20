@@ -150,5 +150,6 @@ Zmiana tych kluczy nie przeładowuje integracji:
 | `emhass_hoymiles_bridge.run_optimization` | optymalizacja EMHASS z prognozą cen + publikacja |
 | `emhass_hoymiles_bridge.publish_data` | publikacja encji planu bez optymalizacji |
 | `emhass_hoymiles_bridge.refresh_plan_profit` | odświeżenie cache zysku planu |
+| `emhass_hoymiles_bridge.backfill_energy_ledger` | odtworzenie godzinowych rekordów bilansu ze statystyk recordera (`days`, domyślnie 14) |
 | `emhass_hoymiles_bridge.install_assets` | instalacja paczek YAML i `ems_guard.h` (`overwrite: true` = nadpisz) |
 | `emhass_hoymiles_bridge.set_ems_*` | zapisy EMS z potwierdzeniem odczytu 430x |

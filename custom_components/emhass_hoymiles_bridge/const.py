@@ -444,6 +444,7 @@ PV_FORECAST_SWITCH = "input_boolean.emhass_pv_forecast_enabled"
 SERVICE_RUN_OPTIMIZATION = "run_optimization"
 SERVICE_PUBLISH_DATA = "publish_data"
 SERVICE_INSTALL_ASSETS = "install_assets"
+SERVICE_BACKFILL_LEDGER = "backfill_energy_ledger"
 
 # Nazwy encji diagnostycznych warstwy cen.
 ENTITY_PRICE_STATUS = "sensor.emhass_hm_bridge_price_status"

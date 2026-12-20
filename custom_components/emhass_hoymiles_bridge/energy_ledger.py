@@ -302,6 +302,47 @@ def day_prefix(moment: object) -> str:
     return str(moment.strftime("%Y-%m-%d"))
 
 
+def statistics_record(
+    hour: str,
+    import_kwh: object,
+    export_kwh: object,
+    buy_price: object,
+    sell_price: object,
+    battery_charge_kwh: object = 0.0,
+    battery_discharge_kwh: object = 0.0,
+) -> dict:
+    """Rekord godzinowy odtworzony ze statystyk recordera (zamknięty)."""
+    record = empty_record(hour)
+    record.update(
+        {
+            "import_kwh": round(max(_number(import_kwh) or 0.0, 0.0), 4),
+            "export_kwh": round(max(_number(export_kwh) or 0.0, 0.0), 4),
+            "battery_charge_kwh": round(
+                max(_number(battery_charge_kwh) or 0.0, 0.0), 4
+            ),
+            "battery_discharge_kwh": round(
+                max(_number(battery_discharge_kwh) or 0.0, 0.0), 4
+            ),
+            "buy_sum": _price(buy_price),
+            "sell_sum": _price(sell_price),
+            "samples": 1,
+            "grid_samples": 1,
+            "coverage_s": 3600.0,
+            "final": True,
+        }
+    )
+    return settle_hour(record)
+
+
+def merge_statistics(records: dict, incoming: dict) -> dict:
+    """Scal statystyczne godziny do mapy (statystyka wygrywa z live)."""
+    merged = dict(records or {})
+    for key, record in (incoming or {}).items():
+        if record.get("final"):
+            merged[str(key)] = record
+    return merged
+
+
 def prune(records: dict, moment: object, months: int = 13) -> dict:
     """Zostaw rekordy z ostatnich ``months`` miesięcy (włącznie z bieżącym)."""
     year = moment.year
