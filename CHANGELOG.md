@@ -4,6 +4,16 @@ All notable changes to this repository are documented here.
 
 ## [Unreleased]
 
+### Added
+- **ImportGuard.** Ochrona przyłącza przed przeciążeniem: po utrzymanym
+  przekroczeniu progu importu most blokuje plan (bramka `k:import_guard`)
+  i jednorazowo wymusza self-use. Powrót po stabilnej nadwyżce PV, niskim
+  imporcie albo maksymalnym czasie przejęcia, z cooldownem. Encje:
+  `switch.emhass_hm_bridge_import_guard`,
+  `binary_sensor.emhass_hm_bridge_import_guard`,
+  `sensor.emhass_hm_bridge_import_guard_headroom`; parametry w sekcji
+  *ImportGuard* config flow.
+
 ## [2026.12.20] - 2026-12-20
 
 ### Added

@@ -39,6 +39,11 @@ from .const import (
     CONF_IMPORT_GUARD_COOLDOWN_S,
     CONF_IMPORT_GUARD_DURATION_S,
     CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+    CONF_IMPORT_GUARD_PV_STABLE_S,
+    CONF_IMPORT_GUARD_PV_SURPLUS_W,
+    CONF_IMPORT_GUARD_RECOVERY_RATIO,
+    CONF_IMPORT_GUARD_RECOVERY_S,
+    CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S,
     CONF_IMPORT_GUARD_THRESHOLD_W,
     CONF_INVERTER_RATED_POWER_KW,
     CONF_OPTIMIZE_ACTION,
@@ -104,6 +109,11 @@ from .const import (
     DEFAULT_IMPORT_GUARD_COOLDOWN_S,
     DEFAULT_IMPORT_GUARD_DURATION_S,
     DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+    DEFAULT_IMPORT_GUARD_PV_STABLE_S,
+    DEFAULT_IMPORT_GUARD_PV_SURPLUS_W,
+    DEFAULT_IMPORT_GUARD_RECOVERY_RATIO,
+    DEFAULT_IMPORT_GUARD_RECOVERY_S,
+    DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S,
     DEFAULT_IMPORT_GUARD_THRESHOLD_W,
     DEFAULT_INVERTER_RATED_POWER_KW,
     DEFAULT_OPTIMIZE_ACTION,
@@ -357,7 +367,7 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
         """Menu sekcji opcji."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["contract", "hardware", "pricing", "ev"],
+            menu_options=["contract", "hardware", "import_guard", "pricing", "ev"],
         )
 
     async def async_step_contract(
@@ -475,22 +485,6 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                     ),
                     CONF_OFFGRID_INVERT: bool(
                         user_input.get(CONF_OFFGRID_INVERT, False)
-                    ),
-                    CONF_IMPORT_GUARD_THRESHOLD_W: float(
-                        user_input.get(CONF_IMPORT_GUARD_THRESHOLD_W)
-                        or DEFAULT_IMPORT_GUARD_THRESHOLD_W
-                    ),
-                    CONF_IMPORT_GUARD_DURATION_S: float(
-                        user_input.get(CONF_IMPORT_GUARD_DURATION_S)
-                        or DEFAULT_IMPORT_GUARD_DURATION_S
-                    ),
-                    CONF_IMPORT_GUARD_COOLDOWN_S: float(
-                        user_input.get(CONF_IMPORT_GUARD_COOLDOWN_S)
-                        or DEFAULT_IMPORT_GUARD_COOLDOWN_S
-                    ),
-                    CONF_IMPORT_GUARD_MAX_OVERRIDE_S: float(
-                        user_input.get(CONF_IMPORT_GUARD_MAX_OVERRIDE_S)
-                        or DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S
                     ),
                     CONF_EPS_SAFETY_MODE: str(
                         user_input.get(CONF_EPS_SAFETY_MODE) or "none"
@@ -610,13 +604,69 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                             mode="dropdown",
                         )
                     ),
+                }
+            ),
+        )
+
+    async def async_step_import_guard(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Sekcja ImportGuard: próg poboru z sieci i parametry reakcji."""
+        if user_input is not None:
+            return self.async_create_entry(
+                data={
+                    **self.config_entry.options,
+                    CONF_IMPORT_GUARD_THRESHOLD_W: float(
+                        user_input.get(CONF_IMPORT_GUARD_THRESHOLD_W)
+                        or DEFAULT_IMPORT_GUARD_THRESHOLD_W
+                    ),
+                    CONF_IMPORT_GUARD_DURATION_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_DURATION_S)
+                        or DEFAULT_IMPORT_GUARD_DURATION_S
+                    ),
+                    CONF_IMPORT_GUARD_COOLDOWN_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_COOLDOWN_S)
+                        or DEFAULT_IMPORT_GUARD_COOLDOWN_S
+                    ),
+                    CONF_IMPORT_GUARD_MAX_OVERRIDE_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_MAX_OVERRIDE_S)
+                        or DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S
+                    ),
+                    CONF_IMPORT_GUARD_RECOVERY_RATIO: float(
+                        user_input.get(CONF_IMPORT_GUARD_RECOVERY_RATIO)
+                        or DEFAULT_IMPORT_GUARD_RECOVERY_RATIO
+                    ),
+                    CONF_IMPORT_GUARD_RECOVERY_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_RECOVERY_S)
+                        or DEFAULT_IMPORT_GUARD_RECOVERY_S
+                    ),
+                    CONF_IMPORT_GUARD_PV_SURPLUS_W: float(
+                        user_input.get(CONF_IMPORT_GUARD_PV_SURPLUS_W)
+                        or DEFAULT_IMPORT_GUARD_PV_SURPLUS_W
+                    ),
+                    CONF_IMPORT_GUARD_PV_STABLE_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_PV_STABLE_S)
+                        or DEFAULT_IMPORT_GUARD_PV_STABLE_S
+                    ),
+                    CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S: float(
+                        user_input.get(CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S)
+                        or DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S
+                    ),
+                }
+            )
+        current = {
+            **self.config_entry.data,
+            **self.config_entry.options,
+        }
+        return self.async_show_form(
+            step_id="import_guard",
+            data_schema=vol.Schema(
+                {
                     vol.Optional(
                         CONF_IMPORT_GUARD_THRESHOLD_W,
                         default=float(
-                            current.get(
-                                CONF_IMPORT_GUARD_THRESHOLD_W,
-                                DEFAULT_IMPORT_GUARD_THRESHOLD_W,
-                            )
+                            current.get(CONF_IMPORT_GUARD_THRESHOLD_W)
+                            or DEFAULT_IMPORT_GUARD_THRESHOLD_W
                         ),
                     ): selector.NumberSelector(
                         selector.NumberSelectorConfig(
@@ -630,10 +680,8 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                     vol.Optional(
                         CONF_IMPORT_GUARD_DURATION_S,
                         default=float(
-                            current.get(
-                                CONF_IMPORT_GUARD_DURATION_S,
-                                DEFAULT_IMPORT_GUARD_DURATION_S,
-                            )
+                            current.get(CONF_IMPORT_GUARD_DURATION_S)
+                            or DEFAULT_IMPORT_GUARD_DURATION_S
                         ),
                     ): selector.NumberSelector(
                         selector.NumberSelectorConfig(
@@ -647,10 +695,8 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                     vol.Optional(
                         CONF_IMPORT_GUARD_COOLDOWN_S,
                         default=float(
-                            current.get(
-                                CONF_IMPORT_GUARD_COOLDOWN_S,
-                                DEFAULT_IMPORT_GUARD_COOLDOWN_S,
-                            )
+                            current.get(CONF_IMPORT_GUARD_COOLDOWN_S)
+                            or DEFAULT_IMPORT_GUARD_COOLDOWN_S
                         ),
                     ): selector.NumberSelector(
                         selector.NumberSelectorConfig(
@@ -664,16 +710,88 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
                     vol.Optional(
                         CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
                         default=float(
-                            current.get(
-                                CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
-                                DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
-                            )
+                            current.get(CONF_IMPORT_GUARD_MAX_OVERRIDE_S)
+                            or DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S
                         ),
                     ): selector.NumberSelector(
                         selector.NumberSelectorConfig(
                             min=60,
                             max=86400,
                             step=60,
+                            mode="box",
+                            unit_of_measurement="s",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_RECOVERY_RATIO,
+                        default=float(
+                            current.get(CONF_IMPORT_GUARD_RECOVERY_RATIO)
+                            or DEFAULT_IMPORT_GUARD_RECOVERY_RATIO
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0.1,
+                            max=1.0,
+                            step=0.05,
+                            mode="box",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_RECOVERY_S,
+                        default=float(
+                            current.get(CONF_IMPORT_GUARD_RECOVERY_S)
+                            or DEFAULT_IMPORT_GUARD_RECOVERY_S
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=3600,
+                            step=10,
+                            mode="box",
+                            unit_of_measurement="s",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_PV_SURPLUS_W,
+                        default=float(
+                            current.get(CONF_IMPORT_GUARD_PV_SURPLUS_W)
+                            or DEFAULT_IMPORT_GUARD_PV_SURPLUS_W
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=50000,
+                            step=50,
+                            mode="box",
+                            unit_of_measurement="W",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_PV_STABLE_S,
+                        default=float(
+                            current.get(CONF_IMPORT_GUARD_PV_STABLE_S)
+                            or DEFAULT_IMPORT_GUARD_PV_STABLE_S
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0,
+                            max=3600,
+                            step=10,
+                            mode="box",
+                            unit_of_measurement="s",
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S,
+                        default=float(
+                            current.get(CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S)
+                            or DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=60,
+                            max=3600,
+                            step=10,
                             mode="box",
                             unit_of_measurement="s",
                         )

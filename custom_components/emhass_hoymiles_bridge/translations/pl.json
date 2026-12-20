@@ -34,7 +34,8 @@
           "contract": "Kontrakt (encje EMHASS)",
           "hardware": "Sprzęt (prefix encji firmware)",
           "pricing": "Ceny i EMHASS (prognoza cen, optymalizacja)",
-          "ev": "EV (ładowarka wg planu EMHASS)"
+          "ev": "EV (ładowarka wg planu EMHASS)",
+          "import_guard": "ImportGuard"
         }
       },
       "contract": {
@@ -69,20 +70,12 @@
           "safe_mode_on_disarm": "Tryb bezpieczny przy rozbrojeniu (ustaw self-use przy przekroczeniu budżetu)",
           "offgrid_sensor": "Zewnętrzny sensor zaniku sieci (opcjonalnie)",
           "offgrid_invert": "Odwróć sens sensora off-grid",
-          "eps_safety_mode": "Akcja EPS w awarii",
-          "import_guard_threshold_w": "Próg ImportGuard [W]",
-          "import_guard_duration_s": "Czas przekroczenia przed akcją [s]",
-          "import_guard_cooldown_s": "Cooldown po akcji [s]",
-          "import_guard_max_override_s": "Maksymalny czas przejęcia [s]"
+          "eps_safety_mode": "Akcja EPS w awarii"
         },
         "data_description": {
           "offgrid_sensor": "Opcjonalny binarny sensor zaniku sieci (np. przekaźnik OSD). Puste = detekcja tylko z rejestrów falownika.",
           "offgrid_invert": "Włącz, jeśli sensor przyjmuje off/false przy braku sieci.",
-          "eps_safety_mode": "none = tylko diagnostyka (nic nie zapisuje); limit = zdejmij limit rozładowania; full = limit + tryb self-use. W tej wersji akcja jest tylko wyliczana i pokazywana w diagnostyce.",
-          "import_guard_threshold_w": "0 = guard wyłączony. Ustaw nieco poniżej mocy przyłącza (np. 90%).",
-          "import_guard_duration_s": "Jak długo import musi przekraczać próg, zanim guard zadziała.",
-          "import_guard_cooldown_s": "Minimalny odstęp między epizodami guardu.",
-          "import_guard_max_override_s": "Po tym czasie guard oddaje sterowanie planowi, nawet bez powrotu warunków."
+          "eps_safety_mode": "none = tylko diagnostyka (nic nie zapisuje); limit = zdejmij limit rozładowania; full = limit + tryb self-use. W tej wersji akcja jest tylko wyliczana i pokazywana w diagnostyce."
         }
       },
       "pricing": {
@@ -197,6 +190,32 @@
           "ev_max_current_a": "Maksymalny prąd ładowarki (np. 16 A).",
           "ev_charger_semi_continuous": "True = tylko on/off. False = moc zmienna.",
           "ev_auto": "Steruj ładowarką według planu EMHASS."
+        }
+      },
+      "import_guard": {
+        "title": "ImportGuard",
+        "description": "Ochrona przyłącza: próg poboru z sieci i parametry reakcji. Guard blokuje plan na czas epizodu i raz wymusza self-use.",
+        "data": {
+          "import_guard_threshold_w": "Próg ImportGuard [W]",
+          "import_guard_duration_s": "Czas przekroczenia przed akcją [s]",
+          "import_guard_cooldown_s": "Cooldown po akcji [s]",
+          "import_guard_max_override_s": "Maksymalny czas przejęcia [s]",
+          "import_guard_recovery_ratio": "Próg powrotu (ułamek progu)",
+          "import_guard_recovery_s": "Czas niskiego importu przed powrotem [s]",
+          "import_guard_pv_surplus_w": "Minimalna nadwyżka PV [W]",
+          "import_guard_pv_stable_s": "Czas stabilnej nadwyżki PV [s]",
+          "import_guard_sensor_timeout_s": "Timeout sensora importu [s]"
+        },
+        "data_description": {
+          "import_guard_threshold_w": "0 = guard wyłączony. Ustaw nieco poniżej mocy przyłącza (np. 90%).",
+          "import_guard_duration_s": "Jak długo import musi przekraczać próg, zanim guard zadziała.",
+          "import_guard_cooldown_s": "Minimalny odstęp między epizodami guardu.",
+          "import_guard_max_override_s": "Po tym czasie guard oddaje sterowanie planowi, nawet bez powrotu warunków.",
+          "import_guard_recovery_ratio": "Domyślnie 0,7: powrót, gdy import spadnie poniżej 70% progu (histereza 2:1). Niższa wartość = dłuższe trzymanie guardu.",
+          "import_guard_recovery_s": "Domyślnie 60 s. Krótsze = szybszy powrót, większe ryzyko trzepotania.",
+          "import_guard_pv_surplus_w": "Domyślnie 500 W. Guard wraca szybciej, gdy PV realnie oddaje nadwyżkę.",
+          "import_guard_pv_stable_s": "Domyślnie 180 s. Wymagany ciągły czas nadwyżki.",
+          "import_guard_sensor_timeout_s": "Domyślnie 300 s. Brak odczytu dłużej niż to traktujemy jako nieznany stan; powrót wymusi maksymalny czas przejęcia."
         }
       }
     },

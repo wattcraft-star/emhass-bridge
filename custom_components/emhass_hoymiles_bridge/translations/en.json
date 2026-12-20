@@ -34,7 +34,8 @@
           "contract": "Contract (EMHASS entities)",
           "hardware": "Hardware (firmware entity prefix)",
           "pricing": "Pricing and EMHASS (price forecast, optimization)",
-          "ev": "EV (charger following the EMHASS plan)"
+          "ev": "EV (charger following the EMHASS plan)",
+          "import_guard": "ImportGuard"
         }
       },
       "contract": {
@@ -69,20 +70,12 @@
           "safe_mode_on_disarm": "Safe mode on disarm (set inverter to self-use when budget exceeded)",
           "offgrid_sensor": "External off-grid sensor (optional)",
           "offgrid_invert": "Invert the off-grid sensor logic",
-          "eps_safety_mode": "EPS action during an outage",
-          "import_guard_threshold_w": "ImportGuard threshold [W]",
-          "import_guard_duration_s": "Breach duration before action [s]",
-          "import_guard_cooldown_s": "Cooldown after action [s]",
-          "import_guard_max_override_s": "Maximum override time [s]"
+          "eps_safety_mode": "EPS action during an outage"
         },
         "data_description": {
           "offgrid_sensor": "Optional binary grid-loss sensor (e.g. an OSD relay). Empty = detect from inverter registers only.",
           "offgrid_invert": "Enable if the sensor reports off/false when the grid is lost.",
-          "eps_safety_mode": "none = diagnostics only (no writes); limit = release the discharge limit; full = limit + self-use mode. In this version the action is only computed and shown in diagnostics.",
-          "import_guard_threshold_w": "0 = guard off. Set it slightly below the connection limit (e.g. 90%).",
-          "import_guard_duration_s": "How long import must exceed the threshold before the guard acts.",
-          "import_guard_cooldown_s": "Minimum time between guard episodes.",
-          "import_guard_max_override_s": "After this time the guard hands control back to the plan even without recovery."
+          "eps_safety_mode": "none = diagnostics only (no writes); limit = release the discharge limit; full = limit + self-use mode. In this version the action is only computed and shown in diagnostics."
         }
       },
       "pricing": {
@@ -197,6 +190,32 @@
           "ev_max_current_a": "Charger maximum current (e.g., 16 A).",
           "ev_charger_semi_continuous": "True = on/off only. False = variable power.",
           "ev_auto": "Automatically control the charger based on the EMHASS plan."
+        }
+      },
+      "import_guard": {
+        "title": "ImportGuard",
+        "description": "Protect the grid connection: import threshold and reaction parameters. The guard blocks the plan during an episode and forces self-use once.",
+        "data": {
+          "import_guard_threshold_w": "ImportGuard threshold [W]",
+          "import_guard_duration_s": "Breach duration before action [s]",
+          "import_guard_cooldown_s": "Cooldown after action [s]",
+          "import_guard_max_override_s": "Maximum override time [s]",
+          "import_guard_recovery_ratio": "Recovery ratio",
+          "import_guard_recovery_s": "Low-import time before recovery [s]",
+          "import_guard_pv_surplus_w": "Minimum PV surplus [W]",
+          "import_guard_pv_stable_s": "Stable PV surplus time [s]",
+          "import_guard_sensor_timeout_s": "Import sensor timeout [s]"
+        },
+        "data_description": {
+          "import_guard_threshold_w": "0 = guard off. Set it slightly below the connection limit (e.g. 90%).",
+          "import_guard_duration_s": "How long import must exceed the threshold before the guard acts.",
+          "import_guard_cooldown_s": "Minimum time between guard episodes.",
+          "import_guard_max_override_s": "After this time the guard hands control back to the plan even without recovery.",
+          "import_guard_recovery_ratio": "Default 0.7: recover when import falls below 70% of the threshold (2:1 hysteresis). Lower = hold the guard longer.",
+          "import_guard_recovery_s": "Default 60 s. Shorter = faster recovery, higher flapping risk.",
+          "import_guard_pv_surplus_w": "Default 500 W. The guard recovers faster when PV really exports a surplus.",
+          "import_guard_pv_stable_s": "Default 180 s. Required continuous surplus time.",
+          "import_guard_sensor_timeout_s": "Default 300 s. No reading for longer is treated as unknown; the maximum override time then forces recovery."
         }
       }
     },

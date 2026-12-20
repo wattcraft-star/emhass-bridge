@@ -66,6 +66,11 @@ from .const import (
     CONF_IMPORT_GUARD_DURATION_S,
     CONF_IMPORT_GUARD_ENABLED,
     CONF_IMPORT_GUARD_MAX_OVERRIDE_S,
+    CONF_IMPORT_GUARD_PV_STABLE_S,
+    CONF_IMPORT_GUARD_PV_SURPLUS_W,
+    CONF_IMPORT_GUARD_RECOVERY_RATIO,
+    CONF_IMPORT_GUARD_RECOVERY_S,
+    CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S,
     CONF_IMPORT_GUARD_THRESHOLD_W,
     CONF_LOAD_EXCLUDE_ENTITIES,
     CONF_EPS_SAFETY_MODE,
@@ -77,6 +82,11 @@ from .const import (
     DEFAULT_IMPORT_GUARD_DURATION_S,
     DEFAULT_IMPORT_GUARD_ENABLED,
     DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+    DEFAULT_IMPORT_GUARD_PV_STABLE_S,
+    DEFAULT_IMPORT_GUARD_PV_SURPLUS_W,
+    DEFAULT_IMPORT_GUARD_RECOVERY_RATIO,
+    DEFAULT_IMPORT_GUARD_RECOVERY_S,
+    DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S,
     DEFAULT_IMPORT_GUARD_THRESHOLD_W,
     DEFAULT_LOAD_EXCLUDE_ENTITIES,
     DEFAULT_EPS_SAFETY_MODE,
@@ -1095,6 +1105,40 @@ class BridgeHub:
                     DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
                 ),
                 DEFAULT_IMPORT_GUARD_MAX_OVERRIDE_S,
+            ),
+            recovery_ratio=logic.to_float(
+                self.conf(
+                    CONF_IMPORT_GUARD_RECOVERY_RATIO,
+                    DEFAULT_IMPORT_GUARD_RECOVERY_RATIO,
+                ),
+                DEFAULT_IMPORT_GUARD_RECOVERY_RATIO,
+            ),
+            recovery_s=logic.to_float(
+                self.conf(
+                    CONF_IMPORT_GUARD_RECOVERY_S, DEFAULT_IMPORT_GUARD_RECOVERY_S
+                ),
+                DEFAULT_IMPORT_GUARD_RECOVERY_S,
+            ),
+            pv_min_surplus_w=logic.to_float(
+                self.conf(
+                    CONF_IMPORT_GUARD_PV_SURPLUS_W,
+                    DEFAULT_IMPORT_GUARD_PV_SURPLUS_W,
+                ),
+                DEFAULT_IMPORT_GUARD_PV_SURPLUS_W,
+            ),
+            pv_stable_s=logic.to_float(
+                self.conf(
+                    CONF_IMPORT_GUARD_PV_STABLE_S,
+                    DEFAULT_IMPORT_GUARD_PV_STABLE_S,
+                ),
+                DEFAULT_IMPORT_GUARD_PV_STABLE_S,
+            ),
+            sensor_timeout_s=logic.to_float(
+                self.conf(
+                    CONF_IMPORT_GUARD_SENSOR_TIMEOUT_S,
+                    DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S,
+                ),
+                DEFAULT_IMPORT_GUARD_SENSOR_TIMEOUT_S,
             ),
         )
 

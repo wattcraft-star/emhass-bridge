@@ -18,6 +18,10 @@ write ownership and never lets two mechanisms write at the same time.
 - double inverter-memory protection: HA gates + `ems_guard` firmware,
 - guards: SOC floor, price guard, off-grid/grid loss, owner conflict and
   near-slot-end write blocking.
+- **ImportGuard**: grid-connection protection (W threshold) — after a sustained
+  breach it blocks the plan (`k:import_guard` gate) and forces self-use once;
+  it recovers on PV surplus, low import or maximum time. Configured in the
+  *ImportGuard* section; entities: switch, binary sensor and headroom sensor.
 
 **Planning with EMHASS**
 - the bridge builds price, PV and load inputs and sends them to EMHASS,

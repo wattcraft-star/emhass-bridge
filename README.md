@@ -17,6 +17,10 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 - podwójna ochrona pamięci falownika: bramki w HA + `ems_guard` w firmware,
 - guardy: podłoga SOC, price guard, off-grid/zanik sieci, konflikt właścicieli
   i blokada zapisu przy końcu slotu.
+- **ImportGuard**: ochrona przyłącza (próg W) — po utrzymanym przekroczeniu
+  blokuje plan (bramka `k:import_guard`) i raz wymusza self-use; powrót po
+  nadwyżce PV, niskim imporcie albo maksymalnym czasie. Konfiguracja w sekcji
+  *ImportGuard*, encje: switch, binary_sensor i sensor zapasu.
 
 **Planowanie z EMHASS**
 - most buduje wejścia cenowe, PV i obciążenia oraz wysyła je do EMHASS,
