@@ -32196,8 +32196,11 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         .tile small { color: var(--hoymiles-aurora-muted); display:block; font-size:9px; }
         .tile strong { font-size:15px; }
         .tile em { color: var(--hoymiles-aurora-muted); font-size:9px; font-style:normal; margin-left:3px; }
-        .chart { align-items:flex-end; display:flex; gap:5px; height:92px; justify-content:center; margin-top:14px; overflow-x:auto; }
-        .bar { align-items:center; display:flex; flex:1 1 22px; flex-direction:column; justify-content:flex-end; max-width:44px; min-width:18px; }
+        .plot { display:flex; gap:8px; margin-top:14px; }
+        .axis { color: var(--hoymiles-aurora-muted); display:flex; flex-direction:column; font-size:8px; justify-content:space-between; min-width:46px; text-align:right; }
+        .chart { align-items:flex-end; display:flex; flex:1; gap:5px; height:92px; justify-content:center; overflow-x:auto; }
+        .bar { align-items:center; background:transparent; border:0; color:inherit; cursor:pointer; display:flex; flex:1 1 22px; flex-direction:column; font:inherit; justify-content:flex-end; max-width:44px; min-width:18px; padding:0; }
+        .picked { color: var(--hoymiles-aurora-muted); font-size:10px; margin-top:8px; text-align:center; }
         .bar span { background: linear-gradient(180deg,#58d6ff,#2b7fa8); border-radius:3px 3px 0 0; display:block; width:100%; }
         .bar.neg span { background: linear-gradient(180deg,#ff617d,#a83348); }
         .bar small { color: var(--hoymiles-aurora-muted); font-size:8px; margin-top:3px; }
@@ -32223,12 +32226,18 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
           ${tile(pl ? "Średnia sprzedaży" : "Avg sell", this._num(attrs.srednia_sprzedaz_miesiac).toFixed(3), "zł/kWh")}
           ${tile(pl ? "Oszczędność baterii" : "Battery savings", this._money(attrs.szacowana_oszczednosc_miesiac))}
         </div>
-        ${keys.length ? `<div class="chart">${bars}</div>` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
+        ${keys.length ? `<div class="chart">${bars}</div>${picked ? `<div class="picked">${picked.key}: ${pl ? "koszt" : "cost"} ${this._money(picked.value.koszt)} · ${pl ? "przychód" : "revenue"} ${this._money(picked.value.przychod)} · netto ${this._money(picked.value.netto)}</div>` : ""}` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
         <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}<br>${pl ? "Ostatnia aktualizacja" : "Last update"}: ${updated}</div>
       </ha-card>`;
     this.shadowRoot.querySelectorAll("[data-entity]").forEach((button) => {
       button.addEventListener("pointerdown", () => {
         hoymilesDispatchMoreInfo(this, button.dataset.entity);
+      });
+    });
+    this.shadowRoot.querySelectorAll("[data-key]").forEach((button) => {
+      button.addEventListener("pointerdown", () => {
+        this._picked = button.dataset.key;
+        this._render();
       });
     });
     this.shadowRoot.querySelectorAll("[data-range]").forEach((button) => {
