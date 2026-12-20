@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import pathlib
 import sys
+from datetime import datetime
 
 sys.dont_write_bytecode = True
 
@@ -55,5 +56,42 @@ check("suma bilansu", total.import_kwh == 1.0 and total.cost == 2.0 and total.re
 check("ten sam dzień", not el.day_changed("2026-12-20", "2026-12-20"))
 check("nowy dzień", el.day_changed("2026-12-19", "2026-12-20"))
 check("brak dnia → nowy", el.day_changed(None, "2026-12-20"))
+
+moment = datetime(2026, 12, 20, 14, 35)
+check("klucz godziny", el.hour_key(moment) == "2026-12-20T14")
+
+record = el.empty_record("2026-12-20T14")
+record = el.add_flow(record, el.settle(1.0, 0.0, 2.0, 0.0), 2.0, 0.0)
+record = el.add_flow(record, el.settle(0.5, 1.0, 2.0, 1.0), 2.0, 1.0)
+check("rekord: import", record["import_kwh"] == 1.5)
+check("rekord: eksport", record["export_kwh"] == 1.0)
+check("rekord: koszt ze średniej ceny", record["cost"] == 3.0)
+check("rekord: przychód ze średniej ceny", record["revenue"] == 0.5)
+
+settled = el.settle_hour(record)
+check("settle_hour: znacznik final", settled["final"] is True)
+check("settle_hour: nie zmienia wyceny", settled["cost"] == record["cost"])
+reopened = el.add_flow(settled, el.settle(0.0, 0.0, 3.0, 0.0), 3.0, 0.0)
+check("późny przyrost otwiera godzinę", reopened["final"] is False)
+check("późny przyrost zmienia średnią", reopened["cost"] > settled["cost"])
+
+records = {
+    "2026-12-20T14": record,
+    "2026-12-20T15": el.add_flow(
+        el.empty_record("2026-12-20T15"), el.settle(0.0, 2.0, 0.0, 0.5), 0.0, 0.5
+    ),
+    "2026-11-01T10": el.add_flow(
+        el.empty_record("2026-11-01T10"), el.settle(1.0, 0.0, 1.0, 0.0)
+    ),
+}
+day = el.sum_records(records, "2026-12-20")
+check("suma dnia: koszt", day.cost == 3.0)
+check("suma dnia: przychód", day.revenue == 1.5)
+month = el.sum_records(records, "2026-12")
+check("suma miesiąca", month.cost == 3.0 and month.revenue == 1.5)
+
+pruned = el.prune(records, datetime(2027, 1, 5), months=13)
+check("prune zostawia 13 miesięcy", "2026-11-01T10" in pruned)
+check("prune usuwa stare", "2025-11-01T10" not in pruned)
 
 print(f"\nPASSED {PASSED} assertions")

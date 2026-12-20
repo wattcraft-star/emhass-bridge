@@ -70,3 +70,134 @@ def add(left: LedgerDelta, right: LedgerDelta) -> LedgerDelta:
 def day_changed(stored_day: object, today: object) -> bool:
     """Czy licznik dobowy pochodzi z innego dnia."""
     return str(stored_day or "") != str(today or "")
+
+
+# ---------------------------------------------------------------- godziny
+def hour_key(moment: object) -> str:
+    """Klucz godziny w strefie lokalnej: ``YYYY-MM-DDTHH``."""
+    return str(moment.strftime("%Y-%m-%dT%H"))
+
+
+def empty_record(key: str) -> dict:
+    """Pusty rekord godzinowy (sumy cen i liczba próbek do uśrednienia)."""
+    return {
+        "hour": key,
+        "import_kwh": 0.0,
+        "export_kwh": 0.0,
+        "cost": 0.0,
+        "revenue": 0.0,
+        "buy_sum": 0.0,
+        "sell_sum": 0.0,
+        "samples": 0,
+        "final": False,
+    }
+
+
+def _average(total: object, samples: int) -> float:
+    return (float(total) / samples) if samples > 0 else 0.0
+
+
+def _priced(record: dict) -> dict:
+    """Przelicz koszt/przychód z sum cen i liczby próbek (idempotentnie)."""
+    samples = int(record.get("samples") or 0)
+    buy = _average(record.get("buy_sum") or 0.0, samples)
+    sell = _average(record.get("sell_sum") or 0.0, samples)
+    imported = _number(record.get("import_kwh")) or 0.0
+    exported = _number(record.get("export_kwh")) or 0.0
+    return {
+        **record,
+        "cost": round(imported * buy, 4),
+        "revenue": round(exported * sell, 4),
+    }
+
+
+def add_flow(
+    record: dict,
+    delta: LedgerDelta,
+    buy_price: object = 0.0,
+    sell_price: object = 0.0,
+) -> dict:
+    """Dodaj przyrost energii i próbkę ceny do rekordu godzinowego."""
+    updated = {
+        **record,
+        "import_kwh": round(
+            (_number(record.get("import_kwh")) or 0.0) + delta.import_kwh, 4
+        ),
+        "export_kwh": round(
+            (_number(record.get("export_kwh")) or 0.0) + delta.export_kwh, 4
+        ),
+        "buy_sum": round(
+            (_number(record.get("buy_sum")) or 0.0) + _price(buy_price), 4
+        ),
+        "sell_sum": round(
+            (_number(record.get("sell_sum")) or 0.0) + _price(sell_price), 4
+        ),
+        "samples": int(record.get("samples") or 0) + 1,
+        # Nowa próbka otwiera godzinę ponownie (późny przyrost).
+        "final": False,
+    }
+    return _priced(updated)
+
+
+def settle_hour(record: dict) -> dict:
+    """Zamknij godzinę: koszt/przychód ze średniej ceny, znacznik final."""
+    return _priced({**record, "final": True})
+
+
+def upgrade_record(record: dict) -> dict:
+    """Migracja rekordu v1 (bez sum cen) do v2."""
+    if "samples" in record:
+        return dict(record)
+    upgraded = {**empty_record(str(record.get("hour") or "")), **record}
+    imported = _number(record.get("import_kwh")) or 0.0
+    exported = _number(record.get("export_kwh")) or 0.0
+    upgraded["buy_sum"] = (
+        (_number(record.get("cost")) or 0.0) / imported if imported > 0 else 0.0
+    )
+    upgraded["sell_sum"] = (
+        (_number(record.get("revenue")) or 0.0) / exported if exported > 0 else 0.0
+    )
+    upgraded["samples"] = 1
+    upgraded["final"] = True
+    return _priced(upgraded)
+
+
+def sum_records(records: dict, prefix: str) -> LedgerDelta:
+    """Suma rekordów, których klucz zaczyna się od prefiksu (dzień/miesiąc)."""
+    total = LedgerDelta()
+    for key, record in (records or {}).items():
+        if not str(key).startswith(str(prefix)):
+            continue
+        total = add(
+            total,
+            LedgerDelta(
+                _number(record.get("import_kwh")) or 0.0,
+                _number(record.get("export_kwh")) or 0.0,
+                _number(record.get("cost")) or 0.0,
+                _number(record.get("revenue")) or 0.0,
+            ),
+        )
+    return total
+
+
+def month_prefix(moment: object) -> str:
+    return str(moment.strftime("%Y-%m"))
+
+
+def day_prefix(moment: object) -> str:
+    return str(moment.strftime("%Y-%m-%d"))
+
+
+def prune(records: dict, moment: object, months: int = 13) -> dict:
+    """Zostaw rekordy z ostatnich ``months`` miesięcy (włącznie z bieżącym)."""
+    year = moment.year
+    month = moment.month - int(months) + 1
+    while month <= 0:
+        month += 12
+        year -= 1
+    cutoff = f"{year:04d}-{month:02d}"
+    return {
+        key: value
+        for key, value in (records or {}).items()
+        if str(key)[:7] >= cutoff
+    }

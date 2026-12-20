@@ -42,6 +42,7 @@ from . import costfun as costfun_logic
 from . import decisions as decision_logic
 from . import engine
 from . import ev
+from . import energy_ledger
 from . import grid_guard
 from . import load_forecast as load_forecast_logic
 from . import load_power as load_power_logic
@@ -322,6 +323,12 @@ class BridgeHub:
         self._sell_tail_built_at: datetime | None = None
         # Off-grid: stan z detekcji zdarzeniowej (grid_guard + opcjonalny sensor).
         self._offgrid_state: grid_guard.OffGridState | None = None
+        # Bilans godzinowy (Energy Ledger) trwały w Store.
+        self._ledger_records: dict[str, dict] = {}
+        self._ledger_hour: str | None = None
+        from homeassistant.helpers.storage import Store  # lokalnie: testy stubują HA
+
+        self._ledger_store = Store(hass, 1, f"{DOMAIN}.energy_ledger")
         self._sell_tail_running = False
         self._sell_tail_task: asyncio.Task | None = None
         self._sell_tail_retry_unsub: CALLBACK_TYPE | None = None
@@ -1157,6 +1164,66 @@ class BridgeHub:
                 )
             )
         return load_power_logic.net_load_power(self.actual_load_power(), entries)
+
+    def record_ledger_delta(
+        self,
+        delta,
+        buy_price: float = 0.0,
+        sell_price: float = 0.0,
+        now: datetime | None = None,
+    ) -> None:
+        """Dopisz przyrost energii i próbkę ceny do rekordu bieżącej godziny."""
+        moment = now or dt_util.now()
+        key = energy_ledger.hour_key(moment)
+        if self._ledger_hour != key:
+            # Domknij poprzednią godzinę średnią ceną z jej próbek.
+            if self._ledger_hour is not None:
+                previous = self._ledger_records.get(self._ledger_hour)
+                if previous is not None:
+                    self._ledger_records[self._ledger_hour] = (
+                        energy_ledger.settle_hour(previous)
+                    )
+            self._ledger_hour = key
+        record = self._ledger_records.get(key) or energy_ledger.empty_record(key)
+        self._ledger_records[key] = energy_ledger.add_flow(
+            record, delta, buy_price, sell_price
+        )
+        self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
+        self._ledger_store.async_delay_save(self._ledger_payload, 300)
+
+    def _ledger_payload(self) -> dict[str, Any]:
+        return {"hours": self._ledger_records}
+
+    def ledger_summary(self, now: datetime | None = None) -> dict[str, Any]:
+        """Podsumowanie bilansu: dzień, miesiąc i lista miesięcy."""
+        moment = now or dt_util.now()
+        day = energy_ledger.sum_records(
+            self._ledger_records, energy_ledger.day_prefix(moment)
+        )
+        month = energy_ledger.sum_records(
+            self._ledger_records, energy_ledger.month_prefix(moment)
+        )
+        months: dict[str, dict[str, float]] = {}
+        for prefix in sorted({key[:7] for key in self._ledger_records}):
+            total = energy_ledger.sum_records(self._ledger_records, prefix)
+            months[prefix] = {
+                "koszt": round(total.cost, 2),
+                "przychod": round(total.revenue, 2),
+                "netto": round(total.net, 2),
+            }
+        return {
+            "dzien": {
+                "koszt": round(day.cost, 2),
+                "przychod": round(day.revenue, 2),
+                "netto": round(day.net, 2),
+            },
+            "miesiac": {
+                "koszt": round(month.cost, 2),
+                "przychod": round(month.revenue, 2),
+                "netto": round(month.net, 2),
+            },
+            "miesiace": months,
+        }
 
     def floor_soc_base(self) -> float:
         """Statyczna podłoga SOC z number (domyślnie 20,0 — plik 2)."""
@@ -2415,6 +2482,11 @@ class BridgeHub:
     # ---------------------------------------------------------------- setup
     async def async_setup(self) -> None:
         """Listenery: kontrakt + surowce sprzętu + balansowanie, tick, start HA."""
+        stored = await self._ledger_store.async_load() or {}
+        self._ledger_records = {
+            key: energy_ledger.upgrade_record(value)
+            for key, value in dict(stored.get("hours") or {}).items()
+        }
         # Ustaw bramkę SOC jeszcze przed pierwszą transakcją — restart nie
         # może zostawić 30-sekundowego okna z niskim SOC i uzbrojonym mostem.
         self.update_soc_guard()

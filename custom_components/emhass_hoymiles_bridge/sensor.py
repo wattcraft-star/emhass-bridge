@@ -1551,12 +1551,18 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        summary = self.hub.ledger_summary()
+        month = summary["miesiac"]
         return {
             "dzien": self._day,
             "koszt": round(self._cost, 2),
             "netto": round(self._revenue - self._cost, 2),
             "import_baza_kwh": self._import_base,
             "eksport_baza_kwh": self._export_base,
+            "koszt_miesiac": month["koszt"],
+            "przychod_miesiac": month["przychod"],
+            "netto_miesiac": month["netto"],
+            "miesiace": summary["miesiace"],
         }
 
     @callback
@@ -1588,16 +1594,19 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             self._import_base = imported
             self._export_base = exported
             return
+        buy_price = self._price("sensor.emhass_hm_bridge_price_forecast")
+        sell_price = self._price("sensor.emhass_hm_bridge_sell_price")
         delta = energy_ledger.settle(
             energy_ledger.counter_delta(self._import_base, imported),
             energy_ledger.counter_delta(self._export_base, exported),
-            self._price("sensor.emhass_hm_bridge_price_forecast"),
-            self._price("sensor.emhass_hm_bridge_sell_price"),
+            buy_price,
+            sell_price,
         )
         self._cost += delta.cost
         self._revenue += delta.revenue
         self._import_base = imported
         self._export_base = exported
+        self.hub.record_ledger_delta(delta, buy_price, sell_price)
 
 
 async def async_setup_entry(

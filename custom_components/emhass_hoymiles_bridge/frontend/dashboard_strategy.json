@@ -1395,500 +1395,510 @@
       "badges": [],
       "cards": [
         {
-          "type": "custom:hoymiles-aurora-compact-page-card",
-          "page": "energy",
-          "production_today_entity": "sensor.hoymiles_inverter_pv_total_energy_today",
-          "consumption_today_entity": "sensor.hoymiles_inverter_load_energy_use_today",
-          "import_today_entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
-          "export_today_entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
-          "groups": [
+          "type": "vertical-stack",
+          "cards": [
             {
-              "key": "pv",
-              "accent": "pv",
-              "title_pl": "PV — skrót",
-              "title_en": "PV summary",
-              "subtitle_pl": "Pełne źródła w zakładce PV",
-              "subtitle_en": "All sources are available on the PV page",
-              "rows": [
+              "type": "custom:hoymiles-aurora-compact-page-card",
+              "page": "energy",
+              "production_today_entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+              "consumption_today_entity": "sensor.hoymiles_inverter_load_energy_use_today",
+              "import_today_entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+              "export_today_entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+              "groups": [
                 {
-                  "label_pl": "Stringi teraz",
-                  "label_en": "Strings now",
+                  "key": "pv",
+                  "accent": "pv",
+                  "title_pl": "PV — skrót",
+                  "title_en": "PV summary",
+                  "subtitle_pl": "Pełne źródła w zakładce PV",
+                  "subtitle_en": "All sources are available on the PV page",
+                  "rows": [
+                    {
+                      "label_pl": "Stringi teraz",
+                      "label_en": "Strings now",
+                      "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
+                      "kind": "power"
+                    },
+                    {
+                      "label_pl": "Złącze GEN",
+                      "label_en": "GEN port",
+                      "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+                      "kind": "power"
+                    },
+                    {
+                      "label_pl": "Produkcja dzisiaj",
+                      "label_en": "Production today",
+                      "entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+                      "kind": "energy"
+                    },
+                    {
+                      "label_pl": "Pozostała prognoza",
+                      "label_en": "Remaining forecast",
+                      "entity": "sensor.solcast_pv_forecast_pozostala_prognoza_na_dzis",
+                      "kind": "energy"
+                    }
+                  ]
+                },
+                {
+                  "key": "load",
+                  "accent": "load",
+                  "title_pl": "Dom i EPS",
+                  "title_en": "Home and EPS",
+                  "subtitle_pl": "Zużycie oraz wyjście awaryjne",
+                  "subtitle_en": "Consumption and backup output",
+                  "rows": [
+                    {
+                      "label_pl": "Moc teraz",
+                      "label_en": "Power now",
+                      "entity": "sensor.hoymiles_actual_load_power",
+                      "kind": "power"
+                    },
+                    {
+                      "label_pl": "Zużycie dzisiaj",
+                      "label_en": "Consumption today",
+                      "entity": "sensor.hoymiles_inverter_load_energy_use_today",
+                      "kind": "energy"
+                    },
+                    {
+                      "label_pl": "Pomiar bezpośredni",
+                      "label_en": "Direct measurement",
+                      "entity": "sensor.hoymiles_inverter_load_active_power_direct",
+                      "kind": "power"
+                    },
+                    {
+                      "label_pl": "Energia łącznie",
+                      "label_en": "Total energy",
+                      "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                      "kind": "energy"
+                    }
+                  ]
+                },
+                {
+                  "key": "grid",
+                  "accent": "grid",
+                  "title_pl": "Sieć",
+                  "title_en": "Grid",
+                  "subtitle_pl": "Import, eksport i fazy",
+                  "subtitle_en": "Import, export and phases",
+                  "rows": [
+                    {
+                      "label_pl": "Przepływ teraz",
+                      "label_en": "Flow now",
+                      "entity": "sensor.hoymiles_inverter_overview_grid_total_active_power",
+                      "kind": "power"
+                    },
+                    {
+                      "label_pl": "Napięcie",
+                      "label_en": "Voltage",
+                      "entity": "sensor.hoymiles_inverter_grid_voltage_l1"
+                    },
+                    {
+                      "label_pl": "Import dzisiaj",
+                      "label_en": "Import today",
+                      "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+                      "kind": "energy"
+                    },
+                    {
+                      "label_pl": "Eksport dzisiaj",
+                      "label_en": "Export today",
+                      "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+                      "kind": "energy"
+                    }
+                  ]
+                },
+                {
+                  "key": "settlement",
+                  "accent": "neutral",
+                  "title_pl": "Rozliczenie",
+                  "title_en": "Settlement",
+                  "subtitle_pl": "Energia i wynik",
+                  "subtitle_en": "Energy and result",
+                  "rows": [
+                    {
+                      "label_pl": "Przychód RCE dzisiaj",
+                      "label_en": "RCE revenue today",
+                      "entity": "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
+                    },
+                    {
+                      "label_pl": "Autokonsumpcja PV",
+                      "label_en": "PV self-consumption",
+                      "entity": "sensor.hoymiles_inverter_pv_total_energy_today",
+                      "export_entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
+                      "kind": "self_consumption_percent",
+                      "digits": 0
+                    },
+                    {
+                      "label_pl": "Import dzisiaj",
+                      "label_en": "Import today",
+                      "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+                      "kind": "energy"
+                    },
+                    {
+                      "label_pl": "Eksport dzisiaj",
+                      "label_en": "Export today",
+                      "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+                      "kind": "energy"
+                    }
+                  ]
+                }
+              ],
+              "history_hours": 24,
+              "history_value_mode": "power",
+              "history_digits": 2,
+              "history_subtitle": "Najważniejsze przepływy na jednej osi",
+              "history_entities": [
+                {
                   "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
-                  "kind": "power"
+                  "name": "PV",
+                  "color": "#37D991"
                 },
                 {
-                  "label_pl": "Złącze GEN",
-                  "label_en": "GEN port",
-                  "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
-                  "kind": "power"
-                },
-                {
-                  "label_pl": "Produkcja dzisiaj",
-                  "label_en": "Production today",
-                  "entity": "sensor.hoymiles_inverter_pv_total_energy_today",
-                  "kind": "energy"
-                },
-                {
-                  "label_pl": "Pozostała prognoza",
-                  "label_en": "Remaining forecast",
-                  "entity": "sensor.solcast_pv_forecast_pozostala_prognoza_na_dzis",
-                  "kind": "energy"
-                }
-              ]
-            },
-            {
-              "key": "load",
-              "accent": "load",
-              "title_pl": "Dom i EPS",
-              "title_en": "Home and EPS",
-              "subtitle_pl": "Zużycie oraz wyjście awaryjne",
-              "subtitle_en": "Consumption and backup output",
-              "rows": [
-                {
-                  "label_pl": "Moc teraz",
-                  "label_en": "Power now",
                   "entity": "sensor.hoymiles_actual_load_power",
-                  "kind": "power"
+                  "name": "Dom",
+                  "color": "#F4536B"
                 },
                 {
-                  "label_pl": "Zużycie dzisiaj",
-                  "label_en": "Consumption today",
-                  "entity": "sensor.hoymiles_inverter_load_energy_use_today",
-                  "kind": "energy"
-                },
-                {
-                  "label_pl": "Pomiar bezpośredni",
-                  "label_en": "Direct measurement",
-                  "entity": "sensor.hoymiles_inverter_load_active_power_direct",
-                  "kind": "power"
-                },
-                {
-                  "label_pl": "Energia łącznie",
-                  "label_en": "Total energy",
-                  "entity": "sensor.hoymiles_inverter_load_energy_use_total",
-                  "kind": "energy"
+                  "entity": "sensor.hoymiles_inverter_overview_battery_power",
+                  "name": "Magazyn",
+                  "color": "#3EA6FF"
                 }
-              ]
-            },
-            {
-              "key": "grid",
-              "accent": "grid",
-              "title_pl": "Sieć",
-              "title_en": "Grid",
-              "subtitle_pl": "Import, eksport i fazy",
-              "subtitle_en": "Import, export and phases",
-              "rows": [
+              ],
+              "history_visual_mode": "energy_mix",
+              "period_cards": [
                 {
-                  "label_pl": "Przepływ teraz",
-                  "label_en": "Flow now",
-                  "entity": "sensor.hoymiles_inverter_overview_grid_total_active_power",
-                  "kind": "power"
-                },
-                {
-                  "label_pl": "Napięcie",
-                  "label_en": "Voltage",
-                  "entity": "sensor.hoymiles_inverter_grid_voltage_l1"
-                },
-                {
-                  "label_pl": "Import dzisiaj",
-                  "label_en": "Import today",
-                  "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
-                  "kind": "energy"
-                },
-                {
-                  "label_pl": "Eksport dzisiaj",
-                  "label_en": "Export today",
-                  "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
-                  "kind": "energy"
-                }
-              ]
-            },
-            {
-              "key": "settlement",
-              "accent": "neutral",
-              "title_pl": "Rozliczenie",
-              "title_en": "Settlement",
-              "subtitle_pl": "Energia i wynik",
-              "subtitle_en": "Energy and result",
-              "rows": [
-                {
-                  "label_pl": "Przychód RCE dzisiaj",
-                  "label_en": "RCE revenue today",
-                  "entity": "sensor.emhass_hm_bridge_energy_ledger_revenue_today"
-                },
-                {
-                  "label_pl": "Autokonsumpcja PV",
-                  "label_en": "PV self-consumption",
-                  "entity": "sensor.hoymiles_inverter_pv_total_energy_today",
-                  "export_entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
-                  "kind": "self_consumption_percent",
-                  "digits": 0
-                },
-                {
-                  "label_pl": "Import dzisiaj",
-                  "label_en": "Import today",
-                  "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
-                  "kind": "energy"
-                },
-                {
-                  "label_pl": "Eksport dzisiaj",
-                  "label_en": "Export today",
-                  "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
-                  "kind": "energy"
-                }
-              ]
-            }
-          ],
-          "history_hours": 24,
-          "history_value_mode": "power",
-          "history_digits": 2,
-          "history_subtitle": "Najważniejsze przepływy na jednej osi",
-          "history_entities": [
-            {
-              "entity": "sensor.hoymiles_inverter_overview_pv_total_power",
-              "name": "PV",
-              "color": "#37D991"
-            },
-            {
-              "entity": "sensor.hoymiles_actual_load_power",
-              "name": "Dom",
-              "color": "#F4536B"
-            },
-            {
-              "entity": "sensor.hoymiles_inverter_overview_battery_power",
-              "name": "Magazyn",
-              "color": "#3EA6FF"
-            }
-          ],
-          "history_visual_mode": "energy_mix",
-          "period_cards": [
-            {
-              "key": "energy30d",
-              "label_pl": "Energia 30 dni",
-              "label_en": "Energy 30 days",
-              "card": {
-                "type": "statistics-graph",
-                "title": "Bilans energii — ostatnie 30 dni",
-                "chart_type": "bar",
-                "period": "day",
-                "days_to_show": 30,
-                "hide_legend": false,
-                "fit_y_data": true,
-                "stat_types": [
-                  "change"
-                ],
-                "entities": [
-                  {
-                    "entity": "sensor.hoymiles_inverter_pv_total_energy",
-                    "name": "Produkcja",
-                    "color": "#37D991"
-                  },
-                  {
-                    "entity": "sensor.hoymiles_inverter_load_energy_use_total",
-                    "name": "Zużycie",
-                    "color": "#F4536B"
-                  },
-                  {
-                    "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
-                    "name": "Import",
-                    "color": "#FFBF47"
-                  },
-                  {
-                    "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
-                    "name": "Eksport",
-                    "color": "#58D6FF"
-                  }
-                ]
-              }
-            },
-            {
-              "key": "energy12m",
-              "label_pl": "Energia 12 mies.",
-              "label_en": "Energy 12 months",
-              "card": {
-                "type": "statistics-graph",
-                "title": "Bilans energii — ostatnie 12 miesięcy",
-                "chart_type": "bar",
-                "period": "month",
-                "days_to_show": 365,
-                "hide_legend": false,
-                "fit_y_data": true,
-                "stat_types": [
-                  "change"
-                ],
-                "entities": [
-                  {
-                    "entity": "sensor.hoymiles_inverter_pv_total_energy",
-                    "name": "Produkcja",
-                    "color": "#37D991"
-                  },
-                  {
-                    "entity": "sensor.hoymiles_inverter_load_energy_use_total",
-                    "name": "Zużycie",
-                    "color": "#F4536B"
-                  },
-                  {
-                    "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
-                    "name": "Import",
-                    "color": "#FFBF47"
-                  },
-                  {
-                    "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
-                    "name": "Eksport",
-                    "color": "#58D6FF"
-                  }
-                ]
-              }
-            }
-          ],
-          "detail_cards": [
-            {
-              "type": "custom:hoymiles-aurora-disclosure-card",
-              "title": "Przepływy dzisiaj",
-              "description": "PV → dom, magazyn i sieć oraz źródła zasilania domu.",
-              "accent": "load",
-              "card": {
-                "type": "vertical-stack",
-                "cards": [
-                  {
-                    "type": "custom:hoymiles-zebra-entities-card",
-                    "title": "Przepływy energii — dzisiaj",
-                    "show_header_toggle": false,
-                    "state_color": true,
-                    "entities": [
-                      {
-                        "entity": "sensor.hoymiles_inverter_pv_to_load_energy_today",
-                        "name": "PV → dom"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_pv_to_battery_energy_today",
-                        "name": "PV → magazyn"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
-                        "name": "PV → sieć"
-                      },
-                      {
-                        "name": "Magazyn → dom"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
-                        "name": "Import z sieci"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
-                        "name": "Eksport do sieci"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "custom:hoymiles-aurora-history-card",
-                    "title": "Zużycie domu — moc ostatnie 24 godziny [W]",
-                    "hours_to_show": 24,
-                    "value_mode": "raw",
-                    "unit": "W",
-                    "digits": 0,
-                    "entities": [
-                      {
-                        "entity": "sensor.hoymiles_actual_load_power",
-                        "name": "Łącznie",
-                        "color": "#D500F9"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_l1n",
-                        "name": "L1",
-                        "color": "#FF1744"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_l2n",
-                        "name": "L2",
-                        "color": "#FFD600"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_l3n",
-                        "name": "L3",
-                        "color": "#00B0FF"
-                      }
+                  "key": "energy30d",
+                  "label_pl": "Energia 30 dni",
+                  "label_en": "Energy 30 days",
+                  "card": {
+                    "type": "statistics-graph",
+                    "title": "Bilans energii — ostatnie 30 dni",
+                    "chart_type": "bar",
+                    "period": "day",
+                    "days_to_show": 30,
+                    "hide_legend": false,
+                    "fit_y_data": true,
+                    "stat_types": [
+                      "change"
                     ],
-                    "history_inspect": true
-                  }
-                ]
-              }
-            },
-            {
-              "type": "custom:hoymiles-aurora-disclosure-card",
-              "title": "Pozostałe źródła i liczniki",
-              "description": "GEN, liczniki całkowite, fazy, EPS i surowe wartości energii.",
-              "accent": "load",
-              "card": {
-                "type": "vertical-stack",
-                "cards": [
-                  {
-                    "type": "custom:hoymiles-zebra-entities-card",
-                    "title": "Źródła i liczniki całkowite",
-                    "show_header_toggle": false,
-                    "state_color": true,
                     "entities": [
-                      {
-                        "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
-                        "name": "Złącze GEN — moc"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_generator_energy_total_today",
-                        "name": "Złącze GEN — energia dzisiaj"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_generator_energy_total",
-                        "name": "Złącze GEN — energia łącznie"
-                      },
                       {
                         "entity": "sensor.hoymiles_inverter_pv_total_energy",
-                        "name": "Produkcja PV — energia łącznie"
+                        "name": "Produkcja",
+                        "color": "#37D991"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                        "name": "Zużycie",
+                        "color": "#F4536B"
                       },
                       {
                         "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
-                        "name": "Import — energia łącznie"
+                        "name": "Import",
+                        "color": "#FFBF47"
                       },
                       {
                         "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
-                        "name": "Eksport — energia łącznie"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "custom:hoymiles-zebra-entities-card",
-                    "title": "Zużycie domu — fazy",
-                    "show_header_toggle": false,
-                    "state_color": true,
-                    "entities": [
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_l1n",
-                        "name": "Moc L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_l2n",
-                        "name": "Moc L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_l3n",
-                        "name": "Moc L3"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "custom:hoymiles-zebra-entities-card",
-                    "title": "Zasilanie awaryjne EPS",
-                    "show_header_toggle": false,
-                    "state_color": true,
-                    "entities": [
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_voltage_l1",
-                        "name": "Napięcie EPS — faza L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_voltage_l2",
-                        "name": "Napięcie EPS — faza L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_voltage_l3",
-                        "name": "Napięcie EPS — faza L3"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_current_l1",
-                        "name": "Prąd EPS — faza L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_current_l2",
-                        "name": "Prąd EPS — faza L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_current_l3",
-                        "name": "Prąd EPS — faza L3"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_apparent_power",
-                        "name": "Moc pozorna EPS — łącznie"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_apparent_power_l1",
-                        "name": "Moc pozorna EPS — faza L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_apparent_power_l2",
-                        "name": "Moc pozorna EPS — faza L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_apparent_power_l3",
-                        "name": "Moc pozorna EPS — faza L3"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_active_power",
-                        "name": "Moc czynna EPS — łącznie"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_active_power_l1",
-                        "name": "Moc czynna EPS — faza L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_active_power_l2",
-                        "name": "Moc czynna EPS — faza L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_backup_active_power_l3",
-                        "name": "Moc czynna EPS — faza L3"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "custom:hoymiles-zebra-entities-card",
-                    "title": "Zużycie domu — moc",
-                    "show_header_toggle": false,
-                    "state_color": true,
-                    "entities": [
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_power_total",
-                        "name": "Łączna moc zużycia domu"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "custom:hoymiles-zebra-entities-card",
-                    "title": "Zużycie domu — energia",
-                    "show_header_toggle": false,
-                    "state_color": true,
-                    "entities": [
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_total",
-                        "name": "Zużycie domu — energia łącznie"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_l1n_total",
-                        "name": "Zużycie domu — energia łącznie, faza L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_l2n_total",
-                        "name": "Zużycie domu — energia łącznie, faza L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_l3n_total",
-                        "name": "Zużycie domu — energia łącznie, faza L3"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_l1n_today",
-                        "name": "Zużycie domu — energia dzisiaj, faza L1"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_l2n_today",
-                        "name": "Zużycie domu — energia dzisiaj, faza L2"
-                      },
-                      {
-                        "entity": "sensor.hoymiles_inverter_load_energy_use_l3n_today",
-                        "name": "Zużycie domu — energia dzisiaj, faza L3"
+                        "name": "Eksport",
+                        "color": "#58D6FF"
                       }
                     ]
                   }
-                ]
-              }
+                },
+                {
+                  "key": "energy12m",
+                  "label_pl": "Energia 12 mies.",
+                  "label_en": "Energy 12 months",
+                  "card": {
+                    "type": "statistics-graph",
+                    "title": "Bilans energii — ostatnie 12 miesięcy",
+                    "chart_type": "bar",
+                    "period": "month",
+                    "days_to_show": 365,
+                    "hide_legend": false,
+                    "fit_y_data": true,
+                    "stat_types": [
+                      "change"
+                    ],
+                    "entities": [
+                      {
+                        "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                        "name": "Produkcja",
+                        "color": "#37D991"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                        "name": "Zużycie",
+                        "color": "#F4536B"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+                        "name": "Import",
+                        "color": "#FFBF47"
+                      },
+                      {
+                        "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+                        "name": "Eksport",
+                        "color": "#58D6FF"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "detail_cards": [
+                {
+                  "type": "custom:hoymiles-aurora-disclosure-card",
+                  "title": "Przepływy dzisiaj",
+                  "description": "PV → dom, magazyn i sieć oraz źródła zasilania domu.",
+                  "accent": "load",
+                  "card": {
+                    "type": "vertical-stack",
+                    "cards": [
+                      {
+                        "type": "custom:hoymiles-zebra-entities-card",
+                        "title": "Przepływy energii — dzisiaj",
+                        "show_header_toggle": false,
+                        "state_color": true,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_inverter_pv_to_load_energy_today",
+                            "name": "PV → dom"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_pv_to_battery_energy_today",
+                            "name": "PV → magazyn"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_pv_to_grid_energy_today",
+                            "name": "PV → sieć"
+                          },
+                          {
+                            "name": "Magazyn → dom"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_grid_energy_buy_today",
+                            "name": "Import z sieci"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_grid_energy_sell_today",
+                            "name": "Eksport do sieci"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "custom:hoymiles-aurora-history-card",
+                        "title": "Zużycie domu — moc ostatnie 24 godziny [W]",
+                        "hours_to_show": 24,
+                        "value_mode": "raw",
+                        "unit": "W",
+                        "digits": 0,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_actual_load_power",
+                            "name": "Łącznie",
+                            "color": "#D500F9"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_l1n",
+                            "name": "L1",
+                            "color": "#FF1744"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_l2n",
+                            "name": "L2",
+                            "color": "#FFD600"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_l3n",
+                            "name": "L3",
+                            "color": "#00B0FF"
+                          }
+                        ],
+                        "history_inspect": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "custom:hoymiles-aurora-disclosure-card",
+                  "title": "Pozostałe źródła i liczniki",
+                  "description": "GEN, liczniki całkowite, fazy, EPS i surowe wartości energii.",
+                  "accent": "load",
+                  "card": {
+                    "type": "vertical-stack",
+                    "cards": [
+                      {
+                        "type": "custom:hoymiles-zebra-entities-card",
+                        "title": "Źródła i liczniki całkowite",
+                        "show_header_toggle": false,
+                        "state_color": true,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
+                            "name": "Złącze GEN — moc"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_generator_energy_total_today",
+                            "name": "Złącze GEN — energia dzisiaj"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_generator_energy_total",
+                            "name": "Złącze GEN — energia łącznie"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_pv_total_energy",
+                            "name": "Produkcja PV — energia łącznie"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_grid_energy_buy_total",
+                            "name": "Import — energia łącznie"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_grid_energy_sell_total",
+                            "name": "Eksport — energia łącznie"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "custom:hoymiles-zebra-entities-card",
+                        "title": "Zużycie domu — fazy",
+                        "show_header_toggle": false,
+                        "state_color": true,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_l1n",
+                            "name": "Moc L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_l2n",
+                            "name": "Moc L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_l3n",
+                            "name": "Moc L3"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "custom:hoymiles-zebra-entities-card",
+                        "title": "Zasilanie awaryjne EPS",
+                        "show_header_toggle": false,
+                        "state_color": true,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_voltage_l1",
+                            "name": "Napięcie EPS — faza L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_voltage_l2",
+                            "name": "Napięcie EPS — faza L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_voltage_l3",
+                            "name": "Napięcie EPS — faza L3"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_current_l1",
+                            "name": "Prąd EPS — faza L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_current_l2",
+                            "name": "Prąd EPS — faza L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_current_l3",
+                            "name": "Prąd EPS — faza L3"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_apparent_power",
+                            "name": "Moc pozorna EPS — łącznie"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_apparent_power_l1",
+                            "name": "Moc pozorna EPS — faza L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_apparent_power_l2",
+                            "name": "Moc pozorna EPS — faza L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_apparent_power_l3",
+                            "name": "Moc pozorna EPS — faza L3"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_active_power",
+                            "name": "Moc czynna EPS — łącznie"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_active_power_l1",
+                            "name": "Moc czynna EPS — faza L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_active_power_l2",
+                            "name": "Moc czynna EPS — faza L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_backup_active_power_l3",
+                            "name": "Moc czynna EPS — faza L3"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "custom:hoymiles-zebra-entities-card",
+                        "title": "Zużycie domu — moc",
+                        "show_header_toggle": false,
+                        "state_color": true,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_power_total",
+                            "name": "Łączna moc zużycia domu"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "custom:hoymiles-zebra-entities-card",
+                        "title": "Zużycie domu — energia",
+                        "show_header_toggle": false,
+                        "state_color": true,
+                        "entities": [
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_total",
+                            "name": "Zużycie domu — energia łącznie"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_l1n_total",
+                            "name": "Zużycie domu — energia łącznie, faza L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_l2n_total",
+                            "name": "Zużycie domu — energia łącznie, faza L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_l3n_total",
+                            "name": "Zużycie domu — energia łącznie, faza L3"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_l1n_today",
+                            "name": "Zużycie domu — energia dzisiaj, faza L1"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_l2n_today",
+                            "name": "Zużycie domu — energia dzisiaj, faza L2"
+                          },
+                          {
+                            "entity": "sensor.hoymiles_inverter_load_energy_use_l3n_today",
+                            "name": "Zużycie domu — energia dzisiaj, faza L3"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "markdown",
+              "title": "Bilans miesięczny (Energy Ledger)",
+              "content": "{% set s = state_attr('sensor.emhass_hm_bridge_energy_ledger_revenue_today', 'miesiace') or {} %}\n**Bilans miesięczny**\n{% for m, v in s.items() %}- **{{ m }}:** koszt {{ v.koszt }} zł · przychód {{ v.przychod }} zł · netto {{ v.netto }} zł\n{% endfor %}{% if not s %}Brak danych miesięcznych — bilans zbiera się od wdrożenia.{% endif %}"
             }
           ]
         }
