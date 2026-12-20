@@ -307,18 +307,6 @@
                   "name": "Trwa zapis"
                 },
                 {
-                  "entity": "sensor.emhass_hm_bridge_last_write_confirmed",
-                  "name": "Ostatni potwierdzony zapis do falownika"
-                },
-                {
-                  "entity": "sensor.emhass_hm_bridge_last_write",
-                  "name": "Ostatnia próba transakcji (kotwica kadencji)"
-                },
-                {
-                  "entity": "binary_sensor.emhass_hm_bridge_write_blocked",
-                  "name": "Zapis do falownika wstrzymany (powód w opisie)"
-                },
-                {
                   "entity": "sensor.hoymiles_actual_load_power",
                   "name": "Obciążenie (readback 2169)"
                 }
@@ -427,18 +415,6 @@
                 {
                   "entity": "sensor.emhass_hm_bridge_status",
                   "name": "Status mostu"
-                },
-                {
-                  "entity": "sensor.emhass_hm_bridge_writes_today",
-                  "name": "Zapisy dzisiaj"
-                },
-                {
-                  "entity": "sensor.emhass_hm_bridge_writes_total",
-                  "name": "Zapisy łącznie"
-                },
-                {
-                  "entity": "sensor.emhass_hm_bridge_last_write",
-                  "name": "Ostatni zapis"
                 },
                 {
                   "entity": "switch.emhass_hm_bridge_armed",
@@ -3496,6 +3472,137 @@
       ]
     },
     {
+      "title": "EEPROM",
+      "path": "eeprom",
+      "type": "panel",
+      "badges": [],
+      "cards": [
+        {
+          "type": "custom:hoymiles-aurora-frame-card",
+          "glow": true,
+          "flat": true,
+          "aurora_surface": true,
+          "max_width": 1600,
+          "kicker": "Aurora Compact · pamięć",
+          "title": "Ochrona EEPROM",
+          "cards": [
+            {
+              "type": "markdown",
+              "content": "{% set used = states('sensor.emhass_hm_bridge_writes_today') | int(0) %}\n{% set budget = states('number.emhass_hm_bridge_daily_budget') | int(24) %}\n{% set left = [budget - used, 0] | max %}\n{% set pct = ((used / [budget, 1] | max) * 100) | round(0) %}\n{% set plan = states('sensor.emhass_hm_bridge_planned_writes') | int(0) %}\n{% set p = [plan, 1] | max %}\n{% set bridge = states('sensor.emhass_hm_bridge_writes_total') | int(0) %}\n{% set esp = states('sensor.emhass_hm_bridge_esp_writes_total') | int(0) %}\n{% set day = state_attr('sensor.emhass_hm_bridge_writes_today', 'writes_day') or '—' %}\n**Budżet dobowy ({{ day }}):** {{ used }} / {{ budget }} ({{ pct }}%) · pozostało **{{ left }}**\n**Plan 24 h:** {{ plan }} bloków → szacowana trwałość **{{ (100000 / p / 365) | round(1) }}–{{ (1000000 / p / 365) | round(1) }} lat**\n**Liczniki:** most **{{ bridge }}** · ESP **{{ esp }}**{% if esp > bridge %} (różnica {{ esp - bridge }}: zapisy poza mostem lub pominięcia H){% endif %}\n{% if pct >= 90 %}\n⚠️ **Budżet na wyczerpaniu** — zapisy zostaną wstrzymane, most się rozbroi.\n{% elif pct >= 80 %}\n⚠️ **Budżet się kończy** — zostało {{ left }} zapisów.\n{% else %}\n✅ Budżet w normie.\n{% endif %}"
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Budżet i liczniki",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "sensor.emhass_hm_bridge_writes_today",
+                  "name": "Zapisy mostu dzisiaj"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_writes_total",
+                  "name": "Zapisy mostu łącznie"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_esp_writes_total",
+                  "name": "Zapisy ESP łącznie"
+                },
+                {
+                  "entity": "binary_sensor.emhass_hm_bridge_write_blocked",
+                  "name": "Zapis wstrzymany"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_last_write",
+                  "name": "Ostatnia próba"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_last_write_confirmed",
+                  "name": "Ostatni potwierdzony"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Plan 24 h",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "sensor.emhass_hm_bridge_planned_writes",
+                  "name": "Planowane bloki EEPROM"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_planned_battery_energy",
+                  "name": "Planowana energia baterii"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_planned_battery_cycles",
+                  "name": "Planowane cykle"
+                },
+                {
+                  "entity": "sensor.emhass_hm_bridge_battery_cycles",
+                  "name": "Cykle skumulowane"
+                }
+              ]
+            },
+            {
+              "type": "custom:hoymiles-zebra-entities-card",
+              "title": "Firmware ems_guard",
+              "state_color": true,
+              "show_header_toggle": false,
+              "aurora_surface": true,
+              "columns": 3,
+              "max_width": 1600,
+              "tiles": true,
+              "entities": [
+                {
+                  "entity": "sensor.hoymiles_inverter_ems_counter_dispatched_writes",
+                  "name": "Wysłane zapisy"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_ems_counter_no_change_skips",
+                  "name": "Pominięte przez H"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_ems_counter_rate_limited",
+                  "name": "Ograniczone limitem"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_ems_counter_observer_blocked",
+                  "name": "Zablokowane obserwatorem"
+                },
+                {
+                  "entity": "binary_sensor.hoymiles_inverter_ems_write_blocked_10_min",
+                  "name": "Blokada w 10 min"
+                },
+                {
+                  "entity": "sensor.hoymiles_inverter_ems_last_blocked_write",
+                  "name": "Ostatni powód blokady"
+                },
+                {
+                  "entity": "switch.hoymiles_inverter_ems_observer_mode_write_lock",
+                  "name": "Observer Mode (write lock)"
+                }
+              ]
+            },
+            {
+              "type": "markdown",
+              "content": "**Gdy budżet się kończy:** podnieś kadencję (`number…fuse_cadence`) albo martwą strefę mocy, sprawdź, czy plan nie generuje wielu drobnych zmian, i poczekaj na reset o 00:05. Budżet odnawia się codziennie; licznik mostu nie obejmuje ręcznych zapisów z GUI (te widać w liczniku ESP)."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "title": "Konfiguracja",
       "path": "config",
       "type": "panel",
@@ -3571,14 +3678,6 @@
                 {
                   "entity": "number.emhass_hm_bridge_daily_budget",
                   "name": "Budżet dobowy zapisów"
-                },
-                {
-                  "entity": "sensor.emhass_hm_bridge_writes_today",
-                  "name": "Zapisy dzisiaj"
-                },
-                {
-                  "entity": "sensor.emhass_hm_bridge_writes_total",
-                  "name": "Zapisy łącznie"
                 }
               ]
             },
