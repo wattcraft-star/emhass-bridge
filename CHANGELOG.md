@@ -2,6 +2,26 @@
 
 All notable changes to this repository are documented here.
 
+## [2026.12.22] - 2026-12-21
+
+### Changed
+- **GEN Port Mode (303) bez zapisu.** Rejestr nie jest trybem złącza GEN:
+  dla Disable/PV/Generator/Smart Load nie mapuje się stabilnie (wartość `1`
+  tylko przed pierwszą zmianą, potem stale `0`), a zewnętrzne mapy traktują go
+  jako read-only. Select usunięty; pozostaje surowy odczyt
+  `sensor.hoymiles_inverter_gen_port_mode_readback` (0/1) bez interpretacji.
+- **Ustawienia EMS jako pola liczbowe.** 12 encji `number` (259, 306–311,
+  4301, 4303–4306) ma `mode: box` zamiast suwaka.
+- **`flash_chip: generic`** w konfiguracji ESP32 (oszczędność IRAM przy
+  wykrywaniu układu flash).
+- Dystrybucyjny entry point ESPHome przywrócony do zdalnych paczek
+  (`dashboard_import` + `packages` z GitHuba), ref podbity do `v2026.12.22`.
+
+### Fixed
+- **Zalew recordera przez `sensor.emhass_hm_bridge_plan_timeline`.**
+  Atrybut `slots` (>16 KB) wyłączony z zapisu recordera
+  (`_unrecorded_attributes`); pozostaje dostępny w runtime dla dashboardu.
+
 ## [2026.12.21] - 2026-12-21
 
 ### Added
