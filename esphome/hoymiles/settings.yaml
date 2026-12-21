@@ -694,33 +694,11 @@ select:
       }
       return value;
 
-  # Nowe mapy firmware HIT G3 umieszczają tryb złącza GEN w wolnym wcześniej
-  # rejestrze 303 (między parametrami systemowymi 302 i baterii 306).
-  - platform: modbus_controller
-    modbus_controller_id: ${modbus_settings_controller_id}
-    name: "GEN Port Mode"
-    id: gen_port_mode_303
-    address: 303
-    write_lambda: |-
-      if (!id(direct_register_verified_readback_supported).has_state() ||
-          id(direct_register_verified_readback_supported).state < 0.5f) {
-        ESP_LOGE("ems", "Zapis 303 zablokowany: brak świeżego, weryfikowalnego FC03");
-        return {};
-      }
-      if (!ems_guard().gate(303, static_cast<float>(value),
-                                     id(gen_port_mode_readback_303).state, 0.5f,
-                                     "tryb złącza GEN 303")) {
-        return {};
-      }
-      return value;
-    value_type: U_WORD
-    entity_category: config
-    optionsmap:
-      "PV": 0
-      "Generator": 1
-      "Smart Load (G3)": 2
-      "Disabled": 3
-
+  # Rejestr 303 nie jest trybem złącza GEN: przy aplikacji S-Miles na
+  # Disable/PV/Generator/Smart Load wartość nie mapuje się stabilnie na tryb
+  # (obserwowano 1 tylko przed pierwszą zmianą, potem stale 0). Zewnętrzne
+  # mapy traktują go jako read-only, więc pozostaje wyłącznie odczyt raw
+  # (sensor "GEN Port Mode Readback") bez zapisu i bez interpretacji.
   - platform: modbus_controller
     modbus_controller_id: ${modbus_settings_controller_id}
     name: "EPS Mode"

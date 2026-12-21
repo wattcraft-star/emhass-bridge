@@ -799,7 +799,7 @@
             "total_energy_entity": "sensor.hoymiles_inverter_external_pv_energy_total"
           },
           "gen": {
-            "mode_entity": "select.hoymiles_inverter_gen_port_mode",
+            "mode_entity": "sensor.hoymiles_inverter_gen_port_mode_readback",
             "power_entity": "sensor.hoymiles_inverter_overview_generator_active_power",
             "l1_power_entity": "sensor.hoymiles_inverter_generator_active_power_l1",
             "l2_power_entity": "sensor.hoymiles_inverter_generator_active_power_l2",
@@ -1108,8 +1108,8 @@
                     "state_color": true,
                     "entities": [
                       {
-                        "entity": "select.hoymiles_inverter_gen_port_mode",
-                        "name": "Tryb źródła"
+                        "entity": "sensor.hoymiles_inverter_gen_port_mode_readback",
+                        "name": "Tryb źródła (raw)"
                       },
                       {
                         "entity": "sensor.hoymiles_inverter_overview_generator_active_power",
@@ -2810,10 +2810,6 @@
                 {
                   "entity": "number.hoymiles_inverter_maximum_export_power_limit",
                   "name": "Maksymalny limit eksportu"
-                },
-                {
-                  "entity": "select.hoymiles_inverter_gen_port_mode",
-                  "name": "Tryb złącza GEN"
                 }
               ]
             }
