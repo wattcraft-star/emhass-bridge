@@ -59,6 +59,9 @@ RAW_EMS_FORCE_CHARGE_SOC_READBACK = "ems_force_charge_soc_readback"
 RAW_EMS_MAXIMUM_CHARGE_POWER_READBACK = "ems_maximum_charge_power_readback"
 RAW_EMS_FORCE_DISCHARGE_SOC_READBACK = "ems_force_discharge_soc_readback"
 RAW_EMS_MAXIMUM_DISCHARGE_POWER_READBACK = "ems_maximum_discharge_power_readback"
+# Ustawienia EPS (rejestry 323/324) — tylko diagnostyka w awarii, bez zapisów.
+RAW_EPS_MODE_READBACK = "eps_mode_readback"
+RAW_PV_ISLAND_MODE_READBACK = "pv_island_mode_readback"
 RAW_DIRECT_REGISTER_VERIFIED_READBACK_SUPPORTED = (
     "direct_register_verified_readback_supported"
 )

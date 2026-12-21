@@ -20,9 +20,21 @@ from .const import (
     ENTITY_PLAN_LIMIT,
     ENTITY_WRITE_ACTIVE,
     ENTITY_WRITE_BLOCKED,
+    RAW_EMS_BACKUP_SOC_READBACK,
+    RAW_EMS_MAXIMUM_DISCHARGE_POWER_READBACK,
+    RAW_EPS_MODE_READBACK,
+    RAW_PV_ISLAND_MODE_READBACK,
 )
 from .entity import BridgeEntity
 from .hub import BridgeHub
+
+
+def _number(value: Any) -> float | None:
+    """Stan encji jako liczba (None dla unknown/unavailable)."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 class BridgeBinarySensorBase(BridgeEntity, BinarySensorEntity):
@@ -50,6 +62,11 @@ class BridgeOffGridBinarySensor(BridgeBinarySensorBase):
             "eps_polityka",
             "eps_akcja",
             "eps_powod",
+            "hardware_mode",
+            "eps_mode",
+            "pv_island",
+            "backup_soc",
+            "discharge_rb",
         }
     )
 
@@ -65,6 +82,22 @@ class BridgeOffGridBinarySensor(BridgeBinarySensorBase):
             "eps_polityka": self.hub.eps_safety_mode,
             "eps_akcja": decision.action,
             "eps_powod": decision.reason,
+            # Migawka rejestrów EPS/backup w chwili bieżącej (bez zapisów).
+            "hardware_mode": self.hub.hardware_mode_state(),
+            "eps_mode": _number(
+                self.hub.get_state(self.hub.raw_entity(RAW_EPS_MODE_READBACK))
+            ),
+            "pv_island": _number(
+                self.hub.get_state(self.hub.raw_entity(RAW_PV_ISLAND_MODE_READBACK))
+            ),
+            "backup_soc": _number(
+                self.hub.get_state(self.hub.raw_entity(RAW_EMS_BACKUP_SOC_READBACK))
+            ),
+            "discharge_rb": _number(
+                self.hub.get_state(
+                    self.hub.raw_entity(RAW_EMS_MAXIMUM_DISCHARGE_POWER_READBACK)
+                )
+            ),
         }
         if state is None:
             return {"zrodlo": None, "od": None, "sygnaly": [], "waga": 0, **base}
