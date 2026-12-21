@@ -1,4 +1,4 @@
-# Public ESPHome entry point for EMS for Hoymiles HIT-(5–20)L-G3.
+# Public ESPHome entry point for the EMHASS ↔ Hoymiles bridge.
 # This file is self-contained: ESPHome downloads all register packages from
 # the versioned GitHub release. Only this file and the required secrets need
 # to be copied to the user's ESPHome configuration directory.
@@ -48,28 +48,26 @@ esp32:
   variant: esp32s3
   framework:
     type: esp-idf
-    advanced:
-      flash_chip: generic
   flash_size: 16MB
-  
+
 psram:
   mode: octal
   speed: 80MHz
 
-# Waveshare ESP32-S3-RS485-CAN: wbudowany transceiver SP3485 z DE i /RE
-# złączonymi na GPIO21. HIGH = nadawanie, LOW = odbiór.
+# Waveshare ESP32-S3-RS485-CAN: built-in SP3485 transceiver with DE and /RE
+# tied to GPIO21. HIGH = transmit, LOW = receive.
 uart:
   id: modbus_uart
   flow_control_pin:
     number: ${uart_flow_control_pin}
     inverted: false
-    
+
 # ESPHome can recognize and adopt the complete public configuration from its
 # dashboard. Firmware changes still require an explicit build and upload.
 # Secrets remain local and are never downloaded from or uploaded to GitHub.
-#dashboard_import:
-#  package_import_url: github://mati1988r/hoymiles-hit-g3-ems/hoymiles-inverter.yaml@main
- # import_full_config: true
+dashboard_import:
+  package_import_url: github://wattcraft-star/emhass-bridge/custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml@v2026.12.13
+  import_full_config: true
 
 # Keep API/network INFO logs while limiting verbose Modbus messages.
 # Package merging preserves `baud_rate: 0` from packages/core.yaml.
@@ -79,22 +77,29 @@ logger:
     modbus: WARN
     modbus_controller: WARN
 
+# Register packages are fetched from the release tag. Bump `ref` together
+# with the integration version on every release.
 packages:
-  core: !include hoymiles/core.yaml
-  network: !include hoymiles/network.yaml
-  modbus_connection: !include hoymiles/modbus_connection.yaml
-  parallel_network: !include hoymiles/parallel_network.yaml
-  settings: !include hoymiles/settings.yaml
-  system: !include hoymiles/system.yaml
-  ems_guard: !include hoymiles/ems_guard.yaml
-  states_alarms: !include hoymiles/states_alarms.yaml
-  inverter: !include hoymiles/inverter.yaml
-  grid: !include hoymiles/grid.yaml
-  backup_load: !include hoymiles/backup_load.yaml
-  generator: !include hoymiles/generator.yaml
-  pv: !include hoymiles/pv.yaml
-  battery: !include hoymiles/battery.yaml
-  energy_flow: !include hoymiles/energy_flow.yaml
-  meters: !include hoymiles/meters.yaml
-  overview: !include hoymiles/overview.yaml
-  diagnostics: !include hoymiles/diagnostics.yaml
+  emhass_bridge_hoymiles:
+    url: https://github.com/wattcraft-star/emhass-bridge
+    ref: v2026.12.13
+    refresh: 1d
+    files:
+      - esphome/hoymiles/core.yaml
+      - esphome/hoymiles/network.yaml
+      - esphome/hoymiles/modbus_connection.yaml
+      - esphome/hoymiles/parallel_network.yaml
+      - esphome/hoymiles/settings.yaml
+      - esphome/hoymiles/system.yaml
+      - esphome/hoymiles/ems_guard.yaml
+      - esphome/hoymiles/states_alarms.yaml
+      - esphome/hoymiles/inverter.yaml
+      - esphome/hoymiles/grid.yaml
+      - esphome/hoymiles/backup_load.yaml
+      - esphome/hoymiles/generator.yaml
+      - esphome/hoymiles/pv.yaml
+      - esphome/hoymiles/battery.yaml
+      - esphome/hoymiles/energy_flow.yaml
+      - esphome/hoymiles/meters.yaml
+      - esphome/hoymiles/overview.yaml
+      - esphome/hoymiles/diagnostics.yaml
