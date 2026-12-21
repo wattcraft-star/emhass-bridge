@@ -140,6 +140,10 @@ class BridgePlanTimelineSensor(BridgeEntity, SensorEntity):
     _attr_unique_id = "emhass_hm_bridge_plan_timeline"
     entity_id = ENTITY_PLAN_TIMELINE
     _attr_icon = "mdi:timeline-clock-outline"
+    # `slots` to duża, zmienna migawka planu (>16 KB, limit recordera).
+    # Atrybut zostaje w stanie runtime dla dashboardu, tylko nie trafia
+    # do bazy historii.
+    _unrecorded_attributes = frozenset({"slots"})
 
     @property
     def native_value(self) -> str:
