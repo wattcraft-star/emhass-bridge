@@ -51,7 +51,7 @@ esp32:
     advanced:
       flash_chip: generic
   flash_size: 16MB
-
+  
 psram:
   mode: octal
   speed: 80MHz
