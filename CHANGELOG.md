@@ -2,7 +2,7 @@
 
 All notable changes to this repository are documented here.
 
-## [Unreleased]
+## [2026.12.21] - 2026-12-21
 
 ### Added
 - **Backfill Energy Ledgera ze statystyk recordera.** Usługa
@@ -14,9 +14,21 @@ All notable changes to this repository are documented here.
   i jednorazowo wymusza self-use. Powrót po stabilnej nadwyżce PV, niskim
   imporcie albo maksymalnym czasie przejęcia, z cooldownem. Encje:
   `switch.emhass_hm_bridge_import_guard`,
-  `binary_sensor.emhass_hm_bridge_import_guard`,
-  `sensor.emhass_hm_bridge_import_guard_headroom`; parametry w sekcji
+  `binary_sensor.emhass_hm_bridge_import_guard`; parametry w sekcji
   *ImportGuard* config flow.
+- **Migawka rejestrów EPS/backup** w atrybutach
+  `binary_sensor.emhass_hm_bridge_offgrid`: `hardware_mode`, `eps_mode`
+  (323), `pv_island` (324), `backup_soc` (4302), `discharge_rb` (4306) —
+  diagnostyka pracy wyspowej bez zapisów do falownika.
+
+### Fixed
+- **Znak mocy sieci w ImportGuard.** Firmware Hoymiles raportuje moc sieci
+  dodatnią przy eksporcie, a ujemną przy imporcie; most normalizuje ją do
+  importu dodatniego, inaczej guard nie reagował na pobór. `zapas_w`
+  ograniczony do 0…próg, dodany atrybut `eksport_w`.
+- Usunięcie zbędnego `sensor.emhass_hm_bridge_import_guard_headroom` (dane
+  pozostają w atrybutach) i wyłączenie zmiennych atrybutów ImportGuard oraz
+  off-grid z recordera.
 
 ## [2026.12.20] - 2026-12-20
 
