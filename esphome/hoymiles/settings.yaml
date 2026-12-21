@@ -912,6 +912,7 @@ number:
     min_value: -10
     max_value: 200
     step: 0.1
+    mode: box
     lambda: return x * 0.1f;
     write_lambda: |-
       if (!id(direct_register_verified_readback_supported).has_state() ||
@@ -938,6 +939,7 @@ number:
     min_value: 10
     max_value: 100
     step: 1
+    mode: box
     # Rejestry 306/307 używają rozdzielczości 0,1%:
     # wartość użytkownika 75% musi zostać zapisana jako surowe 750.
     lambda: return x * 0.1f;
@@ -966,6 +968,7 @@ number:
     min_value: 10
     max_value: 100
     step: 1
+    mode: box
     lambda: return x * 0.1f;
     write_lambda: |-
       if (!id(direct_register_verified_readback_supported).has_state() ||
@@ -992,6 +995,7 @@ number:
     min_value: 10
     max_value: 100
     step: 1
+    mode: box
     write_lambda: |-
       if (!id(direct_register_verified_readback_supported).has_state() ||
           id(direct_register_verified_readback_supported).state < 0.5f) {
@@ -1015,6 +1019,7 @@ number:
     min_value: 10
     max_value: 90
     step: 1
+    mode: box
     write_lambda: |-
       if (!id(direct_register_verified_readback_supported).has_state() ||
           id(direct_register_verified_readback_supported).state < 0.5f) {
@@ -1040,6 +1045,7 @@ number:
     # wewnętrznego oprogramowania falownika, dlatego limitujemy także sam zapis.
     max_value: 1000
     step: 50
+    mode: box
     write_lambda: |-
       if (!id(direct_register_verified_readback_supported).has_state() ||
           id(direct_register_verified_readback_supported).state < 0.5f) {
@@ -1065,6 +1071,7 @@ number:
     min_value: 0
     max_value: 100
     step: 0.1
+    mode: box
     lambda: return x * 0.1f;
     write_lambda: |-
       if (!id(direct_register_verified_readback_supported).has_state() ||
@@ -1091,6 +1098,7 @@ number:
     min_value: 10
     max_value: 100
     step: 1
+    mode: box
     write_lambda: |-
       if (!id(ems_verified_hardware_readback_supported).has_state() ||
           id(ems_verified_hardware_readback_supported).state < 0.5f) {
@@ -1120,6 +1128,7 @@ number:
     min_value: 10
     max_value: 100
     step: 1
+    mode: box
     write_lambda: |-
       if (!id(ems_verified_hardware_readback_supported).has_state() ||
           id(ems_verified_hardware_readback_supported).state < 0.5f) {
@@ -1149,6 +1158,7 @@ number:
     min_value: 0
     max_value: 100
     step: 0.1
+    mode: box
     lambda: return x * 0.1f;
     write_lambda: |-
       if (!id(ems_verified_hardware_readback_supported).has_state() ||
@@ -1179,6 +1189,7 @@ number:
     min_value: 0
     max_value: 100
     step: 1
+    mode: box
     write_lambda: |-
       if (!id(ems_verified_hardware_readback_supported).has_state() ||
           id(ems_verified_hardware_readback_supported).state < 0.5f) {
@@ -1208,6 +1219,7 @@ number:
     min_value: 0
     max_value: 100
     step: 0.1
+    mode: box
     lambda: return x * 0.1f;
     write_lambda: |-
       if (!id(ems_verified_hardware_readback_supported).has_state() ||
