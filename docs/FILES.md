@@ -5,9 +5,9 @@
       packages/                                # paczki YAML instalowane do HA
       esphome/hoymiles-inverter.yaml           # dystrybucyjny YAML ESPHome (remote packages)
     packages/                                  # robocze paczki YAML (balancing, setters, publish)
-    esphome/                                   # roboczy firmware falownika (!include)
-      hoymiles-inverter.yaml                   # węzeł główny
+    esphome/                                   # źródła pakietów firmware'u (pobierane z GitHuba)
       hoymiles/*.yaml                          # pakiet: liczniki, EMS, guard
+      hoymiles/ems_guard.h                     # nagłówek C++ używany przez ems_guard.yaml
     reference/                                 # zamrożona specyfikacja YAML
       README.md                                # co jest w referencji i dlaczego
       emhass_hm_bridge_sensors.yaml            # [historyczna] szyny stanu mostu
@@ -27,7 +27,6 @@
 | `custom_components/…/frontend/dashboard_strategy.json` | pełny układ 18 widoków używany przez strategię |
 | `custom_components/…/packages/*.yaml` | paczki YAML instalowane automatycznie do `/config/packages` |
 | `custom_components/…/esphome/hoymiles-inverter.yaml` | YAML ESPHome instalowany do `/config/esphome` (paczki rejestrów pobierane z GitHuba) |
-| `esphome/hoymiles-inverter.yaml` | roboczy YAML z lokalnymi `!include` (dla dewelopmentu urządzenia) |
 | `esphome/hoymiles/*.yaml` | źródła pakietów rejestrów Modbus/EMS |
 | `docs/` | architektura, opcje, budżet EEPROM, migracje |
 

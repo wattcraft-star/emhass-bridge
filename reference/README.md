@@ -21,7 +21,7 @@ integracji.
 |---|---|
 | integracja (most) | `custom_components/emhass_hoymiles_bridge/` |
 | paczki YAML instalowane w HA | `packages/` — trzy pliki, kopiowane do `<config>/packages/` |
-| firmware falownika | `esphome/` — węzeł `hoymiles-inverter.yaml` + pakiet `hoymiles/` |
+| firmware falownika | `esphome/hoymiles/` — pakiet rejestrów (węzeł dystrybucyjny: `custom_components/emhass_hoymiles_bridge/esphome/`) |
 | specyfikacja | `reference/` (ten katalog) |
 
 ## Trzy paczki YAML — dlaczego wszystkie trzy

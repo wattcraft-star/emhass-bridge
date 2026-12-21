@@ -58,7 +58,7 @@ własności zapisu i nie pozwala, by dwa mechanizmy pisały jednocześnie.
 **Do uruchomienia mostu:**
 - Home Assistant 2026.10+ z Recorderem,
 - węzeł ESPHome falownika Hoymiles z firmwarem `ems_guard`
-  (`esphome/hoymiles-inverter.yaml`),
+  (`custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml`),
 - HACS (zalecany) albo ręczna instalacja integracji.
 
 **Do pełnego planu i cen:**

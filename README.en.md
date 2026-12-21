@@ -62,7 +62,7 @@ write ownership and never lets two mechanisms write at the same time.
 **To run the bridge:**
 - Home Assistant 2026.10+ with Recorder,
 - a Hoymiles inverter ESPHome node running the `ems_guard` firmware
-  (`esphome/hoymiles-inverter.yaml`),
+  (`custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml`),
 - HACS (recommended) or a manual integration install.
 
 **For the full plan and prices:**
