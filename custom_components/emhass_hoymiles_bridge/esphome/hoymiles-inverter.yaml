@@ -68,7 +68,7 @@ uart:
 # dashboard. Firmware changes still require an explicit build and upload.
 # Secrets remain local and are never downloaded from or uploaded to GitHub.
 dashboard_import:
-  package_import_url: github://wattcraft-star/emhass-bridge/custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml@v2026.12.21
+  package_import_url: github://wattcraft-star/emhass-bridge/custom_components/emhass_hoymiles_bridge/esphome/hoymiles-inverter.yaml@v2026.12.22
   import_full_config: true
 
 # Keep API/network INFO logs while limiting verbose Modbus messages.
@@ -84,7 +84,7 @@ logger:
 packages:
   emhass_bridge_hoymiles:
     url: https://github.com/wattcraft-star/emhass-bridge
-    ref: v2026.12.21
+    ref: v2026.12.22
     refresh: 1d
     files:
       - esphome/hoymiles/core.yaml
