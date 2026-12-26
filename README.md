@@ -251,8 +251,8 @@ licencja AGPL-3.0. Kod ten obejmuje:
 - wzorce kontraktu EMS (`contracts.py`),
 - funkcję celu costfun (`costfun.py`),
 - logikę podłogi SOC (`soc_floor_logic.py`),
-- selekcję encji balansowania (`emhass_hm_bridge_balancing.yaml`),
-- skrypty seterów EMS/GCF (`emhass_hm_bridge_setters.yaml`).
+
+
 
 Oryginalny tekst licencji AGPL-3.0 znajduje się w pliku `LICENSE` (część
  `ha-smart-storage-ems`).
