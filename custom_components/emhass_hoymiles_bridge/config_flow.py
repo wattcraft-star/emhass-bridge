@@ -206,28 +206,33 @@ def _opt_entity(key: str, default: Any) -> Any:
 
 def _contract_schema(current: dict[str, Any]) -> vol.Schema:
     """Schemat formularza sekcji Kontrakt."""
-    return vol.Schema(
-        {
-            vol.Required(
-                CONF_P_BATT_FORECAST, default=current[CONF_P_BATT_FORECAST]
-            ): _SENSOR_SELECTOR,
-            vol.Required(
-                CONF_SOC_BATT_FORECAST, default=current[CONF_SOC_BATT_FORECAST]
-            ): _SENSOR_SELECTOR,
-            vol.Required(
-                CONF_P_GRID_FORECAST, default=current[CONF_P_GRID_FORECAST]
-            ): _SENSOR_SELECTOR,
-            vol.Required(
-                CONF_P_LOAD_FORECAST, default=current[CONF_P_LOAD_FORECAST]
-            ): _SENSOR_SELECTOR,
-            vol.Required(
-                CONF_OPTIM_STATUS, default=current[CONF_OPTIM_STATUS]
-            ): _SENSOR_SELECTOR,
-            vol.Required(
-                CONF_SOC_NOW, default=current[CONF_SOC_NOW]
-            ): _SENSOR_SELECTOR,
-        }
-    )
+    # Definiujemy kolejność kluczy: sprzęt na początku, kontrakt dalej
+    ordered_keys = [
+        "CONF_FIRMWARE_PREFIX",
+        "CONF_FIRMWARE_DEVICE",
+        "CONF_INVERTER_RATED_POWER_KW",
+    ]
+    # Dodajemy klucze z domyślnego schematu, które nie są już na liście
+    for key in current:
+        if key not in ordered_keys:
+            ordered_keys.append(key)
+    # Tworzymy nowy schemat z zachowaniem kolejności kluczy
+    schema_dict = {}
+    for key in ordered_keys:
+        if key == "CONF_FIRMWARE_PREFIX":
+            schema_dict[key] = vol.Optional(
+                CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX
+            )
+        elif key == "CONF_FIRMWARE_DEVICE":
+            schema_dict[key] = vol.Optional(CONF_FIRMWARE_DEVICE, default="")
+        elif key == "CONF_INVERTER_RATED_POWER_KW":
+            schema_dict[key] = vol.Required(
+                CONF_INVERTER_RATED_POWER_KW,
+                default=DEFAULT_INVERTER_RATED_POWER_KW,
+            )
+        elif key in current:
+            schema_dict[key] = vol.Required(current[key])
+    return vol.Schema(schema_dict)
 
 def _ev_schema(current: dict[str, Any]) -> vol.Schema:
     """Schemat formularza sekcji EV (obciążenie oddeferrable EMHASS-a)."""
@@ -320,13 +325,51 @@ class EmhassHoymilesBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Formularz sekcji Kontrakt."""
+        """Formularz sekcji początkowe — sprzęt i kontrakt."""
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
         if user_input is not None:
             return self.async_create_entry(title=NAME, data=user_input)
+        # Formularz ze sprzętem na początku, kontrakt za nim
+        # Budujemy schemat z sprzętem na początku, używając _contract_schema jako bazy,
+        # a na dodatek dodajemy pola sprzętu na początku, modyfikując strukturę.
+        # Najpierw pobieramy domyślny schemat kontraktu
+        default_contract = _default_contract()
+        # Tworzymy nowy schemat, gdzie na początku są pola sprzętu, a później kontrakt
+        # Najpierw zbieramy wszystkie klucze w pożądanej kolejności
+        ordered_keys = [
+            "CONF_FIRMWARE_PREFIX",
+            "CONF_FIRMWARE_DEVICE",
+            "CONF_INVERTER_RATED_POWER_KW",
+        ]
+        # Dodajemy klucze z domyślnego schematu kontraktu, które nie są już na liście
+        for key in default_contract:
+            if key not in ordered_keys:
+                ordered_keys.append(key)
+        # Tworzymy nowy schemat z zachowaniem kolejności kluczy
+        ordered_schema = vol.Schema(
+            {
+                key: vol.Required(default_contract[key])
+                if key in default_contract
+                else (
+                    vol.Optional(CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX)
+                    if key == "CONF_FIRMWARE_PREFIX"
+                    else (
+                        vol.Optional(CONF_FIRMWARE_DEVICE, default="")
+                        if key == "CONF_FIRMWARE_DEVICE"
+                        else (
+                            vol.Required(
+                                CONF_INVERTER_RATED_POWER_KW,
+                                default=DEFAULT_INVERTER_RATED_POWER_KW,
+                            )
+                        )
+                    )
+                )
+                for key in ordered_keys
+            }
+        )
         return self.async_show_form(
-            step_id="user", data_schema=_contract_schema(_default_contract())
+            step_id="user", data_schema=ordered_schema
         )
 
     @staticmethod
