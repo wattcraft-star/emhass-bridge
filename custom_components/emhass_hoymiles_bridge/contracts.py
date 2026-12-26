@@ -1,6 +1,6 @@
 """Semantyczna walidacja encji kontraktu mostu — czysta logika, bez HA.
 
-Wzorzec: `ha-smart-storage-ems/contracts.py` (GPL v3, jannowakk).
+Wzorzec: `ha-smart-storage-ems/contracts.py` (AGPL-3.0, jannowakk).
 Implementacja własna, dopasowana do pól kontraktu tego mostu.
 
 Wykrywa klasyczne pomyłki: cenę w polu mocy, `kW` zamiast `W`, wektor

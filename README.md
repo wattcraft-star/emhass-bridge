@@ -241,3 +241,18 @@ MIT. Karty i układ dashboardu pochodzą z projektu
 [hoymiles-hit-g3-ems](https://github.com/Kaluzaburza/hoymiles-hit-g3-ems)
 (MIT, © 2026 Kaluzaburza) i zostały zaadaptowane do świata mostu EMHASS.
 Szczegóły: `LICENSE`, `THIRD_PARTY_NOTICES.md`.
+
+## ha-smart-storage-emu
+
+W tym repozytorium użyte są fragmenty kodu z projektu
+[jannowakk/ha-smart-storage-ems](https://github.com/jannowakk/ha-smart-storage-ems),
+licencja AGPL-3.0. Kod ten obejmuje:
+
+- wzorce kontraktu EMS (`contracts.py`),
+- funkcję celu costfun (`costfun.py`),
+- logikę podłogi SOC (`soc_floor_logic.py`),
+- selekcję encji balansowania (`emhass_hm_bridge_balancing.yaml`),
+- skrypty seterów EMS/GCF (`emhass_hm_bridge_setters.yaml`).
+
+Oryginalny tekst licencji AGPL-3.0 znajduje się w pliku `LICENSE` (część
+ `ha-smart-storage-ems`).

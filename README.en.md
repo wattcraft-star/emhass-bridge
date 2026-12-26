@@ -247,3 +247,18 @@ MIT. Dashboard cards and layout come from
 [hoymiles-hit-g3-ems](https://github.com/Kaluzaburza/hoymiles-hit-g3-ems)
 (MIT, © 2026 Kaluzaburza) and were adapted to the EMHASS bridge world.
 Details: `LICENSE`, `THIRD_PARTY_NOTICES.md`.
+
+## ha-smart-storage-ems
+
+Portions of this repository are taken from the project
+[jannowakk/ha-smart-storage-ems](https://github.com/jannowakk/ha-smart-storage-ems),
+licensed under AGPL-3.0. The included code covers:
+
+- EMS contract patterns (`contracts.py`),
+- cost function (`costfun.py`),
+- SOC floor logic (`soc_floor_logic.py`),
+- balancing entity selection (`emhass_hm_bridge_balancing.yaml`),
+- EMS/GCF setter scripts (`emhass_hm_bridge_setters.yaml`).
+
+The original AGPL-3.0 license text is available in the `LICENSE` file
+(portion `ha-smart-storage-ems`).

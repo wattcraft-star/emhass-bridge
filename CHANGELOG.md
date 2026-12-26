@@ -211,7 +211,7 @@ All notable changes to this repository are documented here.
   Błąd krytyczny w encji krytycznej wstrzymuje transakcję zapisu
   (`h:contract_invalid`) — także przy ręcznym `apply_plan`. Wyniki są
   widoczne w `sensor.emhass_hm_bridge_contract_validation`. Wzorzec:
-  `ha-smart-storage-ems/contracts.py` (GPL v3), własna implementacja.
+  `ha-smart-storage-ems/contracts.py` (AGPL-3.0), własna implementacja.
 - **Funkcja celu EMHASS w locie** — `select.emhass_hm_bridge_cost_function`
   z opcjami `keep` (domyślnie — bez wysyłania parametru), `auto`, `cost`,
   `profit` i `self-consumption`. Wybór nie przeładowuje wpisu i jest
