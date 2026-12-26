@@ -325,51 +325,32 @@ class EmhassHoymilesBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Formularz sekcji początkowe — sprzęt i kontrakt."""
+        """Formularz sekcji instalacyjnej — sprzęt."""
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
         if user_input is not None:
             return self.async_create_entry(title=NAME, data=user_input)
-        # Formularz ze sprzętem na początku, kontrakt za nim
-        # Budujemy schemat z sprzętem na początku, używając _contract_schema jako bazy,
-        # a na dodatek dodajemy pola sprzętu na początku, modyfikując strukturę.
-        # Najpierw pobieramy domyślny schemat kontraktu
-        default_contract = _default_contract()
-        # Tworzymy nowy schemat, gdzie na początku są pola sprzętu, a później kontrakt
-        # Najpierw zbieramy wszystkie klucze w pożądanej kolejności
-        ordered_keys = [
-            "CONF_FIRMWARE_PREFIX",
-            "CONF_FIRMWARE_DEVICE",
-            "CONF_INVERTER_RATED_POWER_KW",
-        ]
-        # Dodajemy klucze z domyślnego schematu kontraktu, które nie są już na liście
-        for key in default_contract:
-            if key not in ordered_keys:
-                ordered_keys.append(key)
-        # Tworzymy nowy schemat z zachowaniem kolejności kluczy
-        ordered_schema = vol.Schema(
-            {
-                key: vol.Required(default_contract[key])
-                if key in default_contract
-                else (
-                    vol.Optional(CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX)
-                    if key == "CONF_FIRMWARE_PREFIX"
-                    else (
-                        vol.Optional(CONF_FIRMWARE_DEVICE, default="")
-                        if key == "CONF_FIRMWARE_DEVICE"
-                        else (
-                            vol.Required(
-                                CONF_INVERTER_RATED_POWER_KW,
-                                default=DEFAULT_INVERTER_RATED_POWER_KW,
-                            )
-                        )
-                    )
-                )
-                for key in ordered_keys
-            }
-        )
+        # Tylko sekcja sprzęt – bez kontraktu (następne kroki można podjąć w Options Flow)
         return self.async_show_form(
-            step_id="user", data_schema=ordered_schema
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX
+                    ): selector.TextSelector(),
+                    vol.Optional(
+                        CONF_FIRMWARE_DEVICE, default="": str
+                    ): selector.TextSelector(),
+                    vol.Required(
+                        CONF_INVERTER_RATED_POWER_KW,
+                        default=DEFAULT_INVERTER_RATED_POWER_KW,
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=5, max=20, step=1, mode="box", unit_of_measurement="kW"
+                        ),
+                    ),
+                }
+            ),
         )
 
     @staticmethod
