@@ -32,8 +32,6 @@ organizations.
   - `custom_components/emhass_hoymiles_bridge/contracts.py` — wzorce kontraktu EMS
   - `custom_components/emhass_hoymiles_bridge/costfun.py` — funkcja celu costfun
   - `custom_components/emhass_hoymiles_bridge/soc_floor_logic.py` — logika podłogi SOC
-  - `packages/emhass_hm_bridge_balancing.yaml` — selekcja encji balansowania
-  - `packages/emhass_hm_bridge_setters.yaml` — skrypty seterów EMS/GCF
 
 Oryginalny tekst licencji AGPL-3.0 znajduje się w pliku `LICENSE` (część
  `ha-smart-storage-ems`).
