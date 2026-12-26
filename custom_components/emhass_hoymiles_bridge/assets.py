@@ -63,14 +63,30 @@ def _configuration_text(config_path: Path) -> str:
         return ""
 
 
+def _replace_firmware_prefix(
+    content: bytes, firmware_prefix: str
+) -> bytes:
+    """Zamień twarde wystąpienia hoymiles_inverter_ na docelowy prefiks."""
+    # Używamy fixed string replacement, żeby nie zmienić części innych słów.
+    # Prefix zawsze kończy się underscore'em, więc szukamy "hoymiles_inverter_".
+    old = b"hoymiles_inverter_"
+    new = firmware_prefix.encode() + b"_"
+    if old in content:
+        content = content.replace(old, new)
+    return content
+
+
 def _install_sync(
     config_path: Path,
     managed: dict[str, str],
     overwrite: bool,
+    firmware_prefix: str = "hoymiles_inverter",
 ) -> dict[str, Any]:
     """Synchroniczna część instalatora (uruchamiana w executorze).
 
     Modyfikuje `managed` w miejscu i zwraca podsumowanie.
+    Jeśli podano `firmware_prefix`, podmienia go w treści plików zamiast
+    używać domyślnego "hoymiles_inverter".
     """
     component = Path(__file__).parent
     destination = config_path / "packages"
@@ -94,6 +110,8 @@ def _install_sync(
     conflicts: list[str] = []
     for src, relative, dest in sources:
         source_bytes = src.read_bytes()
+        # Dynamiczna podmiana prefixu firmware, jeśli skonfigurowano inny niż domyślny.
+        source_bytes = _replace_firmware_prefix(source_bytes, firmware_prefix)
         source_hash = sha256_bytes(source_bytes)
         existing = _read_bytes(dest)
         action = decide_asset_action(
@@ -135,8 +153,34 @@ async def async_install_assets(
     stored = await store.async_load() or {}
     managed = dict(stored.get("files") or {})
 
+    # Pobierz firmware_prefix z konfiguracji integracji.
+    # Próbujemy odczytać z config entry; jeśli nie jest dostępne,
+    # używamy wartości domyślnej (hoymiles_inverter).
+    from .const import CONF_FIRMWARE_PREFIX, DEFAULT_FIRMWARE_PREFIX
+
+    firmware_prefix = DEFAULT_FIRMWARE_PREFIX
+    try:
+        domain_data = hass.data.get("emhass_hoymiles_bridge")
+        if isinstance(domain_data, dict):
+            # Weź pierwszy dostępny hub – integracja powinna być już zaladowana.
+            for hub_instance in domain_data.values():
+                if hasattr(hub_instance, "entry") and hub_instance.entry:
+                    entry_data = hub_instance.entry.data
+                    if isinstance(entry_data, dict):
+                        firmware_prefix = entry_data.get(
+                            CONF_FIRMWARE_PREFIX, DEFAULT_FIRMWARE_PREFIX
+                        )
+                    break
+    except Exception:
+        # Błąd dostępu do konfiguracji – zostaw domyślny prefix.
+        pass
+
     result = await hass.async_add_executor_job(
-        _install_sync, Path(hass.config.path()), managed, overwrite
+        _install_sync,
+        Path(hass.config.path()),
+        managed,
+        overwrite,
+        firmware_prefix,
     )
     if result["written"]:
         await store.async_save({"files": managed})
