@@ -2,23 +2,17 @@
   "config": {
     "step": {
       "user": {
-        "title": "EMHASS contract",
-        "description": "Entities published by EMHASS and the current battery SOC source. Defaults follow the reference bridge (docs/E0_DESIGN.md).",
+        "title": "Hardware",
+        "description": "Raw firmware entity prefix, ESPHome device and inverter rated power. The prefix is passed to the package installer, which rewrites entity names in the YAML files. Set the EMHASS contract, prices, ImportGuard and EV later in the integration options.",
         "data": {
-          "p_batt_forecast": "Battery power forecast (p_batt)",
-          "soc_batt_forecast": "Battery SOC forecast (soc_batt)",
-          "p_grid_forecast": "Grid power forecast (p_grid)",
-          "p_load_forecast": "Home load power forecast (p_load_forecast)",
-          "optim_status": "EMHASS optim_status",
-          "soc_now": "Current battery SOC (BMS)"
+          "firmware_device_id": "ESPHome device",
+          "firmware_prefix": "Firmware entity prefix",
+          "inverter_rated_power_kw": "Inverter rated power (kW)"
         },
         "data_description": {
-          "p_batt_forecast": "EMHASS entity with planned battery power (W) for the current optimization step.",
-          "soc_batt_forecast": "EMHASS entity with planned battery SOC (%).",
-          "p_grid_forecast": "EMHASS entity with planned grid exchange power (W).",
-          "p_load_forecast": "EMHASS entity with the home load forecast (W in 30-minute steps).",
-          "optim_status": "EMHASS optim_status entity; its timestamp marks plan freshness.",
-          "soc_now": "Entity with the current battery SOC from the BMS (%)."
+          "firmware_device_id": "ESPHome device running the bridge firmware. Leave empty if you have not flashed it yet — set the prefix manually.",
+          "firmware_prefix": "Raw firmware entity prefix. Entity ids look like `sensor.PREFIX_ROLE`, e.g. `sensor.hoymiles_inverter_overview_battery_soc`. Default: `hoymiles_inverter`. The package installer uses it for entity names in YAML.",
+          "inverter_rated_power_kw": "Inverter rated power (kW): 100 % for EMS registers 4304/4306. From the inverter nameplate, not the battery."
         }
       }
     },
@@ -62,7 +56,7 @@
         "title": "Hardware",
         "description": "Raw firmware entity prefix. Raw entity id has the form `sensor.PREFIX_ROLE`, e.g. `sensor.hoymiles_inverter_overview_battery_soc`. Default: `hoymiles_inverter`.\n\n**Inverter rated power (kW)**: 100 % reference for EMS registers 4304/4306. From nameplate or `input_select.hoymiles_rce_inverter_rated_power`. This is inverter power, not battery power.\n\n**Power deadband (% of rated power)**: minimum change of inverter power [W] that triggers a write to the inverter. Default 5.0 %.",
         "data": {
-          "firmware_device": "ESPHome device",
+          "firmware_device_id": "ESPHome device",
           "firmware_prefix": "Firmware entity prefix",
           "inverter_rated_power_kw": "Inverter rated power (kW)",
           "power_deadband_pp": "Power deadband (% of rated power)",

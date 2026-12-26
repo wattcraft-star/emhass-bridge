@@ -2,23 +2,17 @@
   "config": {
     "step": {
       "user": {
-        "title": "Kontrakt EMHASS",
-        "description": "Encje publikowane przez EMHASS oraz źródło bieżącego SOC baterii. Domyślne wartości zgodne z mostem referencyjnym (docs/E0_DESIGN.md).",
+        "title": "Sprzęt",
+        "description": "Prefiks encji raw firmware, urządzenie ESPHome i moc znamionowa falownika. Prefiks trafia do instalatora pakietów, który podmienia nim nazwy encji w plikach YAML. Kontrakt EMHASS, ceny, ImportGuard i EV ustawisz później w Opcjach integracji.",
         "data": {
-          "p_batt_forecast": "Prognoza mocy baterii (p_batt)",
-          "soc_batt_forecast": "Prognoza SOC baterii (soc_batt)",
-          "p_grid_forecast": "Prognoza mocy sieci (p_grid)",
-          "p_load_forecast": "Prognoza zużycia domu (p_load_forecast)",
-          "optim_status": "Status optymalizacji EMHASS",
-          "soc_now": "Bieżący SOC baterii (BMS)"
+          "firmware_device_id": "Urządzenie ESPHome",
+          "firmware_prefix": "Prefiks encji firmware",
+          "inverter_rated_power_kw": "Moc znamionowa falownika (kW)"
         },
         "data_description": {
-          "p_batt_forecast": "Encja EMHASS z planowaną mocą baterii (W) dla bieżącego kroku optymalizacji.",
-          "soc_batt_forecast": "Encja EMHASS z planowanym SOC baterii (%).",
-          "p_grid_forecast": "Encja EMHASS z planowaną mocą wymiany z siecią (W).",
-          "p_load_forecast": "Encja EMHASS z prognozą zużycia domu (W, kroki 30-minutowe).",
-          "optim_status": "Encja EMHASS optim_status; jej znacznik czasu wyznacza świeżość planu.",
-          "soc_now": "Encja z bieżącym SOC baterii z BMS (%)."
+          "firmware_device_id": "Urządzenie ESPHome z firmware'em mostu. Zostaw puste, jeśli jeszcze nie wgrałeś firmware — prefiks ustawisz ręcznie.",
+          "firmware_prefix": "Prefiks encji raw firmware. Id encji ma postać `sensor.PREFIX_ROLA`, np. `sensor.hoymiles_inverter_overview_battery_soc`. Domyślnie: `hoymiles_inverter`. Instalator pakietów użyje go do nazw encji w YAML.",
+          "inverter_rated_power_kw": "Moc znamionowa falownika (kW): 100 % dla rejestrów EMS 4304/4306. Z tabliczki znamionowej falownika, nie baterii."
         }
       }
     },
@@ -60,9 +54,9 @@
       },
       "hardware": {
         "title": "Sprzęt",
-        "description": "Prefix encji raw firmware. Id encji raw ma postać `sensor.PREFIX_ROLA`, np. `sensor.hoymiles_inverter_overview_battery_soc`. Domyślnie: `hoymiles_inverter`.\n\n**Moc znamionowa falownika (kW)**: 100 % dla rejestrów EMS 4304/4306. Z tabliczki nazywnej lub `input_select.hoymiles_rce_inverter_rated_power`. To moc falownika, nie baterii.\n\n**Histereza mocy (% znamionowej)**: minimalna zmiana mocy [W] wyzwalająca zapis do falownika. Domyślnie 5,0 %.",
+        "description": "Prefix encji raw firmware. Id encji raw ma postać `sensor.PREFIX_ROLA`, np. `sensor.hoymiles_inverter_overview_battery_soc`. Domyślnie: `hoymiles_inverter`.\n\n**Moc znamionowa falownika (kW)**: 100 % dla rejestrów EMS 4304/4306. Z tabliczki znamionowej lub `input_select.hoymiles_rce_inverter_rated_power`. To moc falownika, nie baterii.\n\n**Histereza mocy (% znamionowej)**: minimalna zmiana mocy [W] wyzwalająca zapis do falownika. Domyślnie 5,0 %.",
         "data": {
-          "firmware_device": "Urządzenie ESPHome",
+          "firmware_device_id": "Urządzenie ESPHome",
           "firmware_prefix": "Prefix encji firmware",
           "inverter_rated_power_kw": "Moc znamionowa falownika (kW)",
           "power_deadband_pp": "Histereza mocy (% znamionowej)",
