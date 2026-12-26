@@ -1,6 +1,6 @@
 """Czysta logika bilansu energii i kosztów (bez Home Assistant).
 
-Kopiowane/zainspirowane projektem jannowakk/ha-smart-storage-ems (licencja AGPL-3.0).
+Zainspirowane projektem jannowakk/ha-smart-storage-ems (licencja AGPL-3.0).
 Pilnuje poboru z sieci: po utrzymanym przekroczeniu progu aktywuje jeden
 epizod „przyciszenia planu", a potem wraca do normy po stabilnej nadwyżce PV,
 niskim imporcie albo maksymalnym czasie trwania.
