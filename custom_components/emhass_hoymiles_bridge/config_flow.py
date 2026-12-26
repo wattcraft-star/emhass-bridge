@@ -367,7 +367,7 @@ class EmhassHoymilesBridgeOptionsFlow(OptionsFlow):
         """Menu sekcji opcji."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["contract", "hardware", "import_guard", "pricing", "ev"],
+            menu_options=["hardware", "contract", "import_guard", "pricing", "ev"],
         )
 
     async def async_step_contract(
