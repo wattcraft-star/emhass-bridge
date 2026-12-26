@@ -242,7 +242,7 @@ MIT. Karty i układ dashboardu pochodzą z projektu
 (MIT, © 2026 Kaluzaburza) i zostały zaadaptowane do świata mostu EMHASS.
 Szczegóły: `LICENSE`, `THIRD_PARTY_NOTICES.md`.
 
-## ha-smart-storage-emu
+## ha-smart-storage-ems
 
 W tym repozytorium użyte są fragmenty kodu z projektu
 [jannowakk/ha-smart-storage-ems](https://github.com/jannowakk/ha-smart-storage-ems),
