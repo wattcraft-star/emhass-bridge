@@ -206,33 +206,28 @@ def _opt_entity(key: str, default: Any) -> Any:
 
 def _contract_schema(current: dict[str, Any]) -> vol.Schema:
     """Schemat formularza sekcji Kontrakt."""
-    # Definiujemy kolejność kluczy: sprzęt na początku, kontrakt dalej
-    ordered_keys = [
-        "CONF_FIRMWARE_PREFIX",
-        "CONF_FIRMWARE_DEVICE",
-        "CONF_INVERTER_RATED_POWER_KW",
-    ]
-    # Dodajemy klucze z domyślnego schematu, które nie są już na liście
-    for key in current:
-        if key not in ordered_keys:
-            ordered_keys.append(key)
-    # Tworzymy nowy schemat z zachowaniem kolejności kluczy
-    schema_dict = {}
-    for key in ordered_keys:
-        if key == "CONF_FIRMWARE_PREFIX":
-            schema_dict[key] = vol.Optional(
-                CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX
-            )
-        elif key == "CONF_FIRMWARE_DEVICE":
-            schema_dict[key] = vol.Optional(CONF_FIRMWARE_DEVICE, default="")
-        elif key == "CONF_INVERTER_RATED_POWER_KW":
-            schema_dict[key] = vol.Required(
-                CONF_INVERTER_RATED_POWER_KW,
-                default=DEFAULT_INVERTER_RATED_POWER_KW,
-            )
-        elif key in current:
-            schema_dict[key] = vol.Required(current[key])
-    return vol.Schema(schema_dict)
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_P_BATT_FORECAST, default=current[CONF_P_BATT_FORECAST]
+            ): _SENSOR_SELECTOR,
+            vol.Required(
+                CONF_SOC_BATT_FORECAST, default=current[CONF_SOC_BATT_FORECAST]
+            ): _SENSOR_SELECTOR,
+            vol.Required(
+                CONF_P_GRID_FORECAST, default=current[CONF_P_GRID_FORECAST]
+            ): _SENSOR_SELECTOR,
+            vol.Required(
+                CONF_P_LOAD_FORECAST, default=current[CONF_P_LOAD_FORECAST]
+            ): _SENSOR_SELECTOR,
+            vol.Required(
+                CONF_OPTIM_STATUS, default=current[CONF_OPTIM_STATUS]
+            ): _SENSOR_SELECTOR,
+            vol.Required(
+                CONF_SOC_NOW, default=current[CONF_SOC_NOW]
+            ): _SENSOR_SELECTOR,
+        }
+    )
 
 def _ev_schema(current: dict[str, Any]) -> vol.Schema:
     """Schemat formularza sekcji EV (obciążenie oddeferrable EMHASS-a)."""
@@ -325,33 +320,72 @@ class EmhassHoymilesBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Formularz sekcji instalacyjnej — sprzęt."""
+        """Formularz instalacji — sekcja Sprzęt (prefiks encji + urządzenie + moc).
+
+        Sprzęt jest pierwszy, aby instalator pakietów (assets.py) znał prefiks
+        firmware w chwili tworzenia encji i podmienił nazwy encji w plikach YAML.
+        Kontrakt, Ceny, ImportGuard i EV uzupełnia się później w Opcjach.
+        """
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
         if user_input is not None:
-            return self.async_create_entry(title=NAME, data=user_input)
-        # Tylko sekcja sprzęt – bez kontraktu (następne kroki można podjąć w Options Flow)
+            device_id = str(user_input.get(CONF_FIRMWARE_DEVICE, "") or "").strip()
+            prefix = str(user_input.get(CONF_FIRMWARE_PREFIX, "") or "").strip()
+            if device_id and not prefix:
+                prefix = self._device_prefix(device_id)
+            try:
+                rated_kw = int(
+                    user_input.get(CONF_INVERTER_RATED_POWER_KW)
+                    or DEFAULT_INVERTER_RATED_POWER_KW
+                )
+            except (TypeError, ValueError):
+                rated_kw = DEFAULT_INVERTER_RATED_POWER_KW
+            return self.async_create_entry(
+                title=NAME,
+                data={
+                    CONF_FIRMWARE_DEVICE: device_id,
+                    CONF_FIRMWARE_PREFIX: prefix or DEFAULT_FIRMWARE_PREFIX,
+                    CONF_INVERTER_RATED_POWER_KW: rated_kw,
+                },
+            )
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
                 {
                     vol.Optional(
-                        CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX
-                    ): selector.TextSelector(),
+                        CONF_FIRMWARE_DEVICE, default=""
+                    ): selector.DeviceSelector(
+                        selector.DeviceSelectorConfig(
+                            filter=[{"integration": "esphome"}]
+                        )
+                    ),
                     vol.Optional(
-                        CONF_FIRMWARE_DEVICE, default="": str
+                        CONF_FIRMWARE_PREFIX, default=DEFAULT_FIRMWARE_PREFIX
                     ): selector.TextSelector(),
                     vol.Required(
                         CONF_INVERTER_RATED_POWER_KW,
                         default=DEFAULT_INVERTER_RATED_POWER_KW,
                     ): selector.NumberSelector(
                         selector.NumberSelectorConfig(
-                            min=5, max=20, step=1, mode="box", unit_of_measurement="kW"
-                        ),
+                            min=5, max=20, step=1, mode="box",
+                            unit_of_measurement="kW",
+                        )
                     ),
                 }
             ),
         )
+
+    @callback
+    def _device_prefix(self, device_id: str) -> str:
+        """Slug nazwy urządzenia ESPHome — kandydat na prefiks encji."""
+        from homeassistant.helpers import device_registry as dr
+        from homeassistant.util import slugify
+
+        try:
+            device = dr.async_get(self.hass).async_get(device_id)
+        except Exception:  # noqa: BLE001
+            return ""
+        return slugify(device.name) if device is not None else ""
 
     @staticmethod
     @callback

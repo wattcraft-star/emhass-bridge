@@ -70,7 +70,10 @@ def _replace_firmware_prefix(
     # Używamy fixed string replacement, żeby nie zmienić części innych słów.
     # Prefix zawsze kończy się underscore'em, więc szukamy "hoymiles_inverter_".
     old = b"hoymiles_inverter_"
-    new = firmware_prefix.encode() + b"_"
+    prefix = (firmware_prefix or "").strip().rstrip("_")
+    if not prefix or prefix == "hoymiles_inverter":
+        return content
+    new = prefix.encode() + b"_"
     if old in content:
         content = content.replace(old, new)
     return content
@@ -165,11 +168,15 @@ async def async_install_assets(
             # Weź pierwszy dostępny hub – integracja powinna być już zaladowana.
             for hub_instance in domain_data.values():
                 if hasattr(hub_instance, "entry") and hub_instance.entry:
-                    entry_data = hub_instance.entry.data
-                    if isinstance(entry_data, dict):
-                        firmware_prefix = entry_data.get(
-                            CONF_FIRMWARE_PREFIX, DEFAULT_FIRMWARE_PREFIX
-                        )
+                    # Tak samo jak hub.conf(): opcje nadpisują dane wpisu.
+                    entry_cfg = {
+                        **hub_instance.entry.data,
+                        **hub_instance.entry.options,
+                    }
+                    firmware_prefix = str(
+                        entry_cfg.get(CONF_FIRMWARE_PREFIX, "")
+                        or DEFAULT_FIRMWARE_PREFIX
+                    )
                     break
     except Exception:
         # Błąd dostępu do konfiguracji – zostaw domyślny prefix.
