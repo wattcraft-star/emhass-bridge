@@ -1666,12 +1666,14 @@ class BridgeEnergyLedgerRevenueSensor(BridgeEntity, SensorEntity, RestoreEntity)
             self._export_base = exported
             self._charge_base = charged
             self._discharge_base = discharged
+            self.hub.note_day_base(today, (imported, exported))
             return
         if self._import_base is None or self._export_base is None:
             self._import_base = imported
             self._export_base = exported
             self._charge_base = charged
             self._discharge_base = discharged
+            self.hub.note_day_base(today, (imported, exported))
             return
         charge_delta = (
             energy_ledger.counter_delta(self._charge_base, charged)

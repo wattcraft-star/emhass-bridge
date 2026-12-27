@@ -357,6 +357,8 @@ class BridgeHub:
         self._import_guard_action: str | None = None
         # Bilans godzinowy (Energy Ledger) trwały w Store.
         self._ledger_records: dict[str, dict] = {}
+        # Bazy dni (Energy Ledger): day_iso -> (import_base, export_base).
+        self._day_bases: dict[str, tuple[float, float]] = {}
         self._ledger_hour: str | None = None
         from homeassistant.helpers.storage import Store  # lokalnie: testy stubują HA
 
@@ -1387,6 +1389,69 @@ class BridgeHub:
         self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
 
+    async def async_backfill_day_bases(self, days: int = 35) -> dict[str, Any]:
+        """Uzupełnij brakujące bazy dni z liczników Hoymiles (recorder)."""
+        span = max(1, min(int(days or 35), 90))
+        now = dt_util.now()
+        end = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        start = end - timedelta(days=span)
+        query = {
+            "start_time": start.isoformat(),
+            "end_time": end.isoformat(),
+            "period": "day",
+            "statistic_ids": [
+                "sensor.hoymiles_inverter_grid_energy_buy_total",
+                "sensor.hoymiles_inverter_grid_energy_sell_total",
+            ],
+            "types": ["change"],
+        }
+        try:
+            response = await self.hass.services.async_call(
+                "recorder",
+                "get_statistics",
+                query,
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Backfill baz dni bilansu nieudany: %s", err)
+            return {"result": "error", "reason": str(err)}
+
+        def day_changes(entity_id: str) -> dict[str, float]:
+            out: dict[str, float] = {}
+            for item in ((response or {}).get("statistics") or {}).get(entity_id) or []:
+                stamp = dt_util.parse_datetime(str(item.get("start") or ""))
+                value = item.get("change")
+                if stamp is None or value is None:
+                    continue
+                out[energy_ledger.day_prefix(dt_util.as_local(stamp))] = float(value)
+            return out
+
+        buy = day_changes("sensor.hoymiles_inverter_grid_energy_buy_total")
+        sell = day_changes("sensor.hoymiles_inverter_grid_energy_sell_total")
+
+        record_days = {str(key)[:10] for key in (self._ledger_records or {})}
+        if not record_days:
+            return {"result": "ok", "days": 0, "reason": "no_ledger_records"}
+        min_day = min(record_days)
+        updated = 0
+        for day in sorted(set(buy) | set(sell)):
+            if day < min_day:
+                continue
+            delta = energy_ledger.sum_records(self._ledger_records, day)
+            actual_import = max(buy.get(day, 0.0), 0.0)
+            actual_export = max(sell.get(day, 0.0), 0.0)
+            base_import = max(actual_import - delta.import_kwh, 0.0)
+            base_export = max(actual_export - delta.export_kwh, 0.0)
+            new_base = (round(base_import, 4), round(base_export, 4))
+            if self._day_bases.get(day) != new_base:
+                self._day_bases[day] = new_base
+                updated += 1
+        if updated:
+            await self._ledger_store.async_save(self._ledger_payload())
+            self.notify()
+        return {"result": "ok", "days": updated}
+
     async def async_backfill_ledger(self, days: int = 14) -> dict[str, Any]:
         """Uzupełnij rekordy godzinowe ze statystyk recordera."""
         span = max(1, min(int(days or 14), 60))
@@ -1447,6 +1512,20 @@ class BridgeHub:
         buy_price = series(prices, price_ids[0], "mean")
         sell_price = series(prices, price_ids[1], "mean")
 
+        def _fallback_buy_price(hour_key: str) -> float:
+            """Fallback G12 (gdy brak historii ceny): noc 0.5863, szczyt 1.1123."""
+            try:
+                dt = datetime.strptime(hour_key, "%Y-%m-%dT%H")
+                h = dt.hour
+                weekday = dt.weekday()  # 0=Mon .. 6=Sun
+            except Exception:
+                return 0.5863
+            if weekday >= 5:
+                return 0.5863
+            if (6 <= h < 13) or (15 <= h < 22):
+                return 1.1123
+            return 0.5863
+
         def deltas(cumulative: dict[str, float]) -> dict[str, float]:
             out: dict[str, float] = {}
             previous: float | None = None
@@ -1467,12 +1546,16 @@ class BridgeHub:
         for key in sorted(set(buy_d) | set(sell_d)):
             if key >= current_hour:
                 continue
+            b_price = buy_price.get(key)
+            if b_price is None or b_price <= 0:
+                b_price = _fallback_buy_price(key)
+            s_price = sell_price.get(key, 0.0) or 0.0
             incoming[key] = energy_ledger.statistics_record(
                 key,
                 buy_d.get(key, 0.0),
                 sell_d.get(key, 0.0),
-                buy_price.get(key, 0.0),
-                sell_price.get(key, 0.0),
+                b_price,
+                s_price,
                 charge_d.get(key, 0.0),
                 discharge_d.get(key, 0.0),
             )
@@ -1485,10 +1568,11 @@ class BridgeHub:
             )
             await self._ledger_store.async_save(self._ledger_payload())
             self.notify()
-        return {"result": "ok", "hours": len(incoming), "days": span}
+        bases = await self.async_backfill_day_bases(days=span)
+        return {"result": "ok", "hours": len(incoming), "days": span, "bases": bases}
 
     def _ledger_payload(self) -> dict[str, Any]:
-        return {"hours": self._ledger_records}
+        return {"hours": self._ledger_records, "day_bases": self._day_bases}
 
     # -------------------------------------------------- EEPROM stats (Store)
     def eeprom_summary(self) -> dict[str, Any]:
@@ -1585,18 +1669,51 @@ class BridgeHub:
             ),
         }
 
+    def note_day_base(self, day_iso: str, base: tuple[float, float]) -> None:
+        """Zapisz bazę dnia (wartości liczników przy pierwszym odczycie)."""
+        if day_iso and day_iso not in self._day_bases:
+            self._day_bases[str(day_iso)] = (float(base[0]), float(base[1]))
+
+    def _sum_day_bases(self, prefix: str) -> tuple[float, float]:
+        """Suma baz dni znajdujących się w prefiksie (dzień/ miesiąc)."""
+        import_sum = 0.0
+        export_sum = 0.0
+        for day, (imported, exported) in (self._day_bases or {}).items():
+            if str(day).startswith(str(prefix)):
+                import_sum += imported or 0.0
+                export_sum += exported or 0.0
+        return (import_sum, export_sum)
+
+    def _ledger_period_total(self, prefix: str) -> energy_ledger.LedgerDelta:
+        """Total dla prefiksu z uwzględnieniem baz dni.
+
+        total = delta_total + Σ baz dni; koszt i przychód
+        przeliczane z średnich cen delta (zachowuje
+        cost = import_kwh × średnia zakupu itd.).
+        """
+        delta = energy_ledger.sum_records(self._ledger_records, prefix)
+        base_import, base_export = self._sum_day_bases(prefix)
+        import_kwh = delta.import_kwh + base_import
+        export_kwh = delta.export_kwh + base_export
+        avg_buy = (delta.cost / delta.import_kwh) if delta.import_kwh > 0 else 0.0
+        avg_sell = (delta.revenue / delta.export_kwh) if delta.export_kwh > 0 else 0.0
+        return energy_ledger.LedgerDelta(
+            import_kwh=round(import_kwh, 4),
+            export_kwh=round(export_kwh, 4),
+            cost=round(import_kwh * avg_buy, 4),
+            revenue=round(export_kwh * avg_sell, 4),
+            battery_charge_kwh=delta.battery_charge_kwh,
+            battery_discharge_kwh=delta.battery_discharge_kwh,
+        )
+
     def ledger_summary(self, now: datetime | None = None) -> dict[str, Any]:
         """Podsumowanie bilansu: dzień, miesiąc i lista miesięcy."""
         moment = now or dt_util.now()
-        day = energy_ledger.sum_records(
-            self._ledger_records, energy_ledger.day_prefix(moment)
-        )
-        month = energy_ledger.sum_records(
-            self._ledger_records, energy_ledger.month_prefix(moment)
-        )
+        day = self._ledger_period_total(energy_ledger.day_prefix(moment))
+        month = self._ledger_period_total(energy_ledger.month_prefix(moment))
         days: dict[str, dict[str, float]] = {}
         for prefix in sorted({key[:10] for key in self._ledger_records})[-30:]:
-            total = energy_ledger.sum_records(self._ledger_records, prefix)
+            total = self._ledger_period_total(prefix)
             days[prefix] = {
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
@@ -1604,7 +1721,7 @@ class BridgeHub:
             }
         months: dict[str, dict[str, float]] = {}
         for prefix in sorted({key[:7] for key in self._ledger_records}):
-            total = energy_ledger.sum_records(self._ledger_records, prefix)
+            total = self._ledger_period_total(prefix)
             months[prefix] = {
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
@@ -2914,6 +3031,10 @@ class BridgeHub:
             key: energy_ledger.upgrade_record(value)
             for key, value in dict(stored.get("hours") or {}).items()
         }
+        self._day_bases = {
+            str(day): (float(base[0]), float(base[1]))
+            for day, base in dict(stored.get("day_bases") or {}).items()
+        }
         eeprom_stored = await self._eeprom_store.async_load() or {}
         self._eeprom_days = eeprom_stats.normalize_days(
             eeprom_stored.get("days"),
@@ -2921,6 +3042,20 @@ class BridgeHub:
             EEPROM_KEEP_DAYS,
         )
         self.hass.async_create_task(self.async_check_eeprom_warning())
+
+        async def _delayed_backfill_day_bases(_now: Any) -> None:
+            record_days = {str(key)[:10] for key in (self._ledger_records or {})}
+            missing = record_days - set(self._day_bases)
+            has_unpriced = any(
+                (r.get("import_kwh") or 0) > 0
+                and (r.get("cost") or 0) == 0
+                and (r.get("buy_sum") or 0) == 0
+                for r in (self._ledger_records or {}).values()
+            )
+            if missing or has_unpriced:
+                await self.async_backfill_ledger(days=35)
+
+        self._unsubs.append(async_call_later(self.hass, 30, _delayed_backfill_day_bases))
         # Ustaw bramkę SOC jeszcze przed pierwszą transakcją — restart nie
         # może zostawić 30-sekundowego okna z niskim SOC i uzbrojonym mostem.
         self.update_soc_guard()

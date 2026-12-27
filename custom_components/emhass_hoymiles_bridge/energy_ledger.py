@@ -1,9 +1,6 @@
 """Czysta logika bilansu energii i kosztów (bez Home Assistant).
 
 Zainspirowane projektem jannowakk/ha-smart-storage-ems (licencja AGPL-3.0).
-Pilnuje poboru z sieci: po utrzymanym przekroczeniu progu aktywuje jeden
-epizod „przyciszenia planu", a potem wraca do normy po stabilnej nadwyżce PV,
-niskim imporcie albo maksymalnym czasie trwania.
 """
 from __future__ import annotations
 
@@ -113,6 +110,7 @@ def empty_record(key: str) -> dict:
         "coverage_s": 0.0,
         "offgrid_s": 0.0,
         "missing_price_samples": 0,
+        "missing_sell_price_samples": 0,
         "last_epoch": None,
         "final": False,
     }
@@ -125,22 +123,27 @@ def _average(total: object, samples: int) -> float:
 def _priced(record: dict) -> dict:
     """Przelicz koszt/przychód z sum cen i liczby próbek (idempotentnie)."""
     samples = int(record.get("samples") or 0)
-    buy = _average(record.get("buy_sum") or 0.0, samples)
-    sell = _average(record.get("sell_sum") or 0.0, samples)
+    missing_buy = int(record.get("missing_price_samples") or 0)
+    missing_sell = int(record.get("missing_sell_price_samples") or 0)
+    buy = _average(record.get("buy_sum") or 0.0, max(samples - missing_buy, 0))
+    sell = _average(record.get("sell_sum") or 0.0, max(samples - missing_sell, 0))
     imported = _number(record.get("import_kwh")) or 0.0
     exported = _number(record.get("export_kwh")) or 0.0
-    samples = int(record.get("samples") or 0)
     offgrid_samples = int(record.get("offgrid_samples") or 0)
     coverage = _number(record.get("coverage_s")) or 0.0
     offgrid_s = _number(record.get("offgrid_s")) or 0.0
-    missing_price = int(record.get("missing_price_samples") or 0)
     if samples <= 0:
         status = "partial"
     elif offgrid_samples >= samples or (
         coverage > 0 and offgrid_s > 0 and offgrid_s >= coverage * 0.999
     ):
         status = "offline"
-    elif offgrid_samples > 0 or offgrid_s > 0 or missing_price > 0:
+    elif (
+        offgrid_samples > 0
+        or offgrid_s > 0
+        or missing_buy > 0
+        or (missing_sell > 0 and exported > 0)
+    ):
         status = "partial"
     else:
         status = "ok"
@@ -223,6 +226,8 @@ def add_flow(
         ),
         "missing_price_samples": int(record.get("missing_price_samples") or 0)
         + (0 if _price(buy_price) > 0 else 1),
+        "missing_sell_price_samples": int(record.get("missing_sell_price_samples") or 0)
+        + (0 if _price(sell_price) > 0 else 1),
         "last_epoch": now if now is not None else record.get("last_epoch"),
         # Nowa próbka otwiera godzinę ponownie (późny przyrost).
         "final": False,
@@ -248,6 +253,7 @@ def upgrade_record(record: dict) -> dict:
         upgraded.setdefault("coverage_s", 0.0)
         upgraded.setdefault("offgrid_s", 0.0)
         upgraded.setdefault("missing_price_samples", 0)
+        upgraded.setdefault("missing_sell_price_samples", 0)
         upgraded.setdefault("last_epoch", None)
         return _priced(upgraded)
     upgraded = {**empty_record(str(record.get("hour") or "")), **record}
@@ -319,6 +325,8 @@ def statistics_record(
 ) -> dict:
     """Rekord godzinowy odtworzony ze statystyk recordera (zamknięty)."""
     record = empty_record(hour)
+    buy = _price(buy_price)
+    sell = _price(sell_price)
     record.update(
         {
             "import_kwh": round(max(_number(import_kwh) or 0.0, 0.0), 4),
@@ -329,11 +337,13 @@ def statistics_record(
             "battery_discharge_kwh": round(
                 max(_number(battery_discharge_kwh) or 0.0, 0.0), 4
             ),
-            "buy_sum": _price(buy_price),
-            "sell_sum": _price(sell_price),
+            "buy_sum": buy,
+            "sell_sum": sell,
             "samples": 1,
             "grid_samples": 1,
             "coverage_s": 3600.0,
+            "missing_price_samples": 0 if buy > 0 else 1,
+            "missing_sell_price_samples": 0 if sell > 0 else 1,
             "final": True,
         }
     )

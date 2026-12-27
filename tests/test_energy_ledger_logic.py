@@ -66,7 +66,8 @@ record = el.add_flow(record, el.settle(0.5, 1.0, 2.0, 1.0), 2.0, 1.0)
 check("rekord: import", record["import_kwh"] == 1.5)
 check("rekord: eksport", record["export_kwh"] == 1.0)
 check("rekord: koszt ze średniej ceny", record["cost"] == 3.0)
-check("rekord: przychód ze średniej ceny", record["revenue"] == 0.5)
+# Średnia ceny liczona tylko z próbek z ceną > 0 (brakująca/zerowa nie rozcieńcza).
+check("rekord: przychód ze średniej ceny", record["revenue"] == 1.0)
 
 settled = el.settle_hour(record)
 check("settle_hour: znacznik final", settled["final"] is True)
@@ -150,9 +151,9 @@ records = {
 }
 day = el.sum_records(records, "2026-12-20")
 check("suma dnia: koszt", day.cost == 3.0)
-check("suma dnia: przychód", day.revenue == 1.5)
+check("suma dnia: przychód", day.revenue == 2.0)
 month = el.sum_records(records, "2026-12")
-check("suma miesiąca", month.cost == 3.0 and month.revenue == 1.5)
+check("suma miesiąca", month.cost == 3.0 and month.revenue == 2.0)
 
 pruned = el.prune(records, datetime(2027, 1, 5), months=13)
 check("prune zostawia 13 miesięcy", "2026-11-01T10" in pruned)
