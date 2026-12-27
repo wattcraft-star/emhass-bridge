@@ -179,10 +179,9 @@ class BridgeStatusSensor(BridgeEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.stable_attrs(
-            logic.status_attributes(self.hub.plan(), self.hub.status_reasons()),
-            {"contract_age_s", "plan_age_s"},
-        )
+        attrs = logic.status_attributes(self.hub.plan(), self.hub.status_reasons())
+        attrs["firmware_prefix"] = self.hub.firmware_prefix
+        return self.stable_attrs(attrs, {"contract_age_s", "plan_age_s"})
 
 
 class BridgeLastWriteSensor(BridgeEntity, SensorEntity, RestoreEntity):

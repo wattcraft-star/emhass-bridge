@@ -786,6 +786,55 @@ function hoymilesBridgeConfigDashboard() {
   };
 }
 
+// Zainspirowane jannowakk/ha-smart-storage-ems (AGPL-3.0): automatyczne
+// wykrywanie własnego prefiksu encji (oraz sufiksu _2 po ponownej instalacji).
+// Instalator pakietów (assets.py) podmienia `hoymiles_inverter_` na
+// `<firmware_prefix>_` w plikach YAML — dashboard musi czytać ten sam
+// efektywny prefiks (opcje > dane > domyślny), żeby kafelki nie były puste.
+const HOYMILES_DEFAULT_FIRMWARE_PREFIX = "hoymiles_inverter";
+
+function _hoymilesResolveFirmwarePrefix(config, hass) {
+  const override = String(config?.firmware_prefix || "")
+    .trim()
+    .replace(/_+$/, "");
+  if (override) return override;
+
+  const states = hass?.states || {};
+  // 1) Wiarygodne źródło: atrybut encji statusu mostu (stałe ID, działa
+  //    także z sufiksem _2 po reinstalacji integracji).
+  for (const [id, st] of Object.entries(states)) {
+    if (!/^sensor\.emhass_hm_bridge_status(_\d+)?$/.test(id)) continue;
+    const attr = String(st?.attributes?.firmware_prefix || "")
+      .trim()
+      .replace(/_+$/, "");
+    if (attr) return attr;
+  }
+  // 2) Fallback po sygnaturze firmware, gdy atrybutu jeszcze nie ma.
+  for (const [id] of Object.entries(states)) {
+    const match = /^sensor\.(.+)_overview_battery_soc(_\d+)?$/.exec(id);
+    if (match?.[1]) return match[1];
+  }
+  return HOYMILES_DEFAULT_FIRMWARE_PREFIX;
+}
+
+function _hoymilesApplyFirmwarePrefix(node, prefix) {
+  if (prefix === HOYMILES_DEFAULT_FIRMWARE_PREFIX) return node;
+  const from = `${HOYMILES_DEFAULT_FIRMWARE_PREFIX}_`;
+  const to = `${prefix}_`;
+  if (typeof node === "string") return node.split(from).join(to);
+  if (Array.isArray(node)) {
+    return node.map((item) => _hoymilesApplyFirmwarePrefix(item, prefix));
+  }
+  if (node && typeof node === "object") {
+    const out = {};
+    for (const [key, value] of Object.entries(node)) {
+      out[key] = _hoymilesApplyFirmwarePrefix(value, prefix);
+    }
+    return out;
+  }
+  return node;
+}
+
 class HoymilesBridgeConfigStrategy extends HTMLElement {
   static noEditor = true;
 
@@ -796,7 +845,8 @@ class HoymilesBridgeConfigStrategy extends HTMLElement {
     };
   }
 
-  static async generate(config) {
+  static async generate(config, hass) {
+    const prefix = _hoymilesResolveFirmwarePrefix(config, hass);
     // Pełny dashboard z JSON-a wygenerowanego z dashboard.yaml
     // (tools/aurora/build_strategy_json.sh). Fallback: widoki z JS.
     try {
@@ -806,12 +856,18 @@ class HoymilesBridgeConfigStrategy extends HTMLElement {
       if (!response.ok) {
         throw new Error(`${response.status} ${response.statusText}`);
       }
-      const dashboard = await response.json();
+      const dashboard = _hoymilesApplyFirmwarePrefix(
+        await response.json(),
+        prefix
+      );
       if (config?.title) dashboard.title = config.title;
       return dashboard;
     } catch (err) {
       console.error("EMHASS Bridge strategy: dashboard JSON unavailable", err);
-      const dashboard = hoymilesBridgeConfigDashboard();
+      const dashboard = _hoymilesApplyFirmwarePrefix(
+        hoymilesBridgeConfigDashboard(),
+        prefix
+      );
       if (config?.title) dashboard.title = config.title;
       return dashboard;
     }
