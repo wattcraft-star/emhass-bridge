@@ -25637,7 +25637,8 @@ class HoymilesAuroraCompactPageCard extends HTMLElement {
 
   _set(selector, value) {
     const node = this._root?.querySelector(selector);
-    if (node) node.textContent = value ?? "—";
+    const text = String(value ?? "—");
+    if (node && node.textContent !== text) node.textContent = text;
   }
 
   _entityAttribute(entityId) {
@@ -32172,6 +32173,10 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._config = null;
     this._hass = null;
+    this._range = "months";
+    this._picked = null;
+    this._chartSig = null;
+    this._mounted = false;
   }
 
   setConfig(config) {
@@ -32181,12 +32186,18 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
       title: "",
       ...(config || {}),
     };
-    this._render();
+    this._mount();
+    this._patch();
   }
 
   set hass(hass) {
     this._hass = hass;
-    this._render();
+    this._patch();
+  }
+
+  connectedCallback() {
+    this._mount();
+    this._patch();
   }
 
   _pl() {
@@ -32207,37 +32218,24 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
     return this._hass?.states?.[this._config?.entity];
   }
 
-  _render() {
-    if (!this._config || !this.shadowRoot) return;
-    const pl = this._pl();
-    const state = this._state();
-    const attrs = state?.attributes || {};
-    const months = attrs.miesiace && typeof attrs.miesiace === "object" ? attrs.miesiace : {};
-    const days = attrs.dni && typeof attrs.dni === "object" ? attrs.dni : {};
-    if (!this._range) this._range = "months";
-    const series = this._range === "days" ? days : months;
-    const keys = Object.keys(series).sort().slice(-Math.max(1, this._range === "days" ? 30 : Number(this._config.months) || 13));
-    const max = Math.max(1, ...keys.map((key) => Math.abs(this._num(series[key]?.netto))));
-    const picked = this._picked && series[this._picked]
-      ? { key: this._picked, value: series[this._picked] }
-      : null;
-    const bars = keys.map((key) => {
-      const value = this._num(series[key]?.netto);
-      const height = Math.max(2, (Math.abs(value) / max) * 64);
-      const label = this._range === "days" ? key.slice(8) : key.slice(5);
-      return `<button type="button" class="bar${value < 0 ? " neg" : ""}" data-key="${key}" title="${key}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${label}</small></button>`;
-    }).join("");
-    const tile = (label, value, unit = "zł") => `<button class="tile" type="button" data-entity="${this._config.entity}"><small>${label}</small><strong>${value}</strong><em>${unit}</em></button>`;
-    const title = this._config.title || (pl ? "Bilans energii" : "Energy ledger");
-    const quality = this._num(attrs.jakosc_miesiac);
-    const badgeClass = quality >= 90 ? "good" : quality >= 70 ? "warn" : "bad";
-    const updated = state?.last_updated
-      ? new Date(state.last_updated).toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit" })
-      : "—";
+  _set(selector, value) {
+    const node = this.shadowRoot?.querySelector(selector);
+    const text = String(value ?? "");
+    if (node && node.textContent !== text) node.textContent = text;
+  }
+
+  _mount() {
+    if (this._mounted || !this._config || !this.shadowRoot) return;
+    this._mounted = true;
+    const maxWidth = Number(this._config.max_width) > 0
+      ? Math.max(320, Number(this._config.max_width)) + "px"
+      : "none";
+    const tile = (key, unit = "zł") =>
+      `<button class="tile" type="button" data-entity="${hoymilesEscape(this._config.entity)}"><small data-label="${key}"></small><strong data-value="${key}"></strong><em>${unit}</em></button>`;
     this.shadowRoot.innerHTML = `
       <style>
         ${HOYMILES_AURORA_THEME_CSS}
-        :host { display:block; margin-inline:auto; width:100%; max-width:${Number(this._config.max_width) > 0 ? Math.max(320, Number(this._config.max_width)) + "px" : "none"}; --hoymiles-aurora-surface: ${HOYMILES_AURORA_BLUE_SURFACE}; }
+        :host { display:block; margin-inline:auto; width:100%; max-width:${maxWidth}; --hoymiles-aurora-surface: ${HOYMILES_AURORA_BLUE_SURFACE}; }
         ha-card { background: var(--hoymiles-aurora-surface); border:1px solid var(--hoymiles-aurora-border); border-radius: var(--ha-card-border-radius); box-shadow: var(--hoymiles-aurora-shadow); color: var(--hoymiles-aurora-text); padding:16px; }
         h2 { font-size:16px; margin:0 0 2px; }
         .sub { color: var(--hoymiles-aurora-muted); font-size:11px; }
@@ -32252,7 +32250,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         .tile small { color: var(--hoymiles-aurora-muted); display:block; font-size:9px; }
         .tile strong { font-size:15px; }
         .tile em { color: var(--hoymiles-aurora-muted); font-size:9px; font-style:normal; margin-left:3px; }
-        .plot { display:flex; gap:8px; margin-top:14px; }
+        .plot { display:flex; flex-direction:column; min-height:92px; margin-top:14px; }
         .axis { color: var(--hoymiles-aurora-muted); display:flex; flex-direction:column; font-size:8px; justify-content:space-between; min-width:46px; text-align:right; }
         .chart { align-items:flex-end; display:flex; flex:1; gap:5px; height:92px; justify-content:center; overflow-x:auto; }
         .bar { align-items:center; background:transparent; border:0; color:inherit; cursor:pointer; display:flex; flex:1 1 22px; flex-direction:column; font:inherit; justify-content:flex-end; max-width:44px; min-width:18px; padding:0; }
@@ -32269,39 +32267,139 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
       </style>
       <ha-card>
         <div class="top">
-          <div><h2>${title}</h2><div class="sub">${pl ? "Koszt, przychód i praca baterii" : "Cost, revenue and battery work"}</div></div>
-          <span class="tools"><span class="badge ${badgeClass}">${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%</span><span class="ranges"><button type="button" data-range="months" aria-pressed="${this._range === "months"}">13 ${pl ? "mies." : "mo"}</button><button type="button" data-range="days" aria-pressed="${this._range === "days"}">30 ${pl ? "dni" : "days"}</button></span></span>
+          <div><h2 data-title></h2><div class="sub" data-sub></div></div>
+          <span class="tools"><span class="badge" data-badge></span><span class="ranges"><button type="button" data-range="months">13 mies.</button><button type="button" data-range="days">30 dni</button></span></span>
         </div>
         <div class="tiles">
-          ${tile(pl ? "Import miesiąc" : "Import month", this._num(attrs.import_miesiac).toFixed(1), "kWh")}
-          ${tile(pl ? "Eksport miesiąc" : "Export month", this._num(attrs.eksport_miesiac).toFixed(1), "kWh")}
-          ${tile(pl ? "Koszt dziś" : "Cost today", this._money(attrs.koszt))}
-          ${tile(pl ? "Przychód dziś" : "Revenue today", this._money(state?.state))}
-          ${tile(pl ? "Netto miesiąc" : "Month net", this._money(attrs.netto_miesiac))}
-          ${tile(pl ? "Średnia zakupu" : "Avg buy", this._num(attrs.srednia_zakup_miesiac).toFixed(3), "zł/kWh")}
-          ${tile(pl ? "Średnia sprzedaży" : "Avg sell", this._num(attrs.srednia_sprzedaz_miesiac).toFixed(3), "zł/kWh")}
-          ${tile(pl ? "Oszczędność baterii" : "Battery savings", this._money(attrs.szacowana_oszczednosc_miesiac))}
+          ${tile("import")}
+          ${tile("export", "kWh")}
+          ${tile("cost")}
+          ${tile("revenue")}
+          ${tile("net")}
+          ${tile("avg_buy", "zł/kWh")}
+          ${tile("avg_sell", "zł/kWh")}
+          ${tile("savings")}
         </div>
-        ${keys.length ? `<div class="chart">${bars}</div>${picked ? `<div class="picked">${picked.key}: ${pl ? "koszt" : "cost"} ${this._money(picked.value.koszt)} · ${pl ? "przychód" : "revenue"} ${this._money(picked.value.przychod)} · netto ${this._money(picked.value.netto)}</div>` : ""}` : `<div class="empty">${pl ? "Brak danych miesięcznych." : "No monthly data yet."}</div>`}
-        <div class="note">${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}<br>${pl ? "Ostatnia aktualizacja" : "Last update"}: ${updated}</div>
+        <div class="plot" data-plot>
+          <div class="chart" data-chart hidden></div>
+          <div class="picked" data-picked hidden></div>
+          <div class="empty" data-empty hidden></div>
+        </div>
+        <div class="note" data-note></div>
       </ha-card>`;
-    this.shadowRoot.querySelectorAll("[data-entity]").forEach((button) => {
-      button.addEventListener("pointerdown", () => {
-        hoymilesDispatchMoreInfo(this, button.dataset.entity);
-      });
+    // Delegowane listenery — podpinane raz, nie przy każdym odświeżeniu.
+    this.shadowRoot.addEventListener("pointerdown", (event) => {
+      const entityBtn = event.target?.closest?.("[data-entity]");
+      if (entityBtn) {
+        hoymilesDispatchMoreInfo(this, entityBtn.dataset.entity);
+        return;
+      }
+      const keyBtn = event.target?.closest?.("[data-key]");
+      if (keyBtn) {
+        this._picked = keyBtn.dataset.key;
+        this._chartSig = null;
+        this._patch();
+        return;
+      }
+      const rangeBtn = event.target?.closest?.("[data-range]");
+      if (rangeBtn) {
+        this._range = rangeBtn.dataset.range;
+        this._chartSig = null;
+        this._patch();
+      }
     });
-    this.shadowRoot.querySelectorAll("[data-key]").forEach((button) => {
-      button.addEventListener("pointerdown", () => {
-        this._picked = button.dataset.key;
-        this._render();
-      });
-    });
+  }
+
+  _patch() {
+    if (!this._mounted || !this._config || !this.shadowRoot) return;
+    const pl = this._pl();
+    const state = this._state();
+    const attrs = state?.attributes || {};
+    const months = attrs.miesiace && typeof attrs.miesiace === "object" ? attrs.miesiace : {};
+    const days = attrs.dni && typeof attrs.dni === "object" ? attrs.dni : {};
+    const series = this._range === "days" ? days : months;
+    const keys = Object.keys(series).sort().slice(-Math.max(1, this._range === "days" ? 30 : Number(this._config.months) || 13));
+    const max = Math.max(1, ...keys.map((key) => Math.abs(this._num(series[key]?.netto))));
+    const picked = this._picked && series[this._picked]
+      ? { key: this._picked, value: series[this._picked] }
+      : null;
+    const quality = this._num(attrs.jakosc_miesiac);
+    const badgeClass = quality >= 90 ? "good" : quality >= 70 ? "warn" : "bad";
+    const updated = state?.last_updated
+      ? new Date(state.last_updated).toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit" })
+      : "—";
+
+    this._set("[data-title]", this._config.title || (pl ? "Bilans energii" : "Energy ledger"));
+    this._set("[data-sub]", pl ? "Koszt, przychód i praca baterii" : "Cost, revenue and battery work");
+    this._set("[data-badge]", `${pl ? "Jakość" : "Quality"}: ${quality.toFixed(0)}%`);
+    const badge = this.shadowRoot.querySelector("[data-badge]");
+    if (badge && badge.className !== `badge ${badgeClass}`) badge.className = `badge ${badgeClass}`;
+    const rangeLabels = { months: `13 ${pl ? "mies." : "mo"}`, days: `30 ${pl ? "dni" : "days"}` };
     this.shadowRoot.querySelectorAll("[data-range]").forEach((button) => {
-      button.addEventListener("pointerdown", () => {
-        this._range = button.dataset.range;
-        this._render();
-      });
+      const range = button.dataset.range;
+      this._set(`[data-range="${range}"]`, rangeLabels[range]);
+      const pressed = String(this._range === range);
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
     });
+
+    const labels = {
+      import: pl ? "Import miesiąc" : "Import month",
+      export: pl ? "Eksport miesiąc" : "Export month",
+      cost: pl ? "Koszt dziś" : "Cost today",
+      revenue: pl ? "Przychód dziś" : "Revenue today",
+      net: pl ? "Netto miesiąc" : "Month net",
+      avg_buy: pl ? "Średnia zakupu" : "Avg buy",
+      avg_sell: pl ? "Średnia sprzedaży" : "Avg sell",
+      savings: pl ? "Oszczędność baterii" : "Battery savings",
+    };
+    const values = {
+      import: this._num(attrs.import_miesiac).toFixed(1),
+      export: this._num(attrs.eksport_miesiac).toFixed(1),
+      cost: this._money(attrs.koszt),
+      revenue: this._money(state?.state),
+      net: this._money(attrs.netto_miesiac),
+      avg_buy: this._num(attrs.srednia_zakup_miesiac).toFixed(3),
+      avg_sell: this._num(attrs.srednia_sprzedaz_miesiac).toFixed(3),
+      savings: this._money(attrs.szacowana_oszczednosc_miesiac),
+    };
+    for (const key of Object.keys(labels)) {
+      this._set(`[data-label="${key}"]`, labels[key]);
+      this._set(`[data-value="${key}"]`, values[key]);
+    }
+
+    // Wykres przebudowujemy tylko przy realnej zmianie danych/zaznaczenia.
+    const chartSig = JSON.stringify([this._range, this._picked, keys, keys.map((key) => series[key]?.netto)]);
+    const chart = this.shadowRoot.querySelector("[data-chart]");
+    if (chart && chartSig !== this._chartSig) {
+      const scrollLeft = chart.scrollLeft || 0;
+      chart.innerHTML = keys.map((key) => {
+        const value = this._num(series[key]?.netto);
+        const height = Math.max(2, (Math.abs(value) / max) * 64);
+        const label = this._range === "days" ? key.slice(8) : key.slice(5);
+        return `<button type="button" class="bar${value < 0 ? " neg" : ""}" data-key="${hoymilesEscape(key)}" title="${hoymilesEscape(key)}: ${this._money(value)}"><span style="height:${height.toFixed(0)}px"></span><small>${label}</small></button>`;
+      }).join("");
+      chart.scrollLeft = scrollLeft;
+      this._chartSig = chartSig;
+    }
+    const hasChart = keys.length > 0;
+    if (chart && chart.hidden === hasChart) chart.hidden = !hasChart;
+    const empty = this.shadowRoot.querySelector("[data-empty]");
+    if (empty && empty.hidden === hasChart) empty.hidden = !hasChart;
+    this._set("[data-empty]", pl ? "Brak danych miesięcznych." : "No monthly data yet.");
+    const pickedNode = this.shadowRoot.querySelector("[data-picked]");
+    if (pickedNode) {
+      const text = picked
+        ? `${picked.key}: ${pl ? "koszt" : "cost"} ${this._money(picked.value.koszt)} · ${pl ? "przychód" : "revenue"} ${this._money(picked.value.przychod)} · netto ${this._money(picked.value.netto)}`
+        : "";
+      this._set("[data-picked]", text);
+      if (pickedNode.hidden === Boolean(text)) pickedNode.hidden = !text;
+    }
+    this._set(
+      "[data-note]",
+      `${pl ? "Szacunek na podstawie liczników falownika i cen PEP, uśrednianych godzinowo. Bez symulacji SOC i bez faktury." : "Estimated from inverter counters and PEP prices, averaged hourly. No SOC simulation, not a bill."}\n${pl ? "Ostatnia aktualizacja" : "Last update"}: ${updated}`
+    );
+    const note = this.shadowRoot.querySelector("[data-note]");
+    if (note) note.style.whiteSpace = "pre-line";
   }
 
   getCardSize() { return 4; }
