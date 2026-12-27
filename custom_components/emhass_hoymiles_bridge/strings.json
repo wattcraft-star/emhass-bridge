@@ -335,6 +335,9 @@
       "esp_writes_total": {
         "name": "ESP writes total"
       },
+      "eeprom_stats": {
+        "name": "EEPROM write stats"
+      },
       "planned_writes": {
         "name": "Planned EEPROM writes (24h)"
       },

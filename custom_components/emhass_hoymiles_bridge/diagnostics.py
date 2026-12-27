@@ -44,6 +44,7 @@ async def async_get_config_entry_diagnostics(
             "config": async_redact_data(config, TO_REDACT),
         },
         "write_status": hub.write_status(),
+        "eeprom_stats": hub.eeprom_summary(),
         "decisions": hub.decisions(),
         "contract_validation": hub.contract_validation(),
         "cost_function": hub.cost_function,

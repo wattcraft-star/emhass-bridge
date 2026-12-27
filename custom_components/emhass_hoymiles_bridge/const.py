@@ -495,6 +495,7 @@ ENTITY_LAST_WRITE_CONFIRMED = "sensor.emhass_hm_bridge_last_write_confirmed"
 ENTITY_WRITES_TODAY = "sensor.emhass_hm_bridge_writes_today"
 ENTITY_WRITES_TOTAL = "sensor.emhass_hm_bridge_writes_total"
 ENTITY_ESP_WRITES_TOTAL = "sensor.emhass_hm_bridge_esp_writes_total"
+ENTITY_EEPROM_STATS = "sensor.emhass_hm_bridge_eeprom_stats"
 ENTITY_PLANNED_WRITES = "sensor.emhass_hm_bridge_planned_writes"
 ENTITY_PLANNED_BATTERY_ENERGY = "sensor.emhass_hm_bridge_planned_battery_energy"
 ENTITY_PLANNED_BATTERY_CYCLES = "sensor.emhass_hm_bridge_planned_battery_cycles"
@@ -664,6 +665,14 @@ PRICE_GUARD_STEP = 0.01
 FUSE_RESET_HOUR = 0
 FUSE_RESET_MINUTE = 5
 FUSE_NOTIFICATION_ID = "hoymiles_rcm_emergency_fuse"
+
+# Trwałe statystyki EEPROM (Store + ostrzeżenie od realnego tempa dobowego).
+EEPROM_STORE_KEY = f"{DOMAIN}.eeprom_stats"
+EEPROM_NOTIFICATION_ID = f"{DOMAIN}_eeprom_rate_warning"
+EEPROM_KEEP_DAYS = 400          # ~13 miesięcy dla porównania YoY
+EEPROM_RATE_WINDOW_DAYS = 30    # okno średniej dobowej
+EEPROM_WARN_RATIO = 0.7         # ostrzeżenie powyżej 70% budżetu dobowego
+EEPROM_MIN_SAMPLES = 3          # min. dni kalendarzowych przed ostrzeżeniem
 
 # Wariant A — krótki backoff po nieudanej próbie zapisu.
 #

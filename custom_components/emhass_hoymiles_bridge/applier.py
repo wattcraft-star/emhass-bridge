@@ -257,7 +257,14 @@ class TransactionApplier:
 
     @callback
     def _handle_fuse_reset(self, now: datetime) -> None:
-        """Parytet `g_fuse_reset`: licznik dobowy = 0 + zdjęcie powiadomienia."""
+        """Parytet `g_fuse_reset`: archiwum dnia, licznik = 0, zdjęcie powiadomienia."""
+        # Zarchiwizuj zamknięty dzień zanim wyzerujemy licznik G —
+        # wartości trzeba uchwycić synchronicznie (task uruchomi się później).
+        archived_day, archived_count = self.hub.writes_day, self.hub.writes_today
+        if archived_day and archived_count > 0:
+            self.hass.async_create_task(
+                self.hub.async_archive_writes_day(archived_day, archived_count)
+            )
         self.hub.writes_today = 0
         self.hub.writes_day = dt_util.now().date().isoformat()
         self.hub.notify()
@@ -571,9 +578,16 @@ class TransactionApplier:
             confirmed = engine.confirmed_writes(writes, mode_outcome)
             write_ok = confirmed > 0
             if confirmed:
+                today_iso = dt_util.now().date().isoformat()
+                # Gdy reset 00:05 nie odpalił, zamknij poprzedni dzień
+                # zanim pierwszy zapis nowego dnia podbije licznik G.
+                if hub.writes_day and hub.writes_day != today_iso and hub.writes_today > 0:
+                    await hub.async_archive_writes_day(hub.writes_day, hub.writes_today)
+                    hub.writes_today = 0
                 hub.writes_today += confirmed
-                hub.writes_day = dt_util.now().date().isoformat()
+                hub.writes_day = today_iso
                 hub.writes_total += confirmed
+                self.hass.async_create_task(hub.async_check_eeprom_warning())
                 # Ostatni POTWIERDZONY zapis (po odczycie zwrotnym) — odrębny
                 # od kotwicy kadencji `last_write`, która startuje transakcję.
                 hub.last_write_confirmed = hub.last_write

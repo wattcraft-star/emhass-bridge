@@ -43,6 +43,7 @@ from . import decisions as decision_logic
 from . import engine
 from . import ev
 from . import energy_ledger
+from . import eeprom_stats
 from . import grid_guard
 from . import import_guard
 from . import load_forecast as load_forecast_logic
@@ -193,6 +194,12 @@ from .const import (
     DEFAULT_PRICE_FORECAST_PV_SOURCE,
     DEFAULT_PRICE_FORECAST_PV_USE_OPENMETEO_FALLBACK,
     DOMAIN,
+    EEPROM_KEEP_DAYS,
+    EEPROM_MIN_SAMPLES,
+    EEPROM_NOTIFICATION_ID,
+    EEPROM_RATE_WINDOW_DAYS,
+    EEPROM_STORE_KEY,
+    EEPROM_WARN_RATIO,
     ENTITY_PLANNED_WRITES,
     LIVE_OPTION_KEYS,
     PLAN_LIMIT_NOTIFICATION_ID,
@@ -354,6 +361,10 @@ class BridgeHub:
         from homeassistant.helpers.storage import Store  # lokalnie: testy stubują HA
 
         self._ledger_store = Store(hass, 1, f"{DOMAIN}.energy_ledger")
+        # Trwałe dobowe statystyki zapisów EEPROM (archiwum + tempo dobowy).
+        self._eeprom_store = Store(hass, 1, EEPROM_STORE_KEY)
+        self._eeprom_days: dict[str, int] = {}
+        self._eeprom_warning_active = False
         self._sell_tail_running = False
         self._sell_tail_task: asyncio.Task | None = None
         self._sell_tail_retry_unsub: CALLBACK_TYPE | None = None
@@ -1478,6 +1489,78 @@ class BridgeHub:
 
     def _ledger_payload(self) -> dict[str, Any]:
         return {"hours": self._ledger_records}
+
+    # -------------------------------------------------- EEPROM stats (Store)
+    def eeprom_summary(self) -> dict[str, Any]:
+        """Bieżące statystyki zapisów EEPROM (archiwum + niezarchiwizowany dzień)."""
+        now = dt_util.now()
+        return eeprom_stats.summarize(
+            self._eeprom_days,
+            now.date(),
+            self.daily_budget,
+            today_count=self.writes_today,
+            today_iso=self.writes_day or now.date().isoformat(),
+            rate_window=EEPROM_RATE_WINDOW_DAYS,
+            warn_ratio=EEPROM_WARN_RATIO,
+            min_samples=EEPROM_MIN_SAMPLES,
+        )
+
+    async def async_archive_writes_day(
+        self, day_iso: str | None = None, count: int | None = None
+    ) -> None:
+        """Zarchiwizuj zamknięty dzień licznika G w trwałym Store.
+
+        Argumenty pozwalają uchwycić stan licznika synchronicznie przed
+        wyzerowaniem w cronie 00:05 (bez wyścigu z zaplanowanym taskiem).
+        """
+        day = day_iso or self.writes_day
+        amount = self.writes_today if count is None else count
+        if not day or amount <= 0:
+            return
+        self._eeprom_days = eeprom_stats.archive_day(
+            self._eeprom_days, day, amount
+        )
+        self._eeprom_days = eeprom_stats.prune(
+            self._eeprom_days, dt_util.now().date(), EEPROM_KEEP_DAYS
+        )
+        await self._eeprom_store.async_save({"days": self._eeprom_days})
+        await self.async_check_eeprom_warning()
+
+    async def async_check_eeprom_warning(self) -> None:
+        """Powiadomienie o przekroczeniu realnego tempa dobowego (nie bramka G)."""
+        summary = self.eeprom_summary()
+        warning = bool(summary["ostrzezenie"])
+        if warning == self._eeprom_warning_active:
+            return
+        self._eeprom_warning_active = warning
+        if warning:
+            message = (
+                f"Realne tempo zapisów EEPROM: {summary['tempo_dobowe']} bloków/dobę "
+                f"(próg ostrzeżenia: {summary['prog_ostrzezenia']} = "
+                f"{round(EEPROM_WARN_RATIO * 100)}% budżetu {self.daily_budget}, "
+                f"okno {summary['okno_dni']} dni). "
+                f"Dziś: {summary['dzis']}, miesiąc: {summary['miesiac']} "
+                f"(poprzedni: {summary['miesiac_poprzedni']}), "
+                f"rok: {summary['rok']} (poprzedni: {summary['rok_poprzedni']}). "
+                "Twardy bezpiecznik G pozostaje bez zmian."
+            )
+            await self.hass.services.async_call(
+                "persistent_notification",
+                "create",
+                {
+                    "title": "EMHASS HM Bridge — tempo zapisów EEPROM",
+                    "notification_id": EEPROM_NOTIFICATION_ID,
+                    "message": message,
+                },
+                blocking=False,
+            )
+        else:
+            await self.hass.services.async_call(
+                "persistent_notification",
+                "dismiss",
+                {"notification_id": EEPROM_NOTIFICATION_ID},
+                blocking=False,
+            )
 
     def _ledger_quality(self, prefix: str) -> dict[str, Any]:
         """Jakość godzin w okresie: ile rekordów i ile bez off-gridu."""
@@ -2831,6 +2914,13 @@ class BridgeHub:
             key: energy_ledger.upgrade_record(value)
             for key, value in dict(stored.get("hours") or {}).items()
         }
+        eeprom_stored = await self._eeprom_store.async_load() or {}
+        self._eeprom_days = eeprom_stats.normalize_days(
+            eeprom_stored.get("days"),
+            dt_util.now().date(),
+            EEPROM_KEEP_DAYS,
+        )
+        self.hass.async_create_task(self.async_check_eeprom_warning())
         # Ustaw bramkę SOC jeszcze przed pierwszą transakcją — restart nie
         # może zostawić 30-sekundowego okna z niskim SOC i uzbrojonym mostem.
         self.update_soc_guard()

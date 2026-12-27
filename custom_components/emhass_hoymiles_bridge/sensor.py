@@ -59,6 +59,7 @@ from .const import (
     ENTITY_STATUS,
     ENTITY_WRITES_TODAY,
     ENTITY_ESP_WRITES_TOTAL,
+    ENTITY_EEPROM_STATS,
     ENTITY_WRITES_TOTAL,
     ENTITY_PLANNED_WRITES,
     ENTITY_PLANNED_BATTERY_ENERGY,
@@ -264,8 +265,17 @@ class BridgeWritesTodaySensor(BridgeEntity, SensorEntity, RestoreEntity):
                 # Stany sprzed migracji nie niosą dnia licznika: zerujemy
                 # jednorazowo, żeby nie dziedziczyć wczorajszej wartości.
                 same_day = last_day == today
+                if not same_day and last_day and parsed is not None and parsed > 0:
+                    # Licznik z poprzedniego dnia (restart po północy) trafia
+                    # do trwałego archiwum EEPROM, zanim go wyzerujemy.
+                    self.hass.async_create_task(
+                        self.hub.async_archive_writes_day(last_day, int(parsed))
+                    )
                 self.hub.writes_today = int(parsed) if same_day else 0
                 self.hub.writes_day = today
+                self.hass.async_create_task(
+                    self.hub.async_check_eeprom_warning()
+                )
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -327,6 +337,31 @@ class BridgeEspWritesTotalSensor(BridgeEntity, SensorEntity, RestoreEntity):
     @property
     def native_value(self) -> int:
         return self.hub.esp_writes_total()
+
+
+class BridgeEepromStatsSensor(BridgeEntity, SensorEntity):
+    """'EMHASS HM Bridge Statystyki EEPROM' — trwałe tempo i porównania.
+
+    Stan to realne tempo zapisów na dobę z okna 30 dni (dni bez zapisów
+    też się liczą); atrybuty niosą Dziś, Miesiąc/Rok z porównaniami,
+    Łącznie, próg ostrzeżenia i flagę przekroczenia.
+    """
+
+    _attr_translation_key = "eeprom_stats"
+    _attr_has_entity_name = True
+    _attr_unique_id = "emhass_hm_bridge_eeprom_stats"
+    entity_id = ENTITY_EEPROM_STATS
+    _attr_icon = "mdi:chart-histogram"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "zapisów/dobę"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.hub.eeprom_summary()
+
+    @property
+    def native_value(self) -> float | None:
+        return self.hub.eeprom_summary().get("tempo_dobowe")
 
 
 class BridgePlannedWritesSensor(BridgeEntity, SensorEntity):
@@ -1707,6 +1742,7 @@ async def async_setup_entry(
             BridgeWritesTodaySensor(hub),
             BridgeWritesTotalSensor(hub),
             BridgeEspWritesTotalSensor(hub),
+            BridgeEepromStatsSensor(hub),
             BridgeHardwareModeSensor(hub),
             BridgePlannedWritesSensor(hub),
             BridgePlannedBatteryEnergySensor(hub),
