@@ -32271,7 +32271,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
           <span class="tools"><span class="badge" data-badge></span><span class="ranges"><button type="button" data-range="months">13 mies.</button><button type="button" data-range="days">30 dni</button></span></span>
         </div>
         <div class="tiles">
-          ${tile("import")}
+          ${tile("import", "kWh")}
           ${tile("export", "kWh")}
           ${tile("cost")}
           ${tile("revenue")}
