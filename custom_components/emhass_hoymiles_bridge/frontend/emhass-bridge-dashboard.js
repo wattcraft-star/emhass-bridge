@@ -32382,9 +32382,9 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
       this._chartSig = chartSig;
     }
     const hasChart = keys.length > 0;
-    if (chart && chart.hidden === hasChart) chart.hidden = !hasChart;
+    if (chart && chart.hidden !== !hasChart) chart.hidden = !hasChart;
     const empty = this.shadowRoot.querySelector("[data-empty]");
-    if (empty && empty.hidden === hasChart) empty.hidden = !hasChart;
+    if (empty && empty.hidden !== hasChart) empty.hidden = hasChart;
     this._set("[data-empty]", pl ? "Brak danych miesięcznych." : "No monthly data yet.");
     const pickedNode = this.shadowRoot.querySelector("[data-picked]");
     if (pickedNode) {
@@ -32392,7 +32392,7 @@ class HoymilesEnergyLedgerCard extends HTMLElement {
         ? `${picked.key}: ${pl ? "koszt" : "cost"} ${this._money(picked.value.koszt)} · ${pl ? "przychód" : "revenue"} ${this._money(picked.value.przychod)} · netto ${this._money(picked.value.netto)}`
         : "";
       this._set("[data-picked]", text);
-      if (pickedNode.hidden === Boolean(text)) pickedNode.hidden = !text;
+      if (pickedNode.hidden !== !text) pickedNode.hidden = !text;
     }
     this._set(
       "[data-note]",
