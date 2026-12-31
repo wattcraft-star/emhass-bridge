@@ -4,7 +4,7 @@ Zainspirowane projektem jannowakk/ha-smart-storage-ems (licencja AGPL-3.0).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -329,6 +329,90 @@ def aggregate(records: dict) -> tuple[dict[str, LedgerDelta], dict[str, LedgerDe
             for key, bucket in months.items()
         },
     )
+
+
+@dataclass
+class LedgerIndex:
+    """Inkrementalne sumy dzienne/miesięczne i liczniki jakości godzin.
+
+    Każdy kubełek to cztery liczby: [import_kwh, export_kwh, cost, revenue].
+    Dzięki temu odczyt podsumowania nie skanuje historii rekordów.
+    """
+
+    days: dict[str, list[float]] = field(default_factory=dict)
+    months: dict[str, list[float]] = field(default_factory=dict)
+    # miesiąc -> [godziny, godziny_ok, godziny_offline, coverage_s]
+    quality: dict[str, list[float]] = field(default_factory=dict)
+
+
+def _bucket(store: dict[str, list[float]], key: str) -> list[float]:
+    bucket = store.get(key)
+    if bucket is None:
+        bucket = store[key] = [0.0, 0.0, 0.0, 0.0]
+    return bucket
+
+
+def index_add(
+    index: LedgerIndex, key: str, record: dict, sign: float = 1.0
+) -> None:
+    """Dodaj (lub odejmij) wkład jednego rekordu godzinowego do indeksu."""
+    text = str(key)
+    day, month = text[:10], text[:7]
+    values = (
+        _number(record.get("import_kwh")) or 0.0,
+        _number(record.get("export_kwh")) or 0.0,
+        _number(record.get("cost")) or 0.0,
+        _number(record.get("revenue")) or 0.0,
+    )
+    for target, prefix in ((index.days, day), (index.months, month)):
+        bucket = _bucket(target, prefix)
+        for i, value in enumerate(values):
+            bucket[i] += sign * value
+    quality = _bucket(index.quality, month)
+    quality[0] += sign
+    if record.get("status") == "ok":
+        quality[1] += sign
+    if record.get("status") == "offline":
+        quality[2] += sign
+    quality[3] += sign * (_number(record.get("coverage_s")) or 0.0)
+
+
+def index_replace(
+    index: LedgerIndex, key: str, old: dict, new: dict
+) -> None:
+    """Podmień wkład rekordu (np. po zamknięciu godziny średnią ceną)."""
+    index_add(index, key, old, -1.0)
+    index_add(index, key, new, 1.0)
+
+
+def index_from_records(records: dict) -> LedgerIndex:
+    """Zbuduj indeks jednym przebiegiem (start HA / po backfillu)."""
+    index = LedgerIndex()
+    for key, record in (records or {}).items():
+        index_add(index, key, record)
+    return index
+
+
+def index_delta(bucket: list[float] | None) -> LedgerDelta:
+    if not bucket:
+        return LedgerDelta()
+    return LedgerDelta(*(round(value, 4) for value in bucket))
+
+
+def index_quality(index: LedgerIndex, prefix: str) -> dict:
+    """Jakość godzin miesiąca z liczników indeksu (zgodna z _ledger_quality)."""
+    hours, ok, offline, coverage = _bucket(index.quality, str(prefix))
+    return {
+        "godziny": hours,
+        "godziny_ok": ok,
+        "godziny_offline": offline,
+        "jakosc": round(ok / hours * 100, 0) if hours else 0.0,
+        "pokrycie": (
+            round(min(coverage / (hours * 3600) * 100, 100), 0)
+            if hours
+            else 0.0
+        ),
+    }
 
 
 def battery_savings(

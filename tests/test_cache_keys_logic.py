@@ -170,8 +170,34 @@ def _vector_timeline_key() -> None:
     check("oś: zmiana SOC → inny klucz", base != h._plan_timeline_key(changed))
 
 
+def _vector_hub_ledger_index_sync() -> None:
+    h, _ = _fake_cache_hub()
+    el = sys.modules["emhass_hoymiles_bridge.energy_ledger"]
+    tz = timezone(timedelta(hours=1))
+    base = datetime(2026, 12, 31, 8, 0, tzinfo=tz)
+    for minute in range(0, 75, 5):
+        h.record_ledger_delta(
+            el.settle(0.5, 0.0, 0.5863, 0.0),
+            0.5863,
+            0.0,
+            now=base + timedelta(minutes=minute),
+        )
+    month = el.sum_records(h._ledger_records, "2026-12")
+    idx = el.index_delta(h._ledger_index.months["2026-12"])
+    check(
+        "hub: indeks inkrementalny zgodny z sum_records",
+        (idx.import_kwh, idx.cost)
+        == (round(month.import_kwh, 4), round(month.cost, 4)),
+    )
+    check(
+        "hub: liczba godzin w jakości",
+        el.index_quality(h._ledger_index, "2026-12")["godziny"] == 2,
+    )
+
+
 async def _main() -> None:
     _vector_ledger_cache_invalidated_on_write()
+    _vector_hub_ledger_index_sync()
     _vector_decision_slot_key()
     _vector_timeline_key()
 

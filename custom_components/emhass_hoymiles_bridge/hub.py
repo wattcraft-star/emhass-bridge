@@ -359,6 +359,7 @@ class BridgeHub:
         self._import_guard_action: str | None = None
         # Bilans godzinowy (Energy Ledger) trwały w Store.
         self._ledger_records: dict[str, dict] = {}
+        self._ledger_index = energy_ledger.LedgerIndex()
         # Bazy dni (Energy Ledger): day_iso -> (import_base, export_base).
         self._day_bases: dict[str, tuple[float, float]] = {}
         self._ledger_summary_cache: dict[str, Any] | None = None
@@ -1373,18 +1374,25 @@ class BridgeHub:
         """Dopisz przyrost energii i próbkę ceny do rekordu bieżącej godziny."""
         moment = now or dt_util.now()
         key = energy_ledger.hour_key(moment)
+        index = getattr(self, "_ledger_index", None)
+        if index is None:
+            index = self._ledger_index = energy_ledger.index_from_records(
+                self._ledger_records
+            )
         if self._ledger_hour != key:
             # Domknij poprzednią godzinę średnią ceną z jej próbek.
             if self._ledger_hour is not None:
                 previous = self._ledger_records.get(self._ledger_hour)
                 if previous is not None:
-                    self._ledger_records[self._ledger_hour] = (
-                        energy_ledger.settle_hour(previous)
+                    settled = energy_ledger.settle_hour(previous)
+                    self._ledger_records[self._ledger_hour] = settled
+                    energy_ledger.index_replace(
+                        index, self._ledger_hour, previous, settled
                     )
             self._ledger_hour = key
-        record = self._ledger_records.get(key) or energy_ledger.empty_record(key)
-        self._ledger_records[key] = energy_ledger.add_flow(
-            record,
+        record = self._ledger_records.get(key)
+        updated = energy_ledger.add_flow(
+            record or energy_ledger.empty_record(key),
             delta,
             buy_price,
             sell_price,
@@ -1394,7 +1402,15 @@ class BridgeHub:
             cheap_threshold=cheap_threshold,
             now_epoch=moment.timestamp(),
         )
-        self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
+        self._ledger_records[key] = updated
+        if record is None:
+            energy_ledger.index_add(index, key, updated)
+        else:
+            energy_ledger.index_replace(index, key, record, updated)
+        pruned = energy_ledger.prune(self._ledger_records, moment)
+        if len(pruned) != len(self._ledger_records):
+            self._ledger_records = pruned
+            self._ledger_index = energy_ledger.index_from_records(pruned)
         self._ledger_summary_cache = None
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
 
@@ -1575,6 +1591,10 @@ class BridgeHub:
             self._ledger_records = energy_ledger.prune(
                 self._ledger_records, dt_util.now()
             )
+            self._ledger_index = energy_ledger.index_from_records(
+                self._ledger_records
+            )
+            self._ledger_summary_cache = None
             await self._ledger_store.async_save(self._ledger_payload())
             self.notify()
         bases = await self.async_backfill_day_bases(days=span)
@@ -1655,28 +1675,17 @@ class BridgeHub:
                 blocking=False,
             )
 
+    def _ledger_index_safe(self) -> energy_ledger.LedgerIndex:
+        index = getattr(self, "_ledger_index", None)
+        if index is None:
+            index = self._ledger_index = energy_ledger.index_from_records(
+                self._ledger_records
+            )
+        return index
+
     def _ledger_quality(self, prefix: str) -> dict[str, Any]:
-        """Jakość godzin w okresie: ile rekordów i ile bez off-gridu."""
-        items = [
-            value
-            for key, value in self._ledger_records.items()
-            if str(key).startswith(str(prefix))
-        ]
-        hours = len(items)
-        ok = sum(1 for item in items if item.get("status") == "ok")
-        offline = sum(1 for item in items if item.get("status") == "offline")
-        coverage = sum(float(item.get("coverage_s") or 0) for item in items)
-        return {
-            "godziny": hours,
-            "godziny_ok": ok,
-            "godziny_offline": offline,
-            "jakosc": round(ok / hours * 100, 0) if hours else 0.0,
-            "pokrycie": (
-                round(min(coverage / (hours * 3600) * 100, 100), 0)
-                if hours
-                else 0.0
-            ),
-        }
+        """Jakość godzin w okresie z liczników indeksu (bez skanowania historii)."""
+        return energy_ledger.index_quality(self._ledger_index_safe(), prefix)
 
     def note_day_base(self, day_iso: str, base: tuple[float, float]) -> None:
         """Zapisz bazę dnia (wartości liczników przy pierwszym odczycie)."""
@@ -1723,22 +1732,30 @@ class BridgeHub:
         if now is None and self._ledger_summary_cache is not None:
             return self._ledger_summary_cache
         moment = now or dt_util.now()
-        day_deltas, month_deltas = energy_ledger.aggregate(self._ledger_records)
+        index = self._ledger_index_safe()
         day_key = energy_ledger.day_prefix(moment)
         month_key = energy_ledger.month_prefix(moment)
-        day = self._ledger_period_total(day_key, day_deltas.get(day_key))
-        month = self._ledger_period_total(month_key, month_deltas.get(month_key))
+        day = self._ledger_period_total(
+            day_key, energy_ledger.index_delta(index.days.get(day_key))
+        )
+        month = self._ledger_period_total(
+            month_key, energy_ledger.index_delta(index.months.get(month_key))
+        )
         days: dict[str, dict[str, float]] = {}
-        for prefix in sorted(day_deltas)[-30:]:
-            total = self._ledger_period_total(prefix, day_deltas[prefix])
+        for prefix in sorted(index.days)[-30:]:
+            total = self._ledger_period_total(
+                prefix, energy_ledger.index_delta(index.days[prefix])
+            )
             days[prefix] = {
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
                 "netto": round(total.net, 2),
             }
         months: dict[str, dict[str, float]] = {}
-        for prefix in sorted(month_deltas):
-            total = self._ledger_period_total(prefix, month_deltas[prefix])
+        for prefix in sorted(index.months):
+            total = self._ledger_period_total(
+                prefix, energy_ledger.index_delta(index.months[prefix])
+            )
             months[prefix] = {
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
@@ -3163,6 +3180,7 @@ class BridgeHub:
             key: energy_ledger.upgrade_record(value)
             for key, value in dict(stored.get("hours") or {}).items()
         }
+        self._ledger_index = energy_ledger.index_from_records(self._ledger_records)
         self._day_bases = {
             str(day): (float(base[0]), float(base[1]))
             for day, base in dict(stored.get("day_bases") or {}).items()
