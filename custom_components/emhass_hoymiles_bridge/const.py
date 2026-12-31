@@ -583,6 +583,12 @@ TICK_SECONDS = 60
 NOTIFY_MIN_INTERVAL_S = 5.0
 AUTO_ARM_DELAY_SECONDS = 30
 
+# Rozbicie odświeżania encji mostu na paczki w osobnych turach event loopu
+# (jeden sygnał nie blokuje pętli zapisem ~80 stanów naraz).
+DISPATCH_COALESCE_S = 0.2
+DISPATCH_BATCH_SIZE = 12
+DISPATCH_BATCH_GAP_S = 0.0
+
 # Pola edytowalne mostu (plik 2) — zakresy 1:1.
 # Pojemność magazynu została usunięta (2026-10-21): żaden moduł jej nie
 # czytał — podłoga SOC operuje na procentach, nie na kWh.

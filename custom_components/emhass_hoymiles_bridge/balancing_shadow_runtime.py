@@ -15,7 +15,6 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
@@ -361,7 +360,7 @@ class BalancingShadowRuntime:
             )
             if key != self._last_signal_key:
                 self._last_signal_key = key
-                async_dispatcher_send(self.hub.hass, self.hub.signal)
+                self.hub._schedule_dispatch()
         except Exception as err:  # noqa: BLE001 — cień nie może zepsuć mostu
             _LOGGER.warning("Cień balansowania: ewaluacja nieudana: %s", err)
         finally:

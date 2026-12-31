@@ -27,7 +27,6 @@ from homeassistant.core import (
     HomeAssistantError,
     callback,
 )
-from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity_registry import EVENT_ENTITY_REGISTRY_UPDATED
 from homeassistant.helpers.event import (
     async_call_later,
@@ -225,6 +224,9 @@ from .const import (
     RAW_MACHINES_TYPE,
     RAW_NUMBER_OF_MACHINES_MASTER_AND_SLAVE,
     NOTIFY_MIN_INTERVAL_S,
+    DISPATCH_BATCH_GAP_S,
+    DISPATCH_BATCH_SIZE,
+    DISPATCH_COALESCE_S,
     RAW_MAXIMUM_CHARGE_CURRENT,
     RAW_MAXIMUM_DISCHARGE_CURRENT,
     RAW_BATTERY_VOLTAGE_BMS,
@@ -359,6 +361,12 @@ class BridgeHub:
         self._ledger_records: dict[str, dict] = {}
         # Bazy dni (Energy Ledger): day_iso -> (import_base, export_base).
         self._day_bases: dict[str, tuple[float, float]] = {}
+        self._ledger_summary_cache: dict[str, Any] | None = None
+        self._decision_slot_cache: tuple[float, Any] | None = None
+        self._entity_writes: list[Any] = []
+        self._dispatch_unsub: CALLBACK_TYPE | None = None
+        self._dispatch_index = 0
+        self._timeline_key: tuple[Any, ...] | None = None
         self._ledger_hour: str | None = None
         from homeassistant.helpers.storage import Store  # lokalnie: testy stubują HA
 
@@ -791,7 +799,7 @@ class BridgeHub:
             self._sell_tail_by_start = filled
             self._sell_tail_built_at = now
             self._sell_tail_retries = 0
-            async_dispatcher_send(self.hass, self.signal)
+            self._schedule_dispatch()
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("Ogon ceny sprzedaży nieudany: %s", err)
         finally:
@@ -1387,6 +1395,7 @@ class BridgeHub:
             now_epoch=moment.timestamp(),
         )
         self._ledger_records = energy_ledger.prune(self._ledger_records, moment)
+        self._ledger_summary_cache = None
         self._ledger_store.async_delay_save(self._ledger_payload, 300)
 
     async def async_backfill_day_bases(self, days: int = 35) -> dict[str, Any]:
@@ -1684,14 +1693,17 @@ class BridgeHub:
                 export_sum += exported or 0.0
         return (import_sum, export_sum)
 
-    def _ledger_period_total(self, prefix: str) -> energy_ledger.LedgerDelta:
+    def _ledger_period_total(
+        self, prefix: str, delta: energy_ledger.LedgerDelta | None = None
+    ) -> energy_ledger.LedgerDelta:
         """Total dla prefiksu z uwzględnieniem baz dni.
 
         total = delta_total + Σ baz dni; koszt i przychód
         przeliczane z średnich cen delta (zachowuje
         cost = import_kwh × średnia zakupu itd.).
         """
-        delta = energy_ledger.sum_records(self._ledger_records, prefix)
+        if delta is None:
+            delta = energy_ledger.sum_records(self._ledger_records, prefix)
         base_import, base_export = self._sum_day_bases(prefix)
         import_kwh = delta.import_kwh + base_import
         export_kwh = delta.export_kwh + base_export
@@ -1708,27 +1720,32 @@ class BridgeHub:
 
     def ledger_summary(self, now: datetime | None = None) -> dict[str, Any]:
         """Podsumowanie bilansu: dzień, miesiąc i lista miesięcy."""
+        if now is None and self._ledger_summary_cache is not None:
+            return self._ledger_summary_cache
         moment = now or dt_util.now()
-        day = self._ledger_period_total(energy_ledger.day_prefix(moment))
-        month = self._ledger_period_total(energy_ledger.month_prefix(moment))
+        day_deltas, month_deltas = energy_ledger.aggregate(self._ledger_records)
+        day_key = energy_ledger.day_prefix(moment)
+        month_key = energy_ledger.month_prefix(moment)
+        day = self._ledger_period_total(day_key, day_deltas.get(day_key))
+        month = self._ledger_period_total(month_key, month_deltas.get(month_key))
         days: dict[str, dict[str, float]] = {}
-        for prefix in sorted({key[:10] for key in self._ledger_records})[-30:]:
-            total = self._ledger_period_total(prefix)
+        for prefix in sorted(day_deltas)[-30:]:
+            total = self._ledger_period_total(prefix, day_deltas[prefix])
             days[prefix] = {
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
                 "netto": round(total.net, 2),
             }
         months: dict[str, dict[str, float]] = {}
-        for prefix in sorted({key[:7] for key in self._ledger_records}):
-            total = self._ledger_period_total(prefix)
+        for prefix in sorted(month_deltas):
+            total = self._ledger_period_total(prefix, month_deltas[prefix])
             months[prefix] = {
                 "koszt": round(total.cost, 2),
                 "przychod": round(total.revenue, 2),
                 "netto": round(total.net, 2),
                 **self._ledger_quality(prefix),
             }
-        return {
+        result: dict[str, Any] = {
             "dzien": {
                 "koszt": round(day.cost, 2),
                 "przychod": round(day.revenue, 2),
@@ -1768,6 +1785,9 @@ class BridgeHub:
             "miesiace": months,
             "dni": days,
         }
+        if now is None:
+            self._ledger_summary_cache = result
+        return result
 
     def floor_soc_base(self) -> float:
         """Statyczna podłoga SOC z number (domyślnie 20,0 — plik 2)."""
@@ -2051,12 +2071,45 @@ class BridgeHub:
 
         return reasons
 
+    def _decision_slot_key(
+        self, slots: list[dict[str, Any]], now: datetime
+    ) -> tuple[Any, ...]:
+        """Klucz okna slotu API (krok z samych slotów, nie z opcji mostu)."""
+        step_s = max(1.0, float(self.optimization_step_min) * 60.0)
+        parsed = [
+            price_logic.parse_timestamp(str(slot.get("timestamp") or ""))
+            for slot in slots[:3]
+        ]
+        deltas = [
+            (later - earlier).total_seconds()
+            for earlier, later in zip(parsed, parsed[1:])
+            if earlier is not None and later is not None and later > earlier
+        ]
+        if deltas:
+            step_s = min(deltas)
+        anchor = parsed[0] if parsed else None
+        if anchor is None:
+            return (id(slots), int(now.timestamp() // step_s))
+        try:
+            index = int((now - anchor).total_seconds() // step_s)
+        except TypeError:  # jedna ze stref bez informacji o offsetcie
+            return (id(slots), int(now.timestamp() // step_s))
+        return (id(slots), index)
+
     def decision_slot(self) -> logic.DecisionSlot | None:
         """Bieżący slot z `/api/v1/plan` (None → decyzja z publikacji)."""
         slots = self.plan_profit_slots
         if not slots:
+            self._decision_slot_cache = None
             return None
-        return logic.decision_slot_from_api(slots, dt_util.now())
+        now = dt_util.now()
+        key = self._decision_slot_key(slots, now)
+        cached = self._decision_slot_cache
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        result = logic.decision_slot_from_api(slots, now)
+        self._decision_slot_cache = (key, result)
+        return result
 
     def slot_remaining_s(self) -> float | None:
         """Pozostały czas bieżącego slotu API [s] (None gdy slot nieznany)."""
@@ -2217,16 +2270,49 @@ class BridgeHub:
             self._forecast_snapshot_retry_at = time.monotonic() + 300.0
         self.notify()
 
+    def _plan_timeline_key(self, inp: logic.PlanInput) -> tuple[Any, ...]:
+        """Klucz wejść osi planu: zmiana dowolnego surowca wymusza przeliczenie."""
+        return (
+            id(self._plan_profit_cache),
+            inp.p_batt_raw,
+            inp.soc_batt_raw,
+            inp.p_grid_raw,
+            inp.optim_raw,
+            round(inp.age_max_s, 1),
+            inp.floor_soc,
+            inp.soc_now_raw,
+            inp.hw_mode,
+            inp.grid_loss,
+            id(inp.p_batt_seq),
+            len(inp.p_batt_seq),
+            id(inp.soc_batt_seq),
+            len(inp.soc_batt_seq),
+            id(inp.p_grid_seq),
+            len(inp.p_grid_seq),
+            round(inp.plan_age_s, 1),
+            inp.optim_known,
+            inp.system_power_kw,
+            inp.max_charge_current_a,
+            inp.max_discharge_current_a,
+            inp.battery_voltage_v,
+            inp.bms_data_fresh,
+            id(inp.decision_slot),
+            int(dt_util.utcnow().timestamp() // 60),
+        )
+
     def plan_timeline(self) -> list[dict[str, Any]]:
-        """Trajektoria planu (nastepne bloki) — z cache, jak plan."""
-        if self._timeline is None:
-            fresh = logic.plan_timeline(self.plan_input())
+        """Trajektoria planu (nastepne bloki) — cache po kluczu wejść."""
+        inp = self.plan_input()
+        key = self._plan_timeline_key(inp)
+        if self._timeline is None or self._timeline_key != key:
+            fresh = logic.plan_timeline(inp)
             # built_at zmienia się tylko wtedy, gdy zmieniła się treść planu —
             # inaczej każdy odczyt atrybutów tworzyłby nowy stan encji.
             if fresh != self._timeline_last:
                 self._timeline_last = fresh
                 self._timeline_built_at = dt_util.utcnow()
             self._timeline = fresh
+            self._timeline_key = key
         return self._timeline
 
     @property
@@ -2431,11 +2517,12 @@ class BridgeHub:
     def _set_plan_profit(self, slots: list[dict[str, Any]] | None) -> None:
         """Zapisz cache planu API; unieważnij decyzję zależną od slotu."""
         self._plan_profit_cache = slots
+        self._decision_slot_cache = None
+        self._timeline = None
+        self._timeline_key = None
         self._plan = None
         self._reasons = None
-        self.hass.loop.call_soon_threadsafe(
-            async_dispatcher_send, self.hass, self.signal
-        )
+        self.hass.loop.call_soon_threadsafe(self._schedule_dispatch)
     # ---------------------------------------------------------------- EV (EV)
     @property
     def ev_plan_entity(self) -> str:
@@ -3008,9 +3095,9 @@ class BridgeHub:
         """Unieważnij cache decyzji; cache planu API zostaje do odświeżenia."""
         self._plan = None
         self._reasons = None
-        self._timeline = None
         self._battery_plan_cache = None
         self._forecast_cache = None
+        self._ledger_summary_cache = None
         # Cache planu API zostaje do czasu odświeżenia — decyzja musi mieć
         # bieżący slot także w oknie między publikacją a odpowiedzią
         # /api/v1/plan. Nieudane odświeżenie czyści cache.
@@ -3020,9 +3107,54 @@ class BridgeHub:
         self.hass.loop.call_soon_threadsafe(
             lambda: self.hass.async_create_task(self.async_refresh_plan_profit())
         )
-        self.hass.loop.call_soon_threadsafe(
-            async_dispatcher_send, self.hass, self.signal
+        self.hass.loop.call_soon_threadsafe(self._schedule_dispatch)
+
+    # ------------------------------------------------- batched entity writes
+    @callback
+    def register_entity_write(self, entity: Any) -> CALLBACK_TYPE:
+        """Zarejestruj encję do zbiorczego, paczkowanego odświeżania stanu."""
+        self._entity_writes.append(entity)
+
+        def _remove() -> None:
+            if entity in self._entity_writes:
+                self._entity_writes.remove(entity)
+
+        return _remove
+
+    @callback
+    def _schedule_dispatch(self) -> None:
+        """Złącz sygnały w jedno odświeżenie (bez duplikatów w jednej turze)."""
+        if self._dispatch_unsub is not None:
+            return
+        self._dispatch_unsub = async_call_later(
+            self.hass, DISPATCH_COALESCE_S, self._async_dispatch_start
         )
+
+    @callback
+    def _async_dispatch_start(self, _now: Any) -> None:
+        self._dispatch_unsub = None
+        self._dispatch_index = 0
+        self._async_dispatch_step()
+
+    @callback
+    def _async_dispatch_step(self, _now: Any = None) -> None:
+        """Zapisz jedną paczkę encji i oddaj event loop następnej turze."""
+        entities = list(self._entity_writes)
+        batch = entities[
+            self._dispatch_index : self._dispatch_index + DISPATCH_BATCH_SIZE
+        ]
+        self._dispatch_index += DISPATCH_BATCH_SIZE
+        for entity in batch:
+            if getattr(entity, "hass", None) is not None:
+                entity.async_write_ha_state()
+        if self._dispatch_index < len(entities):
+            self._dispatch_unsub = async_call_later(
+                self.hass, DISPATCH_BATCH_GAP_S, self._async_dispatch_step
+            )
+        else:
+            self._dispatch_unsub = None
+            self._dispatch_index = 0
+
     # ---------------------------------------------------------------- setup
     async def async_setup(self) -> None:
         """Listenery: kontrakt + surowce sprzętu + balansowanie, tick, start HA."""
@@ -3281,6 +3413,16 @@ class BridgeHub:
                     "Nie udało się wycofać odroczonego odświeżenia: %s", err
                 )
             self._notify_unsub = None
+        dispatch = getattr(self, "_dispatch_unsub", None)
+        if dispatch is not None:
+            try:
+                dispatch()
+            except HomeAssistantError as err:
+                _LOGGER.debug("Nie udało się wycofać paczkowanego odświeżenia: %s", err)
+            self._dispatch_unsub = None
+        writes = getattr(self, "_entity_writes", None)
+        if writes is not None:
+            writes.clear()
 
     @property
     def _pv_forecast_source(self) -> str:

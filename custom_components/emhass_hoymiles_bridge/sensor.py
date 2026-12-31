@@ -1120,16 +1120,35 @@ class BridgePepPriceMixin:
         return DEFAULT_SELL_PRICE_BUY_FACTOR if parsed is None else parsed
 
     def _combined(self):
-        return pep_price_source.build_combined_forecast(
-            self._buy_state(),
-            self._sell_state(),
-            sell_mode=self._sell_mode(),
-            fixed_price=self._fixed_price(),
-            buy_mode=self._buy_mode(),
-            buy_margin=self._buy_margin(),
-            buy_multiplier=self._buy_multiplier(),
-            sell_buy_factor=self._sell_buy_factor(),
+        buy_state = self._buy_state()
+        sell_state = self._sell_state()
+        key = (
+            id(buy_state),
+            getattr(buy_state, "last_updated", None),
+            id(sell_state),
+            getattr(sell_state, "last_updated", None),
+            self._sell_mode(),
+            self._fixed_price(),
+            self._buy_mode(),
+            self._buy_margin(),
+            self._buy_multiplier(),
+            self._sell_buy_factor(),
         )
+        cached = getattr(self, "_combined_cache", None)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        result = pep_price_source.build_combined_forecast(
+            buy_state,
+            sell_state,
+            sell_mode=key[4],
+            fixed_price=key[5],
+            buy_mode=key[6],
+            buy_margin=key[7],
+            buy_multiplier=key[8],
+            sell_buy_factor=key[9],
+        )
+        self._combined_cache = (key, result)
+        return result
 
     @staticmethod
     def _public_metadata(meta: Any) -> dict[str, Any]:
