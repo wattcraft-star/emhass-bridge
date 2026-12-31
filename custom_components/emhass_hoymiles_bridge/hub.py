@@ -3119,12 +3119,21 @@ class BridgeHub:
         # bieżący slot także w oknie między publikacją a odpowiedzią
         # /api/v1/plan. Nieudane odświeżenie czyści cache.
         # notify() bywa wołany spoza pętli zdarzeń (np. z callbacków MQTT).
-        # Tworzenie taska bezpośrednio przez hass.async_create_task wywołuje
-        # w HA 2026.11 RuntimeError i zostawia korutynę nieawaitowaną.
-        self.hass.loop.call_soon_threadsafe(
-            lambda: self.hass.async_create_task(self.async_refresh_plan_profit())
-        )
-        self.hass.loop.call_soon_threadsafe(self._schedule_dispatch)
+        # Poza pętlą trzeba użyć call_soon_threadsafe (w HA 2026.11
+        # async_create_task poza pętlą rzuca RuntimeError); wewnątrz pętli
+        # planujemy bezpośrednio, bez zbędnego przejścia przez wątek.
+        try:
+            on_loop = asyncio.get_running_loop() is self.hass.loop
+        except RuntimeError:
+            on_loop = False
+        if on_loop:
+            self.hass.async_create_task(self.async_refresh_plan_profit())
+            self._schedule_dispatch()
+        else:
+            self.hass.loop.call_soon_threadsafe(
+                lambda: self.hass.async_create_task(self.async_refresh_plan_profit())
+            )
+            self.hass.loop.call_soon_threadsafe(self._schedule_dispatch)
 
     # ------------------------------------------------- batched entity writes
     @callback

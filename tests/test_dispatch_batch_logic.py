@@ -166,9 +166,53 @@ def _vector_coalesce() -> None:
     check("koalescencja: opóźnienie > 0", scheduled[0][0] > 0)
 
 
+def _vector_notify_loop_vs_thread() -> None:
+    class _Loop:
+        def __init__(self):
+            self.threadsafe: list = []
+
+        def call_soon_threadsafe(self, callback, *args):
+            self.threadsafe.append((callback, args))
+
+    loop = _Loop()
+    tasks: list = []
+    dispatches: list = []
+    h = hub.BridgeHub.__new__(hub.BridgeHub)
+    h.hass = types.SimpleNamespace(
+        loop=loop,
+        async_create_task=lambda coro: tasks.append(coro),
+    )
+    h._plan = h._reasons = h._battery_plan_cache = None
+    h._forecast_cache = h._ledger_summary_cache = None
+    h._schedule_dispatch = lambda: dispatches.append(1)
+    h.async_refresh_plan_profit = lambda: None
+    orig_get_running_loop = asyncio.get_running_loop
+
+    # Wewnątrz pętli HA: bez call_soon_threadsafe.
+    asyncio.get_running_loop = lambda: loop
+    try:
+        h.notify()
+    finally:
+        asyncio.get_running_loop = orig_get_running_loop
+    check("notify na pętli: bez call_soon_threadsafe", not loop.threadsafe)
+    check("notify na pętli: task i dispatch bezpośrednio", len(tasks) == 1 and len(dispatches) == 1)
+
+    # Poza pętlą (np. MQTT): dwa callbacki przez call_soon_threadsafe.
+    def _no_loop():
+        raise RuntimeError("no running event loop")
+
+    asyncio.get_running_loop = _no_loop
+    try:
+        h.notify()
+    finally:
+        asyncio.get_running_loop = orig_get_running_loop
+    check("notify poza pętlą: dwa callbacki threadsafe", len(loop.threadsafe) == 2)
+
+
 async def _main() -> None:
     _vector_batched_writes()
     _vector_coalesce()
+    _vector_notify_loop_vs_thread()
 
 
 asyncio.run(_main())
