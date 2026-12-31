@@ -48,7 +48,8 @@ for day in range(1, 28):
         el.index_replace(index, key, rec, settled)
         records[key] = settled
 
-expected_days, expected_months = el.aggregate(records)
+expected_days = {day: el.sum_records(records, day) for day in sorted({k[:10] for k in records})}
+expected_months = {month: el.sum_records(records, month) for month in sorted({k[:7] for k in records})}
 check("dni: liczba", set(index.days) == set(expected_days))
 check("miesiące: liczba", set(index.months) == set(expected_months))
 for day in sorted(expected_days):

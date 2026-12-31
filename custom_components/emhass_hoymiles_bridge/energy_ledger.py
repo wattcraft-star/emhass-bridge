@@ -288,49 +288,6 @@ def sum_records(records: dict, prefix: str) -> LedgerDelta:
     return total
 
 
-def aggregate(records: dict) -> tuple[dict[str, LedgerDelta], dict[str, LedgerDelta]]:
-    """Jeden przebieg po rekordach → sumy dzienne i miesięczne.
-
-    Sumuje pojedynczym przebiegiem do kubełków dziennych i miesięcznych
-    (bez alokacji `LedgerDelta` dla każdego rekordu), zamiast skanować
-    całą mapę raz na prefiks jak `sum_records`. Wynik jest zaokrąglany
-    do 4 miejsc na koniec grupy.
-    """
-    days: dict[str, list[float]] = {}
-    months: dict[str, list[float]] = {}
-    for key, record in (records or {}).items():
-        text = str(key)
-        day, month = text[:10], text[:7]
-        imported = _number(record.get("import_kwh")) or 0.0
-        exported = _number(record.get("export_kwh")) or 0.0
-        cost = _number(record.get("cost")) or 0.0
-        revenue = _number(record.get("revenue")) or 0.0
-        bucket = days.get(day)
-        if bucket is None:
-            bucket = days[day] = [0.0, 0.0, 0.0, 0.0]
-        bucket[0] += imported
-        bucket[1] += exported
-        bucket[2] += cost
-        bucket[3] += revenue
-        bucket = months.get(month)
-        if bucket is None:
-            bucket = months[month] = [0.0, 0.0, 0.0, 0.0]
-        bucket[0] += imported
-        bucket[1] += exported
-        bucket[2] += cost
-        bucket[3] += revenue
-    return (
-        {
-            key: LedgerDelta(*(round(value, 4) for value in bucket))
-            for key, bucket in days.items()
-        },
-        {
-            key: LedgerDelta(*(round(value, 4) for value in bucket))
-            for key, bucket in months.items()
-        },
-    )
-
-
 @dataclass
 class LedgerIndex:
     """Inkrementalne sumy dzienne/miesięczne i liczniki jakości godzin.
